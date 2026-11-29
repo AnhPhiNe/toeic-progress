@@ -60,8 +60,12 @@ export function CaptureZone(props: CaptureZoneProps) {
         ? <div className={'cz-empty' + (phone ? ' is-tap' : '')} role={phone && onEmptyTap ? 'button' : undefined} tabIndex={phone && onEmptyTap ? 0 : undefined}
             aria-label={phone && onEmptyTap ? 'Chụp hoặc chọn ảnh' : undefined}
             onClick={event => { if (phone && onEmptyTap && !disabled) { event.stopPropagation(); onEmptyTap(); } else if (!phone && !disabled) { event.stopPropagation(); pick(); } }}>
-            <Soc state="hi" size={phone ? 84 : 52} />
+            <Soc state={phone ? 'hi' : 'surprised'} size={phone ? 84 : 52} />
             <p>{emptyText}</p>
+            {!phone && <>
+              <p className="cz-tip">💡 Mẹo: chụp thẳng trang, đủ sáng, thấy rõ số câu.</p>
+              <button type="button" className="cz-pick" disabled={disabled} onClick={event => { event.stopPropagation(); pick(); }}>Chọn ảnh từ máy</button>
+            </>}
           </div>
         : (
           <div ref={strip} className={'cz-ths' + (hidden > 0 ? ' is-scroll' : '')} role="list" aria-label={`Các ${label.toLowerCase()}`}>

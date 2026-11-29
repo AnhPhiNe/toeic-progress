@@ -82,3 +82,24 @@
 .ssb-mi-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
 .ssb-mi.is-on .ssb-mi-sw { background: #46b35a; }
 .ssb-mi.is-on .ssb-mi-sw::after { left: 17px; }
+
+/* Quick mode (design/previews/capture-flow-v4): one switch for the folder watcher and a 3-step guide. */
+.ssb-toggle-row { gap: 10px; align-items: center; }
+.ssb-switch { display: inline-flex; align-items: center; gap: 9px; border: 0; background: none; padding: 4px 2px; min-height: 40px; font-family: var(--rd-font, inherit);
+  font-weight: 800; font-size: 13.5px; color: #4d5850; cursor: pointer; }
+.ssb-sw { width: 40px; height: 23px; border-radius: 99px; background: #d5dad6; position: relative; flex: none; transition: background .15s; }
+.ssb-sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .15s; }
+.ssb-switch.is-on .ssb-sw { background: #46b35a; }
+.ssb-switch.is-on .ssb-sw::after { left: 20px; }
+.ssb-switch:focus-visible { outline: 3px solid #1c8fe3; outline-offset: 2px; border-radius: 10px; }
+.ssb-live { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #2f8a42; }
+.ssb-live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #46b35a; }
+.ssb-live.is-off { color: #8a5f00; }
+.ssb-live.is-off::before { background: #ffc83d; }
+.ssb-help { margin-left: auto; color: #136fb3 !important; font-weight: 800; }
+.ssb-info-h { display: block; font-weight: 900; font-size: 15.5px; }
+.ssb-info-p { font-weight: 700; font-size: 13px; color: #6f7a73; margin: 2px 0 8px; }
+.ssb-steps { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ssb-steps li { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; font-size: 13.5px; line-height: 1.4; }
+.ssb-steps i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: #fff4d6; color: #8a5400; display: grid; place-items: center; font-weight: 900; font-size: 12px; flex: none; }
+.ssb-steps kbd { font-family: inherit; font-weight: 900; font-size: 12px; background: #f1f3ef; border-radius: 6px; padding: 1px 6px; }

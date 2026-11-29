@@ -181,9 +181,29 @@ export function ScreenshotSuggestBar({ enabled, disabled = false, addVerb = 'và
       {watcher.status === 'watching' && <span className="ssb-watch" role="status"><span className="ssb-dot" aria-hidden="true" /><span>Đang theo dõi thư mục</span></span>}
     </div>
   );
+  // design/previews/capture-flow-v4 D1–D3: one switch instead of three buttons. Paste (Ctrl+V) and "pick a file"
+  // live in the drop zone itself; the folder watcher is the one extra and only where the browser supports it.
+  const watching = watcher.status === 'watching';
+  const toggleRow = quick && watcher.status !== 'unsupported' && (
+    <div className="ssb-row ssb-toggle-row">
+      <button type="button" role="switch" aria-checked={watching} className={'ssb-switch' + (watching ? ' is-on' : '')} disabled={disabled}
+        onClick={() => { if (watching) void watcher.unlinkDirectory(); else if (watcher.status === 'needs-permission') void watcher.reauthorize(); else setExplainerOpen(true); }}>
+        <span className="ssb-sw" aria-hidden="true" />
+        <span>⚡ Tự lấy ảnh chụp màn hình</span>
+      </button>
+      {watching
+        ? <span className="ssb-live" role="status">Đang tự lấy ảnh từ <b>{watcher.dirName || 'Screenshots'}</b></span>
+        : watcher.status === 'needs-permission'
+          ? <span className="ssb-live is-off">Bấm để bật lại ({watcher.dirName || 'Screenshots'})</span>
+          : null}
+      {watching
+        ? <button type="button" className="ssb-lnk" disabled={disabled || watcher.busy} onClick={() => void watcher.scanNow()}>Quét lại</button>
+        : <button type="button" className="ssb-lnk ssb-help" onClick={() => setExplainerOpen(value => !value)}>Cách dùng?</button>}
+    </div>
+  );
   return (
     <div className={'ssb' + (quick ? ' is-quick' : '') + (menuMode ? ' is-menu' : '')}>
-      {menuMode ? menuRow : <div className="ssb-row">
+      {menuMode ? menuRow : quick ? toggleRow : <div className="ssb-row">
         {(watcher.clipboardSupported || quick) && (
           <button type="button" className="ssb-btn is-clip" disabled={disabled || pasting} onClick={() => void pasteClipboard()}>
             <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -228,17 +248,21 @@ export function ScreenshotSuggestBar({ enabled, disabled = false, addVerb = 'và
         )}
       </div>}
 
-      {watcher.status === 'unlinked' && explainerOpen && (
-        <div className="ssb-info" role="region" aria-label="Hướng dẫn nối thư mục ảnh chụp">
+      {watcher.status !== 'unsupported' && watcher.status !== 'watching' && explainerOpen && (
+        <div className="ssb-info" role="region" aria-label="Hướng dẫn tự lấy ảnh chụp màn hình">
+          <b className="ssb-info-h">⚡ Tự lấy ảnh chụp màn hình</b>
+          <p className="ssb-info-p">Chụp đề trên Study4, PDF… là ảnh tự vào khay, khỏi dán từng tấm.</p>
+          <ol className="ssb-steps">
+            <li><i>1</i><span>Chọn thư mục <b>Ảnh chụp màn hình</b> trên máy (Windows: <b>Pictures/Screenshots</b>; macOS: <b>Desktop</b>).</span></li>
+            <li><i>2</i><span>Chụp câu sai bằng <kbd>Win + Shift + S</kbd> (macOS: <kbd>⌘ + Shift + 4</kbd>) rồi lưu.</span></li>
+            <li><i>3</i><span>Quay lại tab này: ảnh mới đã nằm sẵn để bạn tick chọn.</span></li>
+          </ol>
           <div className="ssb-info-t">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-            <p>
-              Chọn thư mục ảnh chụp (Windows: <b>Pictures/Screenshots</b> hoặc <b>OneDrive/Pictures/Screenshots</b>; macOS: <b>Desktop</b>).
-              Web chỉ đọc cục bộ trên máy và luôn hiện ảnh để bạn tick chọn — không tự gửi ảnh nào.
-            </p>
+            <p>App chỉ đọc ảnh mới trong thư mục này, ngay trên máy, và không gửi đi đâu cho tới khi bạn bấm “Gửi Sóc đọc”.</p>
           </div>
           <div className="ssb-info-acts">
-            <button type="button" className="ssb-go" disabled={disabled} onClick={() => { setExplainerOpen(false); void watcher.linkDirectory(); }}>
+            <button type="button" className="ssb-go" disabled={disabled} onClick={() => { setExplainerOpen(false); void (watcher.status === 'needs-permission' ? watcher.reauthorize() : watcher.linkDirectory()); }}>
               Chọn thư mục Screenshots
             </button>
             <button type="button" className="ssb-lnk is-muted" onClick={() => setExplainerOpen(false)}>Để sau</button>

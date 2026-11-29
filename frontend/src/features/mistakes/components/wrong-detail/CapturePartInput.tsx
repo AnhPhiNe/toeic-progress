@@ -169,14 +169,14 @@ export function CapturePartInput({
       </> : part === 7 ? (
         <div className="cv-zones">
           <CalmZone {...zoneProps} zone="passage" num={1} title="Đoạn văn" items={zoneImages('passage')} active={activeZone === 'passage'} onSwitchZone={switchZone}
-            emptyText={activeZone === 'passage' ? 'Thả ảnh vào đây' : 'Không cần nếu ảnh ② đã đủ'} />
+            emptyText={activeZone === 'passage' ? 'Thả ảnh vào đây hoặc dán Ctrl+V' : 'Không cần nếu ảnh ② đã đủ'} />
           <CalmZone {...zoneProps} zone="questions" num={2} title="Câu hỏi" items={zoneImages('questions')} active={activeZone === 'questions'} onSwitchZone={switchZone}
-            emptyText={activeZone === 'questions' ? 'Thả ảnh vào đây' : 'Chưa có ảnh'} />
+            emptyText={activeZone === 'questions' ? 'Thả ảnh vào đây hoặc dán Ctrl+V' : 'Chưa có ảnh'} />
         </div>
       ) : (
         <CalmZone {...zoneProps} zone="questions" title="Ảnh đã chụp" active items={images}
           onPreview={(zone, index) => setPreview({ zone, index })} onEmptyTap={() => openFor('questions')}
-          emptyText={phone ? 'Chụp cả trang có câu sai, nhiều trang cũng được' : 'Thả ảnh vào đây'} />
+          emptyText={phone ? 'Chụp cả trang có câu sai, nhiều trang cũng được' : 'Thả ảnh các trang có câu sai vào đây, hoặc dán Ctrl+V'} />
       )}
       {!phone && extraTools?.(() => openFor())}
       <input ref={pick} type="file" accept="image/*" multiple hidden aria-label="Chọn ảnh chụp tiếp"

@@ -79,7 +79,10 @@ test('desktop: quick buttons stay visible under the zone and Cách khác holds t
   const flow = await openSeven(page);
   await flow.getByRole('button', { name: 'Nhóm 149–150', exact: true }).click();
   await expect(flow.getByRole('heading', { name: 'Nhóm 149–150', level: 3 })).toBeVisible();
-  for (const name of [/^Dán ảnh vừa chụp/, /^Tự nhận ảnh mới/, /^Chọn ảnh/]) await expect(flow.getByRole('button', { name })).toBeVisible();
+  // One switch for the screenshot folder and one pick button in the empty zone (design/previews/capture-flow-v4 D1).
+  await expect(flow.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Chọn ảnh từ máy' }).first()).toBeVisible();
+  await expect(flow.getByRole('button', { name: /^Dán ảnh vừa chụp|^Tự nhận ảnh mới/ })).toHaveCount(0);
   await expect(flow.getByRole('button', { name: /^Ảnh giấy/ })).toHaveCount(0);
   // Part 7: two zones, the primary waits for the question photos.
   await expect(flow.getByText('Đoạn văn', { exact: true })).toBeVisible();
@@ -163,12 +166,11 @@ test('Ghi điểm: "Lưu điểm" appears only after Sóc has read the photo; qu
   await page.reload();
   await openScoreLogger(page);
   const form = page.getByRole('dialog', { name: 'Ghi điểm', exact: true });
-  await expect(form.getByRole('button', { name: 'Chọn ảnh', exact: true })).toBeVisible();
+  await expect(form.getByRole('button', { name: /^Dán ảnh kết quả/ })).toBeVisible();
   await expect(form.getByRole('button', { name: 'Lưu điểm', exact: true })).toHaveCount(0);
   await shot(page, '6a-ghi-diem-desktop');
-  for (const name of [/^Dán ảnh vừa chụp/, /^Tự nhận ảnh mới/, /^Không có ảnh\? Tự nhập tay/]) {
-    await expect(form.getByRole('button', { name })).toBeVisible();
-  }
+  await expect(form.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
+  await expect(form.getByRole('button', { name: /^Không có ảnh\? Tự nhập tay/ })).toBeVisible();
   await expect(form.getByRole('button', { name: /^Phiếu tô giấy/ })).toHaveCount(0);
   await shot(page, '6b-ghi-diem-cach-khac-desktop');
   await form.getByLabel('Ảnh kết quả', { exact: true }).setInputFiles(pageTopPng());
@@ -265,7 +267,8 @@ for (const size of [DESKTOP, PHONE]) {
       await capture.getByRole('button', { name: 'Thêm lựa chọn', exact: true }).click();
       await expect(page.getByRole('dialog', { name: 'Thêm lựa chọn' }).getByRole('button', { name: /^Tự gõ một câu/ })).toBeVisible();
     } else {
-      for (const name of [/^Dán ảnh vừa chụp/, /^Tự nhận ảnh mới/, /^Chọn ảnh/]) await expect(capture.getByRole('button', { name })).toBeVisible();
+      await expect(capture.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
+      await expect(capture.getByRole('button', { name: 'Chọn ảnh từ máy' }).first()).toBeVisible();
       await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc', exact: true })).toBeDisabled();
       await capture.getByRole('button', { name: 'Part 7 · Đọc hiểu', exact: true }).click();
       await capture.getByRole('button', { name: /^Nhóm 186–190/ }).click();
