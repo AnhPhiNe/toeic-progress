@@ -32,7 +32,7 @@ test('read questions and learner corrections survive reload without another AI r
   await expect(flow.getByRole('button', { name: 'Mở câu 104', exact: true })).toContainText(/C\s*D/);
   expect(await page.evaluate(() => (window as Window & { __pageCalls?: unknown[] }).__pageCalls ?? [])).toEqual([]);
   await flow.getByRole('button', { name: 'Lưu tất cả (2)', exact: true }).click();
-  await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 104–112, xong', exact: true })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Part 5 · 2 câu, xong', exact: true })).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('toeic_form_draft_v1:') && decodeURIComponent(key).includes('detail-list:')))).toEqual([]);
 });
 

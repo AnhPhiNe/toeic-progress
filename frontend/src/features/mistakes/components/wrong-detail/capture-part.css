@@ -46,3 +46,7 @@
 .cpi-listen .cpi-part span { font-size: 12px; }
 .cpi-phone .cpi-listen { grid-template-columns: repeat(2, 1fr); }
 .cpi-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+/* Groups in one scrolling row instead of a wrapping grid (design/previews/capture-flow-v4 D2). */
+.cpi-groups.is-strip { flex-wrap: nowrap; overflow-x: auto; align-items: center; padding: 3px 3px 6px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.cpi-groups.is-strip button { flex: none; scroll-snap-align: center; }
+.cpi-step-n { flex: none; font-weight: 900; font-size: 12.5px; color: var(--pd); padding: 0 4px 0 2px; white-space: nowrap; }

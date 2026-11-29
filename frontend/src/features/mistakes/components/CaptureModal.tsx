@@ -289,11 +289,17 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
           <div className="cap-foot">
             <MoreMenu items={[
               { key: 'manual', icon: <span>✎</span>, title: 'Tự gõ một câu', sub: 'Gõ câu hỏi và đáp án thay vì chụp', run: () => onManual() },
-              ...(sendReady && Boolean(testName) ? [{ key: 'continue', icon: <span>›</span>, title: 'Gửi & chụp tiếp', sub: 'Gửi mẻ này, Sóc đọc nền, chụp nhóm tiếp theo', run: sendAndContinue }] : [])
+              ...(sendReady && Boolean(testName) && nextGroup === null ? [{ key: 'continue', icon: <span>›</span>, title: 'Gửi & chụp tiếp', sub: 'Gửi mẻ này, Sóc đọc nền, chụp trang khác', run: sendAndContinue }] : [])
             ]} />
             <div className="cap-foot-acts">
               {sendHint && <span className="cv-ahint">{sendHint}</span>}
-              <button type="button" className="rd-btn rd-btn--pink" disabled={!sendReady || !testName} onClick={next}>Gửi Sóc đọc</button>
+              {nextGroup !== null && sendReady && testName
+                // A Part 6/7 set with groups left: the main step reads this group in the background and opens the next one.
+                ? <>
+                    <button type="button" className="rd-btn rd-btn--white" onClick={next}>Gửi &amp; xem kết quả</button>
+                    <button type="button" className="rd-btn rd-btn--pink" onClick={sendAndContinue}>Gửi Sóc đọc · nhóm tiếp ›</button>
+                  </>
+                : <button type="button" className="rd-btn rd-btn--pink" disabled={!sendReady || !testName} onClick={next}>Gửi Sóc đọc</button>}
             </div>
           </div>
         </>}

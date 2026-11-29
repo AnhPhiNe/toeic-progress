@@ -114,7 +114,7 @@ test('phone: the bottom primary is always the action that works now', async ({ p
   await expect(bar.getByRole('button', { name: /^Chụp hoặc chọn ảnh/ })).toBeVisible();
   await shot(page, '2a-part5-trong-phone');
   await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(files(2));
-  await expect(bar.getByRole('button', { name: /^Gửi Sóc đọc · Tấm tiếp/ })).toBeVisible();
+  await expect(bar.getByRole('button', { name: /^Gửi Sóc đọc · Nhóm tiếp/ })).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Chụp tiếp', exact: true })).toBeVisible();
   // The outlined button sits 16px below the primary.
   const gap = await bar.evaluate(node => {
@@ -190,8 +190,8 @@ for (const size of [DESKTOP, PHONE]) {
     await inputQ.setInputFiles(flatPng(500, 700));
     await shot(page, `2g-anh-mo-${kind}`);
     await flow.getByRole('button', { name: 'Vẫn gửi', exact: true }).first().click();
-    await expect(flow.getByRole('button', { name: /^Tấm 1 · câu 103–112, xong/ })).toBeVisible({ timeout: 10000 });
-    await flow.getByRole('button', { name: /^Tấm 2/ }).click();
+    await expect(flow.getByRole('button', { name: /^Part 5 · 4 câu/ })).toBeVisible({ timeout: 10000 });
+    await flow.getByRole('button', { name: /^Part 5/ }).click();
     await expect(flow.getByText(/Còn thiếu câu/).first()).toBeVisible();
     await inputQ.setInputFiles(files(1));
     await shot(page, `2f-con-thieu-${kind}`);
@@ -203,7 +203,7 @@ for (const size of [DESKTOP, PHONE]) {
     const inputQ = flow.getByLabel('Ảnh câu hỏi', { exact: true });
     await inputQ.setInputFiles(files(1));
     await send(flow).click();
-    await expect(flow.getByRole('button', { name: /^Tấm 1 · câu 103–112, xong/ })).toBeVisible({ timeout: 10000 });
+    await expect(flow.getByRole('button', { name: /^Part 5 · 4 câu/ })).toBeVisible({ timeout: 10000 });
     await flow.getByRole('button', { name: /^Nhóm 135–138/ }).click();
     await inputQ.setInputFiles(files(1));
     await send(flow).click();
@@ -275,10 +275,12 @@ for (const size of [DESKTOP, PHONE]) {
       await capture.getByLabel('Ảnh đoạn văn', { exact: true }).setInputFiles(files(2));
       await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc', exact: true })).toBeDisabled();
       await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(files(1));
-      await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc', exact: true })).toBeEnabled();
+      // Groups left after this one: the main step reads it in the background and opens the next group.
+      await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc · nhóm tiếp ›', exact: true })).toBeEnabled();
+      await expect(capture.getByRole('button', { name: 'Gửi & xem kết quả', exact: true })).toBeEnabled();
       await shot(page, `7-so-tay-san-sang-${kind}`);
       await capture.getByRole('button', { name: /^Cách khác/ }).click();
-      for (const name of ['Tự gõ một câu', 'Gửi & chụp tiếp']) await expect(capture.getByRole('menuitem', { name: new RegExp(`^${name}`) })).toBeVisible();
+      await expect(capture.getByRole('menuitem', { name: /^Tự gõ một câu/ })).toBeVisible();
     }
   });
 }

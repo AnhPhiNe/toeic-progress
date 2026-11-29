@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { captureMore, mockWrongDetailAI, screenshot, seedTests, TEST, WRONG } from './helpers/wrongDetail';
+import { mockWrongDetailAI, screenshot, seedTests, TEST, WRONG } from './helpers/wrongDetail';
 
 type Call = { questions: number[]; images: number; context: number; batch: string };
 const calls = (page: Page) => page.evaluate(() => (window as Window & { __pageCalls?: unknown[] }).__pageCalls ?? []) as Promise<Call[]>;
@@ -28,7 +28,10 @@ for (const phone of [false, true]) {
     if (phone) await capture.getByRole('tab', { name: /^Câu hỏi/ }).click();
     await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles([screenshot, screenshot, screenshot]);
     await shot(page, `2-part7-${phone ? 'phone' : 'desktop'}`);
-    await capture.getByRole('button', { name: /^Gửi Sóc đọc/ }).click();
+    // Desktop with groups left offers "Gửi & xem kết quả" next to "nhóm tiếp"; read this group now.
+    const readNow = capture.getByRole('button', { name: 'Gửi & xem kết quả', exact: true });
+    if (await readNow.count()) await readNow.click();
+    else await capture.getByRole('button', { name: /^Gửi Sóc đọc/ }).click();
     await expect(capture.getByRole('heading', { name: /^Soát \d+ câu sai/ }).or(capture.getByText(/^Soát \d+ câu sai/))).toBeVisible();
     // All group photos went together in one unified request, looking for the group's wrong questions only.
     expect((await calls(page)).map(call => [call.questions, call.images, call.context])).toEqual([[[186, 189], 3, 0]]);
@@ -87,7 +90,8 @@ test('continuous multi-batch queue: Gửi & chụp tiếp queues in background a
   await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(screenshot);
 
   // Queue in background and stay on Step 1 ready for next group
-  await captureMore(capture, 'Gửi & chụp tiếp');
+  // With groups left, "Gửi Sóc đọc · nhóm tiếp ›" is the main step (design/previews/capture-flow-v4 D2).
+  await capture.getByRole('button', { name: 'Gửi Sóc đọc · nhóm tiếp ›', exact: true }).click();
   // Tray clears immediately and group auto-advances to Nhóm 191–195
   await expect(capture.getByRole('button', { name: /^Nhóm 191–195/ })).toHaveAttribute('aria-pressed', 'true');
   // Live queue bar shows accumulated items and Soát ngay button

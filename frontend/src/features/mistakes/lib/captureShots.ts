@@ -42,11 +42,12 @@ export function buildShotList(wrong: Iterable<number>, customPart7Ranges?: Custo
   const groups = (part: 6 | 7) => suggestGroups(part, numbers.filter(number => part === 6 ? number >= 131 && number <= 146 : number >= 147),
     part === 7 ? customPart7Ranges : undefined)
     .map((group, index): ShotItem => ({ key: `g${group.from}`, part, kind: 'group', from: group.from, to: group.to, wrong: group.wrong, passages: group.passages, index: index + 1 }));
-  return [...part5Shots(numbers), ...groups(6), ...groups(7)];
+  // Part 5 is one item (design/previews/capture-flow-v4 D1): photograph the pages with wrong answers, Sóc finds the numbers.
+  return [...part5Shots(numbers, 30), ...groups(6), ...groups(7)];
 }
 
 export const shotTitle = (item: ShotItem) => item.kind === 'shot'
-  ? `Tấm ${item.index} · câu ${item.from === item.to ? item.from : `${item.from}–${item.to}`}`
+  ? `Part 5 · ${item.wrong.length} câu`
   : `Nhóm ${item.from}–${item.to}`;
 export const shotRange = (item: ShotItem) => item.from === item.to ? `${item.from}` : `${item.from}–${item.to}`;
 /** The small line under a list item: what was wrong, and how much a Part 7 group holds. */

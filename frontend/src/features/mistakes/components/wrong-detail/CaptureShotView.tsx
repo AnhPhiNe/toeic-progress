@@ -44,7 +44,7 @@ interface Props {
   error: string; note: string;
 }
 
-const PART_TITLE = (item: ShotItem) => item.kind === 'shot' ? `Part ${item.part} · Tấm ${item.index}` : shotTitle(item);
+const PART_TITLE = (item: ShotItem) => item.kind === 'shot' ? `Part ${item.part}` : shotTitle(item);
 const stateWord = (state: ShotState) => state === 'done' ? ', xong' : state === 'reading' ? ', Sóc đang đọc' : state === 'failed' ? ', chưa đọc được' : state === 'skipped' ? ', bỏ qua' : '';
 
 export function MoreMenu({ items }: { items: Array<{ key: string; icon: ReactNode; title: string; sub: string; run: () => void }> }) {
@@ -133,7 +133,7 @@ export function CaptureView(props: Props) {
                       aria-label={`${shotTitle(item)}${stateWord(state)}`} onClick={() => onSelect(item.key)}>
                       <span key={state} className={'cv-tk' + (state === 'done' ? ' is-on' : state === 'reading' ? ' is-rd' : on ? ' is-cur' : '')} aria-hidden="true">{markerOf(state, on)}</span>
                       {numberChips(item, state, on)}
-                      <span className="cv-rg">{item.kind === 'group' ? `Nhóm ${item.from}–${item.to}` : `Tấm ${item.index}`}</span>
+                      <span className="cv-rg">{item.kind === 'group' ? `Nhóm ${item.from}–${item.to}` : `${item.wrong.length} câu`}</span>
                       {state === 'reading' && <em className="is-rdg">Sóc đang đọc… ~10 giây</em>}
                       {state === 'failed' && <em className="is-fail">Chưa đọc được</em>}
                       {state === 'skipped' && <em className="is-skip">bỏ qua</em>}
@@ -188,7 +188,7 @@ export function CaptureView(props: Props) {
   const failedRow = failedChips.length > 0 && <div className="cv-strip" role="status" aria-label="Các nhóm đã gửi">{failedChips}</div>;
 
   /* ---------- zones ---------- */
-  const skipLabel = current?.kind === 'shot' && current.wrong.length === 1 ? `Bỏ qua câu ${current.wrong[0]}` : current?.kind === 'shot' ? 'Bỏ qua tấm này' : 'Bỏ qua nhóm này';
+  const skipLabel = current?.kind === 'shot' && current.wrong.length === 1 ? `Bỏ qua câu ${current.wrong[0]}` : current?.kind === 'shot' ? 'Bỏ qua Part 5' : 'Bỏ qua nhóm này';
   const skipSub = 'Không chụp, sang phần tiếp theo';
   const sentHere = sent;
   const zoneBase = { phone, disabled: !canRead, clarity, onAdd: onAddFiles, onActivate: onActivateZone, onRemove, onEdit: onEditPhoto, onMove: onMovePhoto };
@@ -235,7 +235,7 @@ export function CaptureView(props: Props) {
 
   /* ---------- the one primary action ---------- */
   const reviewTone = allDone && !anyReading ? 'rd-btn--green' : 'rd-btn--white';
-  const nextWord = !current ? '' : next ? (next.kind === 'group' ? 'Nhóm tiếp' : 'Tấm tiếp') : current.kind === 'group' ? 'Nhóm cuối' : 'Tấm cuối';
+  const nextWord = !current ? '' : next ? (next.kind === 'group' ? 'Nhóm tiếp' : 'Mục tiếp') : current.kind === 'group' ? 'Nhóm cuối' : 'Mục cuối';
   const sendLabel = `Gửi Sóc đọc${next ? ` · ${nextWord}` : current ? ` · ${nextWord}` : ''}`;
   const hasWait = !!job && (job.status === 'waiting' || job.status === 'reading');
   const hint = !staged && !hasWait ? (twoZones ? 'Thêm ảnh câu hỏi để gửi' : 'Thêm ảnh để gửi')

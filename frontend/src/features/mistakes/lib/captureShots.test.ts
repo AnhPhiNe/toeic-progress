@@ -16,7 +16,7 @@ describe('Part 5 shots', () => {
     const shots = part5Shots([103, 107, 112, 128]);
     expect(shots).toHaveLength(2);
     expect(shots.map(shot => [shot.from, shot.to, shot.wrong])).toEqual([[103, 112, [103, 107, 112]], [128, 128, [128]]]);
-    expect(shots.map(shotTitle)).toEqual(['Tấm 1 · câu 103–112', 'Tấm 2 · câu 128']);
+    expect(shots.map(shotTitle)).toEqual(['Part 5 · 3 câu', 'Part 5 · 1 câu']);
     expect(shots.map(shotSub)).toEqual(['sai 103, 107, 112', '']);
   });
   it('starts a new Tấm once a number is ten or more past the first', () => {
@@ -26,23 +26,21 @@ describe('Part 5 shots', () => {
 });
 
 describe('the shot list', () => {
-  it('lists Part 5 Tấm, then Part 6 and Part 7 passage groups', () => {
+  it('lists Part 5 as one item, then Part 6 and Part 7 passage groups', () => {
     const items = buildShotList([4, 103, 107, 112, 128, 135, 149, 189]);
-    expect(items.map(shotTitle)).toEqual(['Tấm 1 · câu 103–112', 'Tấm 2 · câu 128', 'Nhóm 135–138', 'Nhóm 149–150', 'Nhóm 186–190']);
-    expect(shotSub(items[4])).toBe('câu 189 · 3 đoạn + câu hỏi');
-    expect(shotSub(items[3])).toBe('câu 149');
+    expect(items.map(shotTitle)).toEqual(['Part 5 · 4 câu', 'Nhóm 135–138', 'Nhóm 149–150', 'Nhóm 186–190']);
+    expect(shotSub(items[3])).toBe('câu 189 · 3 đoạn + câu hỏi');
+    expect(shotSub(items[2])).toBe('câu 149');
   });
   it('ticks an item when Sóc returns all its numbers, and names what is still missing', () => {
-    const [first, second] = buildShotList([103, 107, 112, 128]);
+    const [part5] = buildShotList([103, 107, 112, 128]);
     const read = new Set([103, 107, 112]);
     const covered = (number: number) => read.has(number);
-    expect(shotDone(first, covered)).toBe(true);
-    expect(shotDone(second, covered)).toBe(false);
-    expect(shotMissing(second, new Set([128]), covered)).toEqual([128]);
-    expect(shotMissing(first, new Set([128]), covered)).toEqual([]);
+    expect(shotDone(part5, covered)).toBe(false);
+    expect(shotMissing(part5, new Set([128]), covered)).toEqual([128]);
     read.add(128);
-    expect(shotDone(second, covered)).toBe(true);
-    expect(shotMissing(second, new Set([128]), covered)).toEqual([]);
+    expect(shotDone(part5, covered)).toBe(true);
+    expect(shotMissing(part5, new Set([128]), covered)).toEqual([]);
   });
   it('moves to the next open item and knows the last one', () => {
     const items = buildShotList([103, 128, 149, 189]);
