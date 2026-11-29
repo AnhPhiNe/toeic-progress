@@ -177,9 +177,12 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
 
 6. explanation — mỗi trường một vai trò riêng; trường không áp dụng là ''.
 - verdict (Kết luận): người học đọc trường này ĐẦU TIÊN và thường CHỈ đọc trường này. MỘT câu tiếng Việt, tối đa
-  110 ký tự: dấu hiệu quyết định → vì sao đáp án đúng; nếu còn chỗ thì vì sao lựa chọn của người học sai.
+  110 ký tự, gồm HAI vế nối bằng dấu chấm phẩy: (1) dấu hiệu quyết định → vì sao đáp án đúng; (2) vì sao chính
+  phương án người học đã chọn (userChoice) sai, gọi đúng từ/cụm của phương án đó trong ngoặc kép. Vế (2) BẮT BUỘC
+  khi userChoice có giá trị và khác đáp án; chỉ bỏ vế (2) khi người học bỏ trống, không rõ đã chọn gì, hoặc chọn
+  đúng. Rút gọn vế (1) để đủ chỗ cho vế (2), không vượt 110 ký tự.
   Không mở đầu bằng 'Đáp án là', không nhắc nhãn chữ cái, không lời động viên. Part 7 nêu ý trong bài được viết lại
-  ở đáp án. Ví dụ: 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
+  ở đáp án. Ví dụ (người học chọn despite): 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
   '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng, không phải trả theo tháng.'
   MISSING thì verdict nói ngắn còn thiếu gì để kết luận.
 - trap: CHỈ Part 5 và Part 6, chọn đúng MỘT mã mô tả kiến thức mà câu hỏi kiểm tra (không phải lý do người học sai):
