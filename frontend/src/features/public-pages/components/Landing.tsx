@@ -4,7 +4,7 @@ import { SIGN_IN_PATH } from '@/app/routing/routes';
 import { HeroSceneDesk, HeroScenePhone, RankArt, StepCaptureArt, StepClimbArt, StepExplainArt } from './PublicScenes';
 
 const STEPS = [
-  { n: 1, tone: 'green', title: 'Ghi điểm & chụp trang chữa bài', text: 'Nhập điểm Nghe, Đọc rồi chụp trang có câu sai.', art: <StepCaptureArt /> },
+  { n: 1, tone: 'green', title: 'Ghi điểm & chụp câu sai', text: 'Nhập điểm Nghe, Đọc rồi chụp trang có câu sai.', art: <StepCaptureArt /> },
   { n: 2, tone: 'violet', title: 'Sóc đọc câu sai, giải thích', text: 'Mỗi câu thành một thẻ: đáp án đúng, vì sao sai, từ cần nhớ.', art: <StepExplainArt /> },
   { n: 3, tone: 'gold', title: 'Ôn đúng hạn, leo lên cúp', text: 'Thẻ đến hạn chờ ở Hôm nay. Mỗi đề mới là một bậc trên đường.', art: <StepClimbArt /> }
 ] as const;

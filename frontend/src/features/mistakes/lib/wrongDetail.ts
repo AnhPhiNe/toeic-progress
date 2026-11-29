@@ -13,7 +13,7 @@ export const PART_NAMES: Record<PartNumber, string> = { 1: 'Tranh', 2: 'Hỏi �
 /** Listening (Part 1–4) asks only the reason, one tap per question; Reading reads the review page. */
 export type PartMode = 'reason' | 'page';
 export const partMode = (part: number): PartMode => part <= 4 ? 'reason' : 'page';
-export const PART_ACTION: Record<PartMode, string> = { reason: 'Chọn lý do', page: 'Chụp trang chữa bài' };
+export const PART_ACTION: Record<PartMode, string> = { reason: 'Chọn lý do', page: 'Chụp câu sai' };
 
 /** Standard ETS cluster layouts: Part 3–4 (3 questions/set), Part 6 (4 questions/set), Part 7 (editable default). */
 export const P3_GROUPS: ReadonlyArray<readonly [number, number]> = Array.from({ length: 13 }, (_, index) => [32 + index * 3, 34 + index * 3] as const);

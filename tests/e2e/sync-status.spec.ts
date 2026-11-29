@@ -30,6 +30,7 @@ async function setup(page: Page, backend: { mode: string; delay?: number; failFi
     contentType: 'application/javascript', body: `
       export const apiAvailable = true;
       export class ApiRequestError extends Error {}
+      export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }
       export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
       export async function backendRequest(path) {
         const b = window.__backend;

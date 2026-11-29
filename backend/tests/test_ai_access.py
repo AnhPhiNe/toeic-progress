@@ -56,7 +56,7 @@ def test_custom_quota_error_explains_custom_cap_and_does_not_call_provider(api):
     with api(ai_grant={"status": "active", "monthly_limit": 27}, settings_overrides=MANAGED,
              reservation={"allowed": False, "code": "quota"}, quota_counters={"user:": 27}) as (client, calls):
         response = client.post("/api/v1/ai/extract", json=extraction())
-        assert response.status_code == 429 and "27 lượt" in response.json()["detail"]
+        assert response.status_code == 429 and "27 lượt" in response.json()["detail"] and response.headers["X-Error-Code"] == "AI_QUOTA"
         assert not any(call[0] == "api.openai.com" for call in calls)
 
 

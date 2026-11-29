@@ -244,8 +244,8 @@ for (const size of [DESKTOP, PHONE]) {
     await seedTests(page, [{ id: 's1', name: TEST, wrong: WRONG }]);
     await page.evaluate(() => localStorage.setItem('toeic.capture.tipsSeen', '1'));
     await page.goto('/so-tay');
-    await page.getByRole('button', { name: phone ? /Chụp$/ : /Chụp trang chữa bài/ }).first().click();
-    const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+    await page.getByRole('button', { name: phone ? /Chụp$/ : /Chụp câu sai/ }).first().click();
+    const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
     await shot(page, `7-so-tay-trong-${kind}`);
     if (phone) {
       await expect(capture.getByRole('button', { name: /^Chụp hoặc chọn ảnh/ }).last()).toBeVisible();

@@ -50,7 +50,7 @@ test('a computer logs a Full Test by clicking, typing and pasting its wrong ques
   // The form closes on the result screen, which offers to fill in the Reading questions; the notebook keeps them as one row.
   await expect(form).toHaveCount(0);
   const result = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Đóng kết quả', exact: true }) });
-  await expect(result.getByText('8 câu Đọc sai đã vào Sổ tay. Chụp trang chữa bài để Sóc ghi nội dung giúp.', { exact: true })).toBeVisible();
+  await expect(result.getByText('8 câu Đọc sai đã vào Sổ tay. Chụp câu sai để Sóc ghi nội dung giúp.', { exact: true })).toBeVisible();
   await result.getByRole('button', { name: 'Ghi chi tiết 8 câu sai', exact: true }).click();
   const flow = page.getByRole('dialog', { name: 'Gỡ câu sai · ETS Desktop', exact: true });
   await expect(flow).toBeVisible();

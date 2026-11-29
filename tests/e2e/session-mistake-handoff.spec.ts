@@ -28,7 +28,7 @@ async function openSession(page: Page, practice = false) {
   return modal;
 }
 
-const captureDialog = (page: Page) => page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+const captureDialog = (page: Page) => page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
 
 // On computers "Lưu & thêm câu sai" opens the notebook's camera dialog for that test ("Tự gõ một câu" types one by hand).
 for (const practice of [false, true]) test(`saving ${practice ? 'practice' : 'full test'} opens the shared notebook with one saved result and a source ready`, async ({ page }, info) => {

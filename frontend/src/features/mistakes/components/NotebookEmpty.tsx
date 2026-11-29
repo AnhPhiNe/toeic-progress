@@ -31,7 +31,7 @@ export function NotebookEmpty({ onCapture, onManual }: Props) {
           <p>Sóc đọc đáp án bạn chọn, đáp án đúng và giải thích vì sao sai. Bạn không cần gõ gì.</p>
           <span className="nbe-only"><span aria-hidden="true">📖</span> Sóc đọc ảnh Part 5–7 · phần Nghe bạn ghi lý do sai</span>
           <div className="nbe-acts">
-            <button type="button" className="rd-btn rd-btn--pink nbe-main" onClick={onCapture}><span aria-hidden="true">📸</span> Chụp trang chữa bài</button>
+            <button type="button" className="rd-btn rd-btn--pink nbe-main" onClick={onCapture}><span aria-hidden="true">📸</span> Chụp câu sai</button>
             <button type="button" className="cap-link" onClick={onManual}>hoặc tự gõ một câu</button>
           </div>
         </div>

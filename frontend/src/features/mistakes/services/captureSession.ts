@@ -1,3 +1,5 @@
+import { aiFailureKind, type AIFailureKind } from '@/features/mistakes/lib/aiFailure';
+import { ApiRequestError } from '@/shared/api/api';
 import { z } from 'zod';
 import type { ErrorCategory } from '@/shared/types';
 import { generateUUID } from '@/shared/domain/uuid';
@@ -16,7 +18,7 @@ import * as aiService from './aiMistakeExtractor';
 import type { AIMistakeParseResult, AIUsage, PageRejectionReason } from './aiMistakeExtractor';
 
 /**
- * One "Chụp trang chữa bài" capture session: explicit Part/group capture with parallel multi-batch queueing
+ * One "Chụp câu sai" capture session: explicit Part/group capture with parallel multi-batch queueing
  * while staging the next set of photos. Lives outside React so closing the dialog never cancels in-flight readings.
  */
 export type CaptureImageStatus = 'waiting' | 'reading' | 'done' | 'failed';
@@ -24,7 +26,13 @@ export type { CaptureZone };
 export { SPLIT_NOTE };
 /** A screenshot/photo as picked; `url` shows it on this device only. */
 export interface CaptureImage { id: string; name: string; url: string; zone: CaptureZone; status: CaptureImageStatus }
-export interface CaptureFailure { id: string; imageIds: string[]; imageCount: number; questions: number[]; message: string }
+export interface CaptureFailure {
+  id: string; imageIds: string[]; imageCount: number; questions: number[]; message: string;
+  /** Why it failed, for the matching screen and action; older saved failures read as 'other'. */
+  kind?: AIFailureKind;
+  /** Seconds until AI reopens, when the server said so. */
+  retryAfter?: number;
+}
 export type CapturePhase = 'input' | 'reading' | 'review';
 export type CapturePart = PartNumber;
 
@@ -396,7 +404,8 @@ async function readOnce(
     onFailed?.();
     const message = reason instanceof Error ? reason.message : 'Chưa đọc được ảnh. Hãy thử lại.';
     const imageCount = imageIds.length || (request.images.length + request.contextImages.length);
-    const failure: CaptureFailure = { id: generateUUID(), imageIds, imageCount, questions: request.questions, message };
+    const failure: CaptureFailure = { id: generateUUID(), imageIds, imageCount, questions: request.questions, message,
+      kind: aiFailureKind(reason), retryAfter: reason instanceof ApiRequestError ? reason.retryAfter : undefined };
     failed.set(failure.id, request);
     set({ failures: [...state.failures, failure] });
   }

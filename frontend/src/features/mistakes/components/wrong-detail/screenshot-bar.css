@@ -8,7 +8,7 @@
 .ssb-btn.is-clip:hover:not(:disabled) { background: #e1f1ff; }
 .ssb-btn.is-reauth { background: #fff8e1; color: #8a5e00; box-shadow: inset 0 0 0 1.5px #f5d87f; }
 
-/* Quick 1-click bar (shared across Chụp trang chữa bài & Ghi điểm desktop) */
+/* Quick 1-click bar (shared across Chụp câu sai & Ghi điểm desktop) */
 .ssb.is-quick { margin-top: 12px; }
 .ssb.is-quick .ssb-row { gap: 10px; }
 .ssb.is-quick .ssb-btn { border-radius: 14px; padding: 10px 15px; font-size: 14px; background: #fff; color: var(--rd-ink, #2f3a33); box-shadow: 0 0 0 2px #e8e2e5, 0 3px 0 #e8e2e5; gap: 7px; white-space: nowrap; transition: transform .14s cubic-bezier(.34, 1.56, .64, 1), box-shadow .14s, background .14s; }

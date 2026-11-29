@@ -1,4 +1,4 @@
-/* Chụp trang chữa bài / Tự gõ một câu (design/previews/mock-notebook-capture.html) */
+/* Chụp câu sai / Tự gõ một câu (design/previews/mock-notebook-capture.html) */
 .cap-dim { position: fixed; inset: 0; z-index: 60; background: rgba(47, 58, 51, .45); display: flex; align-items: center; justify-content: center; padding: 24px; font-family: var(--rd-font); color: var(--rd-ink); animation: cap-fade .15s ease-out; }
 .cap-dim button, .cap-dim input, .cap-dim select, .cap-dim textarea { font-family: var(--rd-font); }
 .cap-mod { width: 760px; max-width: 100%; max-height: calc(100dvh - 48px); display: flex; flex-direction: column; background: #fff; border-radius: 30px; box-shadow: 0 30px 80px rgba(0, 0, 0, .25); overflow: hidden; animation: cap-pop .18s ease-out; }
@@ -221,3 +221,19 @@
   .cap-scan { animation: none; top: 50%; }
   .cap-prog i, .cap-drop { transition: none; }
 }
+
+/* One screen per failure cause (design/previews/capture-flow-v4 D6, P3–P5): Sóc, one sentence, the action that helps. */
+.cf-screen { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 12px 12px; }
+.cf-screen h3 { font-weight: 900; font-size: 21px; color: var(--rd-ink); }
+.cf-screen p { font-weight: 700; font-size: 14.5px; line-height: 1.5; color: #6f7a73; max-width: 440px; }
+.cf-thumbs { list-style: none; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 4px 0; padding: 0; }
+.cf-thumbs li { width: 56px; height: 72px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--rd-line); background: #fff; }
+.cf-thumbs img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+.cf-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.cf-acts .rd-btn { min-height: 50px; padding: 0 22px; }
+@media (max-width: 767px) {
+  .cf-screen { padding-top: 40px; }
+  .cf-acts { flex-direction: column; align-self: stretch; }
+  .cf-acts .rd-btn { width: 100%; }
+}
+.cf-retry { flex-basis: 100%; border: 0; background: none; font-family: var(--rd-font); font-weight: 800; font-size: 13.5px; color: #136fb3; min-height: 36px; cursor: pointer; }

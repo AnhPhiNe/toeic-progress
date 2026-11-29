@@ -5,7 +5,7 @@ test('landing shows the hero and its primary button opens the app', async ({ pag
   await expect(page).toHaveTitle('Giới thiệu · TOEIC Progress');
   await expect(page.getByRole('heading', { level: 1, name: /Chụp câu sai/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sóc giúp bạn thế nào' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Ghi điểm & chụp trang chữa bài/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Ghi điểm & chụp câu sai/ })).toBeVisible();
   await expect(page.getByText(/không liên kết với ETS/)).toBeVisible();
   // Hero CTA and closing CTA both lead straight to the app.
   await expect(page.getByRole('link', { name: 'Bắt đầu miễn phí' })).toHaveCount(2);

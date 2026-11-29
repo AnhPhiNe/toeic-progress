@@ -433,7 +433,7 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
             </div>
           )}
           <PageTip id="notebook" ready={!empty} />
-          {!empty && <button type="button" className="rd-btn rd-btn--pink nb-cam" data-guide="notebook" onClick={openCreate}><span aria-hidden="true">📸</span> Chụp trang chữa bài</button>}
+          {!empty && <button type="button" className="rd-btn rd-btn--pink nb-cam" data-guide="notebook" onClick={openCreate}><span aria-hidden="true">📸</span> Chụp câu sai</button>}
         </div>
       </div>
 
@@ -478,7 +478,7 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
               </> : <>
                 <h2>Hôm nay không có câu nào đến hạn</h2>
                 <p>Đã thuộc {stats.mastered}/{stats.total} câu. Sóc sẽ nhắc khi tới lúc ôn lại — có trang chữa bài mới thì chụp vào đây nhé.</p>
-                <button type="button" className="rd-btn" onClick={openCreate}>Chụp trang chữa bài</button>
+                <button type="button" className="rd-btn" onClick={openCreate}>Chụp câu sai</button>
               </>}
             </div>
             <Soc state={reviewCount > 0 ? 'idle' : 'cheerC'} size={154} className="nb-hsoc" />

@@ -13,8 +13,8 @@ for (const phone of [false, true]) {
     await seedTests(page, [{ id: 's1', name: TEST, wrong: WRONG }]);
     await page.evaluate(() => localStorage.setItem('toeic.capture.tipsSeen', '1'));
     await page.goto('/so-tay');
-    await page.getByRole('button', { name: phone ? /Chụp$/ : /Chụp trang chữa bài/ }).first().click();
-    const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+    await page.getByRole('button', { name: phone ? /Chụp$/ : /Chụp câu sai/ }).first().click();
+    const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
     // Zero-wall explicit Part entry: starts on Part 5 with the image tray immediately visible and all 7 labeled Part pills.
     await expect(capture.getByRole('button', { name: 'Part 5 · Điền câu', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(capture.getByLabel('Ảnh câu hỏi', { exact: true })).toHaveCount(1);
@@ -47,8 +47,8 @@ test('a test without a wrong list is captured freely: Part 5 sends every screens
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('toeic_onboarding_done_v1', 'true'));
   await page.goto('/so-tay');
-  await page.getByRole('button', { name: /Chụp trang chữa bài/ }).first().click();
-  const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+  await page.getByRole('button', { name: /Chụp câu sai/ }).first().click();
+  const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
   await capture.getByLabel('Đề', { exact: true }).fill('Free Test');
   await capture.getByRole('button', { name: 'Part 5 · Điền câu', exact: true }).click();
   await expect(capture.getByRole('group', { name: 'Nhóm bài đọc' })).toHaveCount(0);
@@ -65,8 +65,8 @@ test('smart explicit default opens directly on Part 7 when a test only has Part 
   await mockWrongDetailAI(page);
   await seedTests(page, [{ id: 's1', name: TEST, wrong: [186, 189] }]);
   await page.goto('/so-tay');
-  await page.getByRole('button', { name: /Chụp trang chữa bài/ }).first().click();
-  const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+  await page.getByRole('button', { name: /Chụp câu sai/ }).first().click();
+  const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
   await expect(capture.getByRole('button', { name: 'Part 7 · Đọc hiểu', exact: true })).toHaveAttribute('aria-pressed', 'true');
   // Uploading first and switching Part never loses staged photos.
   await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles([screenshot, screenshot]);
@@ -80,8 +80,8 @@ test('continuous multi-batch queue: Gửi & chụp tiếp queues in background a
   await mockWrongDetailAI(page);
   await seedTests(page, [{ id: 's1', name: TEST, wrong: WRONG }]);
   await page.goto('/so-tay');
-  await page.getByRole('button', { name: /Chụp trang chữa bài/ }).first().click();
-  const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+  await page.getByRole('button', { name: /Chụp câu sai/ }).first().click();
+  const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
   await capture.getByRole('button', { name: 'Part 7 · Đọc hiểu', exact: true }).click();
   await capture.getByRole('button', { name: /^Nhóm 186–190/ }).click();
   await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(screenshot);
@@ -118,7 +118,7 @@ test('desktop Sổ tay supports zero-click Ctrl+V image entry and text-paste red
     dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'clipboard-shot.png', { type: 'image/png' }));
     document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   });
-  const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+  const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
   await expect(capture).toBeVisible();
   await expect(capture.getByRole('img', { name: 'Ảnh câu hỏi 1' })).toBeVisible();
 
@@ -145,7 +145,7 @@ test('mobile capture offers side-by-side Chụp liên tiếp & Chọn nhiều �
   await page.goto('/so-tay');
   await page.getByRole('button', { name: /Chụp$/ }).first().click();
 
-  const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+  const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
   // The bottom bar's primary is the action that works now: take or choose photos.
   await expect(capture.getByRole('button', { name: /Chụp hoặc chọn ảnh/ }).first()).toBeVisible();
 
@@ -163,8 +163,8 @@ test('Part 7 capture keeps the passage as labelled text with its table, editable
   await mockWrongDetailAI(page);
   await seedTests(page, [{ id: 's1', name: TEST, wrong: [186, 189] }]);
   await page.goto('/so-tay');
-  await page.getByRole('button', { name: /Chụp trang chữa bài/ }).first().click();
-  const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+  await page.getByRole('button', { name: /Chụp câu sai/ }).first().click();
+  const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
   await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles([screenshot, screenshot]);
   await capture.getByRole('button', { name: /^Gửi Sóc đọc/ }).click();
   await expect(capture.getByText(/^Soát \d+ câu sai/)).toBeVisible();

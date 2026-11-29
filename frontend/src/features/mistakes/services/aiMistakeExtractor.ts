@@ -1,3 +1,4 @@
+import { AISignInRequiredError } from '@/features/mistakes/lib/aiErrors';
 import { z } from 'zod';
 import { generateUUID } from '@/shared/domain/uuid';
 import { backendRequest, apiAvailable } from '@/shared/api/api';
@@ -88,6 +89,7 @@ export async function getAIConfiguration(): Promise<AIConfiguration> {
 
 const SIGN_IN_FOR_AI = 'Đăng nhập Google để dùng AI. Bạn vẫn có thể nhập và lưu thủ công.';
 
+
 /**
  * With managed access only signed-in accounts may use AI, so a guest is invited to sign in instead of solving a
  * captcha for a guest session the backend would refuse. Without that setting the guest session path is unchanged.
@@ -97,7 +99,7 @@ async function requireSignInWhenManaged() {
   try { managed = Boolean((await getAIConfiguration()).managedAccess); } catch { /* The request below reports connection errors. */ }
   if (managed) {
     requestAISignIn();
-    throw new Error(SIGN_IN_FOR_AI);
+    throw new AISignInRequiredError(SIGN_IN_FOR_AI);
   }
 }
 

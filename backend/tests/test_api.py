@@ -690,7 +690,7 @@ def test_rejected_reservation_never_calls_openai(api, code, status):
 def test_quota_errors_name_the_actual_app_limit_without_calling_openai(api, guest, counters, text, delay):
     with api(guest=guest, reservation={"allowed": False, "code": "quota"}, quota_counters=counters) as (client, calls):
         response = client.post("/api/v1/ai/extract", json=extraction(captcha_token="token"))
-        assert response.status_code == 429 and text in response.json()["detail"]
+        assert response.status_code == 429 and text in response.json()["detail"] and response.headers["X-Error-Code"] == "AI_QUOTA"
         assert "AI đang bận" not in response.json()["detail"]
         assert ("Retry-After" in response.headers) is delay
         if not guest and not delay:

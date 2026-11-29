@@ -19,7 +19,7 @@ export function GuidePage({ onBack, onOpenSessionLogger, onNavigate }: Props) {
   const steps = [
     { n: 1, color: 'var(--rd-green)', border: '#d6f0dc', link: 'var(--rd-green-d)', title: 'Làm đề ở đâu cũng được',
       text: <>Xong thì bấm <b>+ Ghi</b>, dán ảnh kết quả. Sóc đọc điểm giúp bạn.</>, go: 'Ghi điểm', run: onOpenSessionLogger },
-    { n: 2, color: 'var(--rd-pink)', border: '#ffd9e3', link: '#e0577b', title: 'Chụp trang chữa bài',
+    { n: 2, color: 'var(--rd-pink)', border: '#ffd9e3', link: '#e0577b', title: 'Chụp câu sai',
       text: 'Câu sai thành thẻ trong Sổ tay, đến hạn thì ôn lại.', go: 'Mở Sổ tay', run: () => onNavigate('mistakes') },
     { n: 3, color: 'var(--rd-violet)', border: '#e6dcff', link: 'var(--rd-violet-d)', title: 'Mỗi ngày mở Hôm nay',
       text: 'Làm việc Sóc gợi ý để giữ chuỗi và leo bậc lên cúp.', go: 'Về Hôm nay', run: () => onNavigate('dashboard') }

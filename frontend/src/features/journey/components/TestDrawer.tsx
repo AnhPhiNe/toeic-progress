@@ -84,7 +84,7 @@ export function TestDrawer({ session, sessions, mistakes, target, onClose, onOpe
         </> : <p className="jr-none jr-pad">Đề này chỉ ghi điểm, chưa có câu sai. Bấm <b>Sửa điểm</b> để thêm.</p>}
         </div>
         <div className="jr-foot">
-          <button type="button" className="rd-btn" onClick={() => onOpenNotebook(session.testName)}>{worst >= 5 && total ? `Chụp trang chữa bài Part ${worst}` : 'Mở Sổ tay đề này'}</button>
+          <button type="button" className="rd-btn" onClick={() => onOpenNotebook(session.testName)}>{worst >= 5 && total ? `Chụp câu sai Part ${worst}` : 'Mở Sổ tay đề này'}</button>
           <div className="jr-lnks">
             <button type="button" className="jr-lnk" onClick={() => onEdit(session)}>Sửa điểm</button>
             <button type="button" className="jr-lnk is-del" onClick={async () => {

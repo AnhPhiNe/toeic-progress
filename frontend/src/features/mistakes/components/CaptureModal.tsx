@@ -21,6 +21,7 @@ import { addFiles, backToInput, cancelReading, captureState, clearSavedItems, cl
   setActiveZone, setAllChecked, setGroup, setPart, setPhotoMode, setTestName, startReading, subscribeCapture, toggleItem } from '@/features/mistakes/services/captureSession';
 import { hasZones, zoneForKey } from '@/features/mistakes/lib/captureZones';
 import { saveCaptureItems } from '@/features/mistakes/services/saveCapture';
+import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/features/mistakes/components/wrong-detail/CaptureFailure';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import './capture-rd.css';
@@ -44,7 +45,7 @@ const partsText = (parts: number[]) => parts.length > 1 ? `Part ${parts.slice(0,
 const isEditableTarget = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
-/** "Chụp trang chữa bài": drop screenshots, Sóc reads them, the learner reviews and saves. */
+/** "Chụp câu sai": drop screenshots, Sóc reads them, the learner reviews and saves. */
 export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTestName = '', getToken, onClose, onManual, onAddBatch, onUpdate, onSaved }: Props) {
   const state = useSyncExternalStore(subscribeCapture, captureState);
   const [error, setError] = useState('');
@@ -203,14 +204,9 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   };
 
   // Readings that failed for the same reason are one line with one "Thử lại".
-  const failureGroups = useMemo(() => {
-    const groups = new Map<string, { message: string; ids: string[]; images: number }>();
-    for (const failure of state.failures) {
-      const group = groups.get(failure.message) ?? { message: failure.message, ids: [], images: 0 };
-      group.ids.push(failure.id); group.images += failure.imageCount || failure.imageIds.length; groups.set(failure.message, group);
-    }
-    return [...groups.values()];
-  }, [state.failures]);
+  const failureGroups = useMemo(() => groupFailures(state.failures), [state.failures]);
+  const imageUrls = (ids: string[]) => state.failures.filter(f => ids.includes(f.id)).flatMap(f => f.imageIds).map(id => state.images.find(image => image.id === id)?.url).filter((url): url is string => Boolean(url));
+  const onlyFailures = state.items.length === 0 && state.activeJobs === 0 && failureGroups.length > 0;
   const retryAll = async (ids: string[]) => { for (const id of ids) await retryFailure(id); };
   const foundParts = [...new Set(state.items.map(item => item.part))].sort();
 
@@ -224,9 +220,9 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
 
   return (
     <div className="cap-dim" onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp trang chữa bài" className={'cap-mod' + (step === 3 ? ' is-wide' : '')}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp câu sai" className={'cap-mod' + (step === 3 ? ' is-wide' : '')}>
         <div className="cap-head">
-          <h2 id="cap-title">{step === 3 ? state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Kết quả đọc ảnh' : 'Chụp trang chữa bài'}</h2>
+          <h2 id="cap-title">{step === 3 ? state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Chụp câu sai' : 'Chụp câu sai'}</h2>
           <button type="button" className="cap-x" aria-label="Đóng" onClick={close}>×</button>
         </div>
         <div className="cap-prog" role="progressbar" aria-label="Các bước" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
@@ -342,12 +338,9 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
             )}
             {state.restored && <p className="cap-note" role="status">Đã khôi phục các câu bạn chưa lưu lần trước.</p>}
             {state.note && <p className="cap-note">{state.note}</p>}
-            {failureGroups.map(group => (
-              <div key={group.message} className="cap-fail" role="alert">
-                <span><b>Chưa đọc được {group.images} ảnh.</b> {group.message}</span>
-                <button type="button" className="rd-btn rd-btn--white cap-sm" onClick={() => void retryAll(group.ids)}>Thử lại</button>
-              </div>
-            ))}
+            {onlyFailures
+              ? <CaptureFailureScreen group={failureGroups[0]} thumbs={imageUrls(failureGroups[0].ids)} onRetry={ids => void retryAll(ids)} onManual={() => onManual()} onKeep={close} />
+              : failureGroups.map(group => <CaptureFailureRow key={group.kind + group.message} group={group} onRetry={ids => void retryAll(ids)} onManual={() => onManual()} />)}
             {state.unsent > 0 && <p className="cap-note is-warn" role="status">{state.unsent} ảnh chưa được gửi, gửi ở lần chụp sau.</p>}
             {state.items.length > 0 ? (
               <ReviewList items={state.items} onToggle={toggleItem} onPatch={patchItem} onRemove={removeItem} />
@@ -366,6 +359,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
             )}
             {error && <p role="alert" className="cap-error">{error}</p>}
           </div>
+          {!onlyFailures && (
           <div className="cap-foot">
             <span className="cap-foot-note">Bỏ tick câu nào không muốn lưu.
               {state.items.length > 1 && <> <button type="button" className="cap-link is-quiet" onClick={() => setAllChecked(checked.length < state.items.length)}>{checked.length < state.items.length ? 'Tick tất cả' : 'Bỏ tick tất cả'}</button></>}
@@ -387,6 +381,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
                   </>}
             </div>
           </div>
+          )}
         </>}
         {editingId && editingFile && (
           <PhotoReview

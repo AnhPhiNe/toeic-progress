@@ -16,7 +16,7 @@ export interface TipCopy {
 export const TIPS: Record<TipId, TipCopy> = {
   journey: { before: 'Mỗi ', bold: 'cọc', after: ' là một đề bạn đã ghi. Chạm vào cọc để xem điểm từng phần.', ok: '#e0a400', okLip: '#b98700' },
   practice: { before: 'Chọn một chiếc bánh (một Part), rồi ', bold: 'Bật lò', after: ' để bấm giờ. Làm đề ở sách hay web nào cũng được.', ok: '#ff7a3d', okLip: '#d9533f' },
-  notebook: { before: 'Chữa đề xong, ', bold: 'chụp trang chữa bài', after: '. Sóc tách từng câu sai thành thẻ để ôn lại.', ok: '#ff7a9c', okLip: '#d6416a' }
+  notebook: { before: 'Chữa đề xong, ', bold: 'chụp câu sai', after: '. Sóc tách từng câu sai thành thẻ để ôn lại.', ok: '#ff7a9c', okLip: '#d6416a' }
 };
 
 const seenKey = (owner: string | null) => `rd_guide_tips_seen_v1:${owner ?? 'guest'}`;

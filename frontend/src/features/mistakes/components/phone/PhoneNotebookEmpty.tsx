@@ -23,7 +23,7 @@ export function PhoneNotebookEmpty({ onCapture, onManual }: { onCapture: () => v
         <li><i>3</i>Soát rồi lưu, đến hạn Sóc nhắc ôn</li>
       </ol>
 
-      <button type="button" className="pn-cam is-big" onClick={onCapture}><CameraIcon /> Chụp trang chữa bài</button>
+      <button type="button" className="pn-cam is-big" onClick={onCapture}><CameraIcon /> Chụp câu sai</button>
       <button type="button" className="pn-link" onClick={onManual}>hoặc tự gõ một câu</button>
       <span className="pn-only">Sóc đọc ảnh Part 5–7 · phần Nghe bạn ghi lý do sai</span>
     </section>

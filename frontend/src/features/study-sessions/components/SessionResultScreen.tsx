@@ -138,7 +138,7 @@ function DesktopSessionResult({ session, sessions, mistakes, targetScore, onClos
                 Bấm vào số các câu bạn làm sai. Mất khoảng 1 phút, Sóc sẽ chỉ ra Part nào đang kéo điểm xuống.
               </div>
             )}
-            {result.step === 'detail' && <p className="sr-p">{result.detailCount} câu Đọc sai đã vào Sổ tay. Chụp trang chữa bài để Sóc ghi nội dung giúp.</p>}
+            {result.step === 'detail' && <p className="sr-p">{result.detailCount} câu Đọc sai đã vào Sổ tay. Chụp câu sai để Sóc ghi nội dung giúp.</p>}
             {result.step === 'done' && !result.partLosses.length && <p className="sr-p is-strong">Không sai câu nào. Tuyệt vời!</p>}
             {onSignIn && (
               <p className="sr-sign">Kết quả đang chỉ lưu trên máy này. <button type="button" onClick={onSignIn}>Đăng nhập để không mất khi đổi máy</button></p>

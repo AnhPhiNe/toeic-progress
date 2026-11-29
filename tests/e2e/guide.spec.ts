@@ -14,13 +14,13 @@ test.beforeEach(async ({ page }) => {
 test('a page tip shows once, and Xem lại on Cách dùng app brings it back', async ({ page }) => {
   await page.goto('/so-tay');
   const tip = page.getByRole('dialog', { name: 'Gợi ý của Sóc' });
-  await expect(tip).toContainText('Chữa đề xong, chụp trang chữa bài');
+  await expect(tip).toContainText('Chữa đề xong, chụp câu sai');
   await expect(tip).toBeFocused();
   await tip.getByRole('button', { name: 'Hiểu rồi' }).click();
   await expect(tip).toBeHidden();
 
   await page.reload();
-  await expect(page.getByRole('button', { name: /Chụp trang chữa bài/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Chụp câu sai/ })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(tip).toBeHidden();
 

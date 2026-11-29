@@ -164,7 +164,7 @@ async def reserve_ai(request: Request, user: dict, access, request_id, captcha_t
             )
             if exhausted is not None:
                 detail, delay = exhausted
-                raise HTTPException(429, detail, headers={"Retry-After": str(delay)} if delay else None)
+                raise HTTPException(429, detail, headers=quota_headers(delay))
     await prepay_provider_budget(request, user, access, provider_cost)
     parameters = {
         "p_user_id": user["id"],
@@ -200,10 +200,16 @@ async def reserve_ai(request: Request, user: dict, access, request_id, captcha_t
             "Ứng dụng đã chặn yêu cầu do giới hạn lượt phân tích AI, nhưng chưa đọc được hạn mức cụ thể. "
             "Bạn vẫn có thể lưu thủ công; liên hệ hỗ trợ nếu lỗi tiếp tục.", None,
         )
-        raise HTTPException(
-            429, detail, headers={"Retry-After": str(delay)} if delay else None,
-        )
+        raise HTTPException(429, detail, headers=quota_headers(delay))
     return reservation, unlimited
+
+
+def quota_headers(delay: int | None) -> dict[str, str]:
+    """A learner's AI uses are spent: the app shows its "Nhập tay" screen with the reopening time."""
+    headers = {"X-Error-Code": "AI_QUOTA"}
+    if delay:
+        headers["Retry-After"] = str(delay)
+    return headers
 
 
 @router.post("/api/v1/ai/extract-page")
