@@ -21,6 +21,9 @@ export const evidenceSchema = z.object({
 export const keyWordSchema = z.object({ word: safeStr(80), meaning: safeStr(120) });
 
 export const explanationSchema = z.object({
+  verdict: safeStr(200).optional(),
+  // Unknown codes (from a newer app version) are kept and shown as "Khác" rather than dropping the card.
+  trap: safeStr(40).optional(),
   quickTip: safeStr(400),
   translation: safeStr(600),
   questionType: safeStr(300),

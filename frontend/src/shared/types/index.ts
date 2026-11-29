@@ -55,6 +55,10 @@ export interface KeyWord { word: string; meaning: string }
 
 /** Các mục giải thích; mục không áp dụng là '' */
 export interface MistakeExplanation {
+  /** Kết luận một câu, đọc đầu tiên; thẻ cũ không có */
+  verdict?: string;
+  /** Mã bẫy Part 5/6 (features/mistakes/lib/traps.ts); '' hoặc thiếu ở Part khác và thẻ cũ */
+  trap?: string;
   quickTip: string;
   translation: string;
   questionType: string;

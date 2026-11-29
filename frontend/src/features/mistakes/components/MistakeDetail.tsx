@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { trapApplies } from '@/features/mistakes/lib/traps';
 import type { MistakeEntry } from '@/shared/types';
 import { ERROR_CATEGORY_LABELS } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
@@ -9,7 +12,7 @@ import { isWordSaved } from '@/features/mistakes/lib/savedWords';
 import { AnswerDoubtNote } from './AnswerDoubtNote';
 import { canExplain } from './MistakeCard';
 import { isNumberLabel } from '@/features/mistakes/lib/questionSnippet';
-import { EvidenceJumper, EvidencePassage, OptionRows, QuestionHeading, SignalBlock, TipBlock, WordRows, useEvidenceJump } from './CardParts';
+import { EvidenceJumper, EvidencePassage, OptionRows, QuestionHeading, SignalBlock, TipBlock, VerdictBlock, WordRows, useEvidenceJump } from './CardParts';
 
 export interface CardNavProps {
   index: number;
@@ -32,6 +35,8 @@ export interface MistakeDetailActions {
   onSaveWords: (words: string[]) => void;
   /** Toggles a single word on/off from "Từ cần nhớ". */
   onToggleWord?: (word: string) => void;
+  /** Corrects the Part 5/6 trap the AI picked. */
+  onSetTrap?: (code: string) => void;
 }
 
 const CATEGORY_SHORT: Record<string, string> = {
@@ -66,12 +71,14 @@ export function useCardView(m: MistakeEntry) {
       : '';
     // Part 5/6 sentence translation; on a reading card it sits under the marked sentence unless no mark was placed.
     const translation = (!context || marked.count === 0) ? (ex?.translation?.trim() ?? '') : '';
-    const tip = (ex?.quickTip || m.trapTip || '').trim();
+    const verdict = ex?.verdict?.trim() ?? '';
+    // With a verdict, trapTip is only the legacy text copy of the same sections, never a separate tip.
+    const tip = (ex?.quickTip || (verdict ? '' : m.trapTip) || '').trim();
     const mine = m.userReason?.trim() ?? '';
     const words = cardWords(m);
-    const hasExplain = Boolean(tip || signal || analysisFallback || evidenceFallback || translation || mine);
+    const hasExplain = Boolean(verdict || tip || signal || analysisFallback || evidenceFallback || translation || mine);
     return {
-      ex, context, rows, evidences, marked,
+      ex, verdict, context, rows, evidences, marked,
       question: question && !isNumberLabel(question) ? question : '',
       words, signal, analysisFallback, evidenceFallback, tip, mine, translation, hasExplain,
       showPos: new Set(rows.map(row => row.pos).filter(Boolean)).size > 1,
@@ -84,18 +91,40 @@ export type CardView = ReturnType<typeof useCardView>;
 
 export const cardTitle = (m: MistakeEntry, joiner: string) => `${m.questionNumber ? `Câu ${m.questionNumber}${joiner}` : ''}Part ${m.part}`;
 
-/** The explanation side: tip, signal, fallback analysis/evidence, translation, learner note, words; or the "Giải thích với AI" button. */
-export function ExplainBody({ m, view, actions, words = true }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; words?: boolean }) {
-  const { tip, signal, analysisFallback, evidenceFallback, translation, mine, ex } = view;
-  const empty = !tip && !signal && !analysisFallback && !evidenceFallback && !translation && !(words && (view.words.length || ex?.keyVocabulary?.trim()));
-  return <>
-    {tip && <TipBlock tip={tip} />}
+/**
+ * The explanation side. A card with a verdict (design/previews/stage1-ai) shows only the verdict + trap, the
+ * learner's note and the words; the tip, signal, analysis and translation wait behind "Xem lời giải đầy đủ".
+ * Older cards keep the earlier layout. With no explanation at all, the "Giải thích với AI" button.
+ */
+export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; words?: boolean; afterVerdict?: React.ReactNode }) {
+  const { tip, signal, analysisFallback, evidenceFallback, translation, mine, ex, verdict } = view;
+  const [full, setFull] = useState(false);
+  const fullId = useId();
+  useEffect(() => { setFull(false); }, [m.id]);
+  const empty = !verdict && !tip && !signal && !analysisFallback && !evidenceFallback && !translation && !(words && (view.words.length || ex?.keyVocabulary?.trim()));
+  const details = <>
+    {tip && <TipBlock tip={tip} icon={verdict ? 'bulb' : 'soc'} />}
     {signal && <SignalBlock text={signal} />}
     {analysisFallback && <div className="cd-sign is-plain"><small>Phân tích</small><p>{analysisFallback}</p></div>}
     {evidenceFallback && <div className="cd-sign is-plain"><small>Bằng chứng</small><p>{evidenceFallback}</p></div>}
     {translation && <div className="cd-sign is-plain"><small>Dịch câu</small><p>{translation}</p></div>}
-    {mine && <p className="cd-mine"><b>Bạn ghi:</b> {mine}</p>}
-    {words && <Words m={m} view={view} actions={actions} />}
+  </>;
+  const hasDetails = Boolean(tip || signal || analysisFallback || evidenceFallback || translation);
+  return <>
+    {verdict ? <>
+      <VerdictBlock verdict={verdict} trap={trapApplies(m.part) ? (ex?.trap ?? '') : undefined} onSetTrap={actions.onSetTrap} />
+      {afterVerdict}
+      {mine && <p className="cd-mine"><b>Bạn ghi:</b> {mine}</p>}
+      {words && <Words m={m} view={view} actions={actions} />}
+      {hasDetails && <button type="button" className="cd-full" aria-expanded={full} aria-controls={fullId} onClick={() => setFull(value => !value)}>
+        {full ? 'Ẩn lời giải đầy đủ' : 'Xem lời giải đầy đủ'} <ChevronDown size={16} aria-hidden="true" />
+      </button>}
+      {full && <div className="cd-fullbody" id={fullId}>{details}</div>}
+    </> : <>
+      {details}
+      {mine && <p className="cd-mine"><b>Bạn ghi:</b> {mine}</p>}
+      {words && <Words m={m} view={view} actions={actions} />}
+    </>}
     {empty && canExplain(m) && (
       <button type="button" className="cd-explain" onClick={actions.onExplain} disabled={actions.explaining}>
         {actions.explaining ? 'Sóc đang viết lời giải…' : `${actions.explainLabel} ✨`}
@@ -111,17 +140,31 @@ export function Words({ m, view, actions, all = false }: { m: MistakeEntry; view
   return text ? <div className="cd-sign is-plain"><small>Từ cần nhớ</small><p>{text}</p></div> : null;
 }
 
-function Actions({ m, actions }: { m: MistakeEntry; actions: MistakeDetailActions }) {
+/**
+ * The card's bar (design/previews/desktop-clean): one green "Hiểu rồi · Câu sau ›" that marks the card understood
+ * (mastered) and opens the next one, then small links for the rest. A mastered card offers "Câu sau ›" instead.
+ */
+function Actions({ m, actions, nav, onBack, blind, onToggleBlind, canBlind }: {
+  m: MistakeEntry; actions: MistakeDetailActions; nav?: CardNavProps; onBack: () => void; blind: boolean; onToggleBlind: () => void; canBlind: boolean;
+}) {
   const reviewable = canReview(m);
+  const mastered = m.status === 'MASTERED';
+  const understood = () => {
+    if (!mastered && reviewable) actions.onMarkMastered();
+    if (nav?.onNext) nav.onNext(); else onBack();
+  };
   return (
     <div className="cd-acts">
-      {reviewable && <button type="button" className="rd-btn rd-btn--pink" onClick={actions.onReview}>Ôn câu này</button>}
-      {m.status === 'MASTERED'
-        ? <button type="button" className="rd-btn rd-btn--white" onClick={actions.onReopen}>Ôn lại từ đầu</button>
-        : reviewable && <button type="button" className="rd-btn rd-btn--white" onClick={actions.onMarkMastered}>Đã thuộc</button>}
-      <span className="cd-sp" />
-      <button type="button" className="cd-link" onClick={actions.onEdit}>Sửa</button>
-      <button type="button" className="cd-link is-del" onClick={actions.onDelete} aria-label="Xoá câu này">Xoá</button>
+      {reviewable && !mastered
+        ? <button type="button" className="rd-btn cd-done" onClick={understood}>{nav?.onNext ? 'Hiểu rồi · Câu sau ›' : 'Hiểu rồi'}</button>
+        : nav?.onNext && <button type="button" className="rd-btn rd-btn--white cd-done" onClick={nav.onNext}>Câu sau ›</button>}
+      <div className="cd-acts-links">
+        {canBlind && <button type="button" className="cd-link" aria-pressed={blind} onClick={onToggleBlind}>{blind ? 'Hiện đáp án' : 'Tự làm lại'}</button>}
+        {reviewable && !mastered && <button type="button" className="cd-link" onClick={actions.onReview}>Ôn câu này</button>}
+        {mastered && <button type="button" className="cd-link" onClick={actions.onReopen}>Ôn lại từ đầu</button>}
+        <button type="button" className="cd-link" onClick={actions.onEdit}>Sửa</button>
+        <button type="button" className="cd-link is-del" onClick={actions.onDelete} aria-label="Xoá câu này">Xoá</button>
+      </div>
     </div>
   );
 }
@@ -179,7 +222,6 @@ export function MistakeDetail({
   const options = rows.length
     ? <OptionRows rows={rows} reasonOnly={reading} showPos={view.showPos} blind={isBlind} selfPick={selfPick} onSelfPick={setSelfPick} />
     : <Plain m={m} />;
-  const hint = !hiddenMode && rows.some(row => row.role === '' && (row.meaning || row.reason));
   const partClass = m.part === 5 ? ' is-p5' : m.part === 6 ? ' is-p6' : m.part === 7 ? ' is-p7' : '';
 
   const blindBanner = isBlind && selfPick && (
@@ -190,7 +232,7 @@ export function MistakeDetail({
   );
 
   return (
-    <div className={'cd' + (reading ? ' is-reading' : noteOnly ? ' is-note' : '') + partClass}>
+    <div className={'cd is-clean' + (reading ? ' is-reading' : noteOnly ? ' is-note' : '') + partClass}>
       <header className="cd-crumb">
         <button type="button" className="cd-back" onClick={onBack}><span aria-hidden="true">←</span> Sổ tay</button>
         <div>
@@ -198,12 +240,6 @@ export function MistakeDetail({
           <p>{testName ? `${testName} · ` : ''}{categoryShort(m.category)} · <b className={due.due ? 'is-due' : undefined}>{due.text}</b></p>
         </div>
         <div className="cd-crumb-tools">
-          {rows.length > 0 && (
-            <button type="button" className="cd-blind-btn" aria-pressed={isBlind} onClick={toggleBlind}>
-              <span aria-hidden="true">{isBlind ? '👁' : '🙈'}</span>
-              {isBlind ? 'Hiện đáp án' : 'Tự làm lại'}
-            </button>
-          )}
           {nav && nav.total > 1 && (
             <div className="cd-nav" role="group" aria-label="Chuyển câu hỏi">
               <button type="button" onClick={nav.onPrev} disabled={!nav.onPrev} aria-label="Câu trước" title="Câu trước (←)">‹</button>
@@ -223,7 +259,7 @@ export function MistakeDetail({
                 : marked.count === 1 ? <span className="cd-phd-count">1 câu bằng chứng</span> : null)}
             </div>
             <div className="cd-pscroll" ref={jump.box} tabIndex={0} aria-label="Nội dung đoạn văn">
-              <EvidencePassage context={context} evidences={evidences} marked={marked} at={marked.count > 1 ? jump.at : -1} hideHighlights={hiddenMode} part={m.part} />
+              <EvidencePassage context={context} evidences={evidences} marked={marked} at={marked.count > 1 ? jump.at : -1} hideHighlights={hiddenMode} part={m.part} focusNumber={m.part === 6 ? m.questionNumber : undefined} />
             </div>
           </section>
           <aside className="cd-panel">
@@ -235,7 +271,7 @@ export function MistakeDetail({
                 ? <p className="cd-blind-note">Đáp án và câu bằng chứng đang tạm ẩn. Chọn A–D ở trên để tự kiểm tra trước khi xem lời giải.</p>
                 : <ExplainBody m={m} view={view} actions={actions} />}
             </div>
-            <Actions m={m} actions={actions} />
+            <Actions m={m} actions={actions} nav={nav} onBack={onBack} blind={isBlind} onToggleBlind={toggleBlind} canBlind={rows.length > 0} />
           </aside>
         </div>
       ) : noteOnly ? (
@@ -255,7 +291,7 @@ export function MistakeDetail({
           {question && <h3 className="cd-q is-sm">{question}</h3>}
           {options}
           <ExplainBody m={m} view={view} actions={actions} />
-          <Actions m={m} actions={actions} />
+          <Actions m={m} actions={actions} nav={nav} onBack={onBack} blind={isBlind} onToggleBlind={toggleBlind} canBlind={rows.length > 0} />
         </section>
       ) : (
         <div className="cd-cols">
@@ -263,7 +299,6 @@ export function MistakeDetail({
             <QuestionHeading part={m.part} question={question} context={context} questionNumber={m.questionNumber} signal={view.signal} showClues={!hiddenMode} />
             {blindBanner}
             {options}
-            {hint && <p className="cd-hint">Bấm “Vì sao” để xem lý do của từng đáp án.</p>}
           </section>
           <aside className="cd-panel">
             <div className="cd-pbody">
@@ -271,7 +306,7 @@ export function MistakeDetail({
                 ? <p className="cd-blind-note">Đáp án và mẹo giải đang tạm ẩn. Hãy chọn A–D bên trái để tự kiểm tra trí nhớ trước khi xem lời giải.</p>
                 : <ExplainBody m={m} view={view} actions={actions} />}
             </div>
-            <Actions m={m} actions={actions} />
+            <Actions m={m} actions={actions} nav={nav} onBack={onBack} blind={isBlind} onToggleBlind={toggleBlind} canBlind={rows.length > 0} />
           </aside>
         </div>
       )}

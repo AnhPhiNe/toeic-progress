@@ -31,6 +31,7 @@ import { ManualQuestionModal } from './ManualQuestionModal';
 import { categoryShort, rowReviewLabel } from './MistakeDetail';
 import { CardDetailPhone } from './phone/CardDetailPhone';
 import { savedVocabulary, toggleSavedWord, withSavedWords, withoutSavedWord } from '@/features/mistakes/lib/savedWords';
+import { withTrap } from '@/features/mistakes/lib/traps';
 import { SavedWordsFlashcard } from './SavedWordsFlashcard';
 import { CapturePhone } from './phone/CapturePhone';
 import { CameraIcon, PhoneNotebookEmpty } from './phone/PhoneNotebookEmpty';
@@ -307,6 +308,13 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
         if (!fitsSyncPayload(next)) { notify('Thẻ đã quá dài để lưu thêm từ. Hãy rút gọn ghi chú hoặc bỏ bớt từ đã lưu.', true); return; }
         try { onUpdateMistake(next, latest); }
         catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa cập nhật được từ đã lưu.', true); }
+      },
+      onSetTrap: (code: string) => {
+        const latest = mistakes.find(m => m.id === detail.id) ?? detail;
+        const next = withTrap(latest, code);
+        if (next === latest) return;
+        try { onUpdateMistake(next, latest); }
+        catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa đổi được loại bẫy.', true); }
       }
     } as const;
     const navList = rows.some(m => m.id === detail.id) ? rows : sourced;

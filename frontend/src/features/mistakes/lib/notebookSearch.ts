@@ -7,7 +7,7 @@ export function matchesSearch(m: MistakeEntry, term: string): boolean {
   if (!q) return true;
   const ex = m.explanation;
   return [m.question, m.questionContext, m.context, m.userMistake, m.userReason, m.correctAnswer, m.trapTip, m.sourceTestName, ...(m.tags ?? []),
-    ex?.quickTip, ex?.analysis, ex?.evidence, ex?.paraphrase, ex?.translation, ex?.keyVocabulary]
+    ex?.verdict, ex?.quickTip, ex?.analysis, ex?.evidence, ex?.paraphrase, ex?.translation, ex?.keyVocabulary]
     .some(value => typeof value === 'string' && value.toLowerCase().includes(q));
 }
 

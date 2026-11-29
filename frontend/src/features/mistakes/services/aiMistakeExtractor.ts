@@ -189,6 +189,8 @@ Mẹo 10s: Gặp "request that" → động từ nguyên thể; chủ ngữ nh�
         { label: 'D', pos: 'v', meaning: 'to be, tương lai' }
       ],
       explanation: {
+        verdict: 'Có "request that" nên động từ ở dạng nguyên thể; báo cáo được nộp nên dùng bị động "be submitted".',
+        trap: 'CONDITIONAL_INVERSION',
         quickTip: 'Gặp "request that" → động từ nguyên thể; chủ ngữ nhận hành động thì dùng be + V3.',
         translation: 'Bà Watson yêu cầu tất cả báo cáo chi phí được nộp cho phòng kế toán trước 5 giờ chiều thứ Sáu.',
         questionType: '', evidence: '', paraphrase: '',

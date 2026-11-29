@@ -33,10 +33,9 @@ test('phone notebook splits cards by status, keeps review above the bottom bar a
 
   await openCard(page);
   const actions = page.locator('.cdp-foot');
-  // The old card kept its three actions on one row at 320px. The redesigned card page stacks them (full-width buttons), so the check
-  // is now that every action stays on screen inside the viewport.
+  // The one-scroll card keeps a single action in its bar ("Hiểu rồi · Câu sau ›"); the rest wait in ⋯. Every action stays on screen.
   const boxes = await actions.getByRole('button').evaluateAll(buttons => buttons.map(button => { const r = button.getBoundingClientRect(); return { left: r.left, right: r.right }; }));
-  expect(boxes.length).toBeGreaterThan(1);
+  expect(boxes.length).toBe(1);
   for (const box of boxes) { expect(box.left).toBeGreaterThanOrEqual(0); expect(box.right).toBeLessThanOrEqual(320); }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

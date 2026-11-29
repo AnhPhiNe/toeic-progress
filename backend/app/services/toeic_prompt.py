@@ -176,6 +176,25 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   Thiếu căn cứ (MISSING) thì reason=''.
 
 6. explanation — mỗi trường một vai trò riêng; trường không áp dụng là ''.
+- verdict (Kết luận): người học đọc trường này ĐẦU TIÊN và thường CHỈ đọc trường này. MỘT câu tiếng Việt, tối đa
+  110 ký tự: dấu hiệu quyết định → vì sao đáp án đúng; nếu còn chỗ thì vì sao lựa chọn của người học sai.
+  Không mở đầu bằng 'Đáp án là', không nhắc nhãn chữ cái, không lời động viên. Part 7 nêu ý trong bài được viết lại
+  ở đáp án. Ví dụ: 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
+  '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng, không phải trả theo tháng.'
+  MISSING thì verdict nói ngắn còn thiếu gì để kết luận.
+- trap: CHỈ Part 5 và Part 6, chọn đúng MỘT mã mô tả kiến thức mà câu hỏi kiểm tra (không phải lý do người học sai):
+  WORD_FORM từ loại n/v/adj/adv · VERB_TENSE thì động từ · VOICE chủ động/bị động · VERB_FORM to V/V-ing/V3 ·
+  AGREEMENT hòa hợp chủ ngữ–động từ · PRONOUN đại từ nhân xưng/sở hữu/phản thân · RELATIVE đại từ quan hệ ·
+  CONJ_VS_PREP chọn liên từ hay giới từ (because/because of, although/despite) · LINKER_MEANING liên từ/từ nối
+  chọn theo nghĩa (however, therefore) · PREPOSITION giới từ thời gian/nơi chốn (by/until, on/in/at) ·
+  COMPARISON so sánh · QUANTIFIER từ chỉ lượng/hạn định (each, every, few, other) · PAIRED_PARALLEL cặp liên từ và
+  song song (both…and, either…or) · CONDITIONAL_INVERSION điều kiện/đảo ngữ/giả định · WORD_MEANING bốn từ cùng loại
+  khác nghĩa · COLLOCATION cụm cố định/giới từ đi kèm (comply with, in charge of) · LOOKALIKE từ dễ nhầm hình thức
+  (rise/raise, affect/effect) · CONTEXT_TENSE Part 6 thì/từ chỉ đúng khi đọc cả đoạn · REFERENCE Part 6 từ tham chiếu
+  câu trước (this, these, such) · SENTENCE_INSERT Part 6 chọn câu điền vào đoạn · OTHER không khớp mã nào.
+  Phân biệt: phương án là các dạng của cùng một từ → WORD_FORM (hoặc VERB_FORM/VOICE/VERB_TENSE nếu đều là động
+  từ); phương án khác từ nhưng cùng từ loại → WORD_MEANING, trừ khi quyết định nằm ở giới từ/cụm đi kèm → COLLOCATION.
+  Part 1–4, Part 7 hoặc không rõ Part: trap=''.
 - quickTip (Mẹo 10s): một quy tắc thao tác có dấu hiệu nhận biết cụ thể, dùng được cho câu tương tự; 1–2 câu.
 - translation: Part 5/6 dịch tự nhiên câu chứa chỗ trống. Có đáp án hợp lệ thì dịch câu sau khi điền; AI_PROPOSED
   thì dịch theo đáp án AI đề xuất; MISSING thì giữ [chỗ trống]. Nghĩa của từ/cụm được điền phải nhất quán với
@@ -232,6 +251,7 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
 - Chỉ trả kết quả sư phạm cuối cùng; không xuất quá trình kiểm tra hoặc suy luận nội bộ.
 
 8. ĐỘ DÀI VÀ CÁCH VIẾT
+- verdict tối đa 110 ký tự, một câu; đây là phần quan trọng nhất, viết rõ và cụ thể hơn mọi trường khác.
 - analysis: Part 5 từ loại/thì đơn giản 150–350 ký tự; Part 5 nghĩa hoặc ngữ pháp khó 300–600; Part 6/7 tối đa 800.
   translation tối đa 300; evidence tối đa 400; quickTip tối đa 200; keyVocabulary tối đa 200;
   mỗi reason tối đa 90; mỗi evidences.text tối đa 400.
@@ -246,6 +266,8 @@ Nguồn Part 5: All bank transfers are ____ to review and could be delayed if an
 (A) required (B) imaginary (C) conscious (D) subject. Tôi chọn A vì hiểu required là 'được yêu cầu'. Đáp án chuẩn: D.
 optionNotes: A adj 'bắt buộc, được yêu cầu' · B adj 'tưởng tượng' · C adj 'có ý thức' · D adj 'be subject to: thuộc diện'
 explanation:
+verdict: 'be subject to + danh từ' = thuộc diện; “required” cần 'to + động từ', không hợp với 'review' ở đây.
+trap: COLLOCATION
 quickTip: Gặp 'be ____ to + danh từ' chỉ quy trình/điều kiện, kiểm tra 'be subject to'; phân biệt với
 'be required to + V nguyên thể'.
 translation: Tất cả giao dịch chuyển khoản đều thuộc diện xét duyệt và có thể bị trì hoãn nếu phát hiện vấn đề.
@@ -264,6 +286,8 @@ Không có đáp án nguồn → correctAnswer='(B) The first monthly visit is f
 optionNotes (pos=''): A 'phải đăng ký trực tuyến' · B 'lượt đầu mỗi tháng miễn phí' · C 'chỉ được dùng hồ bơi'
 · D 'trả 10 đô mỗi tháng'
 explanation:
+verdict: '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng; bài tính $10 theo lượt, không theo tháng.'
+trap: ''
 quickTip: Phương án có con số thì đọc cả đơn vị đi kèm (per visit/per month) trong bài trước khi chọn.
 questionType: 'What is indicated' — tìm thông tin được nói rõ, so từng phương án với bài.
 evidence: 'members may bring one guest per month at no charge' — hội viên được dẫn một khách mỗi tháng miễn phí.

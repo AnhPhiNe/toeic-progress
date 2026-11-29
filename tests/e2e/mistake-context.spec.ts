@@ -20,10 +20,9 @@ test('Part 7 passage and stem stay separate across manual entry, phone card, rev
 
   await expect(page.locator('.pn-row')).toHaveCount(1);
   await openCard(page);
-  await page.getByRole('tab', { name: 'Đoạn văn', exact: true }).click();
-  await expect(page.locator('.cdp-pcard').getByText(passage, { exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Câu hỏi & Mẹo', exact: true }).click();
+  // One scroll: the question on top, the passage under "Toàn bài".
   await expect(page.locator('.cd-q')).toHaveText(question);
+  await expect(page.getByRole('region', { name: 'Toàn bài' }).getByText(passage, { exact: true })).toBeAttached();
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -37,7 +36,8 @@ test('Part 7 passage and stem stay separate across manual entry, phone card, rev
   await page.setViewportSize(PHONE_VIEWPORT);
   await page.reload();
   await openCard(page);
-  await page.getByRole('button', { name: 'Ôn câu này', exact: true }).click();
+  await page.getByRole('button', { name: 'Thêm thao tác', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Ôn câu này', exact: true }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai' });
   await expect(review.getByText(passage, { exact: true })).toBeVisible();
   await review.getByRole('button', { name: /^C\s*An order is incomplete/ }).click();

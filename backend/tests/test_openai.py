@@ -406,8 +406,34 @@ def test_legacy_explanation_text_is_bounded_without_truncating_structured_sectio
                 "evidence": "e" * 800, "paraphrase": "p" * 400, "analysis": "s" * 1200, "keyVocabulary": "v" * 400}
     output = OpenAIDraftOutput(**{**DRAFT, "explanation": sections}).to_draft()
     assert len(output.trapTip) <= 4000 and "Đã rút gọn" in output.trapTip
-    assert output.explanation.model_dump() == {**sections, "evidences": [], "words": []}
+    assert output.explanation.model_dump() == {**sections, "verdict": "", "trap": "", "evidences": [], "words": []}
     assert output.options == DRAFT["options"] and output.correctAnswer == DRAFT["correctAnswer"]
+
+
+def test_verdict_leads_the_legacy_text_and_overlong_verdict_is_trimmed():
+    from app.schemas.models import OpenAIDraftOutput
+
+    explanation = {**DRAFT["explanation"], "verdict": "Sau chỗ trống là mệnh đề nên cần liên từ. " + "x" * 300,
+                   "trap": "CONJ_VS_PREP"}
+    output = OpenAIDraftOutput(**{**DRAFT, "part": 5, "explanation": explanation}).to_draft()
+    assert len(output.explanation.verdict) == 200
+    assert output.explanation.trap == "CONJ_VS_PREP"
+    assert output.trapTip.startswith("Kết luận: Sau chỗ trống")
+
+
+def test_trap_is_cleared_outside_part_5_and_6_and_unknown_codes_are_rejected():
+    from pydantic import ValidationError
+    from app.schemas.models import OpenAIDraftOutput, TRAP_CODES
+
+    explanation = {**DRAFT["explanation"], "verdict": "v", "trap": "WORD_FORM"}
+    assert OpenAIDraftOutput(**{**DRAFT, "part": 7, "explanation": explanation}).explanation.trap == ""
+    assert OpenAIDraftOutput(**{**DRAFT, "part": 6, "explanation": explanation}).explanation.trap == "WORD_FORM"
+    with pytest.raises(ValidationError):
+        OpenAIDraftOutput(**{**DRAFT, "part": 5, "explanation": {**explanation, "trap": "MADE_UP"}})
+    schema = OpenAIDraftOutput.ai_schema()
+    explanation_schema = schema["$defs"]["Explanation"]
+    assert {"verdict", "trap"} <= set(explanation_schema["required"])
+    assert set(explanation_schema["properties"]["trap"]["enum"]) == {"", *TRAP_CODES}
 
 
 def test_part7_and_part1_explanations_route_to_part7_model_while_part5_stays_on_luna():

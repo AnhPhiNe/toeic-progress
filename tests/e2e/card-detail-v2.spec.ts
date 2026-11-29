@@ -82,8 +82,10 @@ test.describe('desktop 1440x900', () => {
     await expect(page.getByRole('button', { name: /Xem giải thích/ })).toHaveCount(0);
     await expect(card.getByText('Mẹo nhanh:')).toBeVisible();
     await expect(card.locator('.cd-sign b')).toHaveText('still');
+    // One green action, the rest as small links (design/previews/desktop-clean).
+    await expect(card.getByRole('button', { name: /^Hiểu rồi/ })).toBeVisible();
     await expect(card.getByRole('button', { name: 'Ôn câu này', exact: true })).toBeVisible();
-    await expect(card.getByRole('button', { name: 'Đã thuộc', exact: true })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Tự làm lại', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
     await shot(page, 'desktop-part5');
 
@@ -141,59 +143,74 @@ test.describe('desktop 1440x900', () => {
 test.describe('phone 390x844', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('Part 5: Câu hỏi & Mẹo | Từ vựng tabs, thumb-zone bar over the tab bar, ⋯ menu, + Ôn cả', async ({ page }) => {
+  test('Part 5: one scroll without tabs, picked/correct options first, words as chips, ⋯ menu, Hiểu rồi bar', async ({ page }) => {
     await seed(page);
     await open(page, '.pn-row', /widespread/);
-    const tabs = page.getByRole('tablist', { name: 'Phần của thẻ' }).getByRole('tab');
-    await expect(tabs).toHaveText(['Câu hỏi & Mẹo', 'Từ vựng']);
-    await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tablist')).toHaveCount(0);
+    // Only the picked (A) and the correct (D) option until "Xem cả 4 đáp án".
+    await expect(page.locator('.cdp .cd-opt')).toHaveCount(2);
     await expect(page.locator('.cd-opt.is-ans .cd-why')).toContainText('mặc dù');
+    await page.getByRole('button', { name: 'Xem cả 4 đáp án (B, C)', exact: true }).click();
+    await expect(page.locator('.cdp .cd-opt')).toHaveCount(4);
     // The bottom bar covers the app's tab bar on this screen.
     const covered = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight - 10)?.closest('.cdp') !== null);
     expect(covered).toBe(true);
-    const review = page.getByRole('button', { name: 'Ôn câu này', exact: true });
-    const box = (await review.boundingBox())!;
-    expect(box.y + box.height).toBeGreaterThan(700);
-    for (const target of await page.locator('.cdp button:visible').all()) expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const done = page.getByRole('button', { name: 'Hiểu rồi · Câu sau ›', exact: true });
+    expect(((await done.boundingBox())!).y).toBeGreaterThan(700);
     await expect(page.getByText('Mẹo nhanh:')).toBeVisible();
-    await expect(page.locator('.cd-sign b')).toHaveText('still');
-    await shot(page, 'phone-part5-cau-hoi');
+    await shot(page, 'phone-part5');
 
-    await page.getByRole('tab', { name: 'Từ vựng' }).click();
     await page.getByRole('button', { name: 'Ôn từ rely on', exact: true }).click();
-    await page.getByRole('button', { name: '+ Ôn cả 2 từ', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^Đã lưu/ })).toHaveCount(3);
-    expect((await stored(page, 'p5')).savedWords).toEqual(['rely on', 'widespread', 'fact-checked information']);
-    await shot(page, 'phone-part5-tu-vung');
+    await expect(page.getByRole('button', { name: /^Đã lưu/ })).toHaveCount(1);
+    expect((await stored(page, 'p5')).savedWords).toEqual(['rely on']);
 
     await page.getByRole('button', { name: 'Thêm thao tác', exact: true }).click();
+    await expect(page.getByRole('menuitem', { name: 'Tự làm lại' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Ôn câu này' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Sửa câu này' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Xoá câu này' })).toBeVisible();
-    await shot(page, 'phone-part5-menu');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+    // "Hiểu rồi" marks the card as understood (mastered) and moves on.
+    await done.click();
+    await expect.poll(async () => (await stored(page, 'p5')).status).toBe('MASTERED');
   });
 
-  test('triple-passage Part 7: Đoạn văn first, at the evidence, with the question chip and the 1/2 jumper', async ({ page }) => {
+  test('triple-passage Part 7: evidences under the answers, "xem trong bài" scrolls to it in Toàn bài, ↑ Kết luận returns', async ({ page }) => {
     await seed(page);
     await open(page, '.pn-row', /Ortiz/);
-    const tabs = page.getByRole('tablist', { name: 'Phần của thẻ' }).getByRole('tab');
-    await expect(tabs).toHaveText(['Đoạn văn', 'Câu hỏi & Mẹo', 'Từ vựng']);
-    await expect(page.locator('.cdp-qchip')).toContainText(P7_Q);
-    const passage = page.locator('.cdp-pcard');
-    await expect(passage.locator('mark.cd-ev')).toHaveCount(2);
-    await expect(passage.locator('.cd-ev-vi').first()).toHaveText('Tôi viết thư này để hỏi về việc hoàn tiền cho kỳ lưu trú.');
-    expect(await inView(page, '.cdp-pcard', 0)).toBe(true);
-    await shot(page, 'phone-part7-doan-van');
-    await page.getByRole('button', { name: /^Bằng chứng 1 trên 2/ }).click();
-    expect(await inView(page, '.cdp-pcard', 1)).toBe(true);
-    await expect(passage.locator('mark.cd-ev.is-at')).toHaveText(EV2);
-    await shot(page, 'phone-part7-doan-van-2');
-
-    await page.getByRole('tab', { name: 'Câu hỏi & Mẹo' }).click();
+    await expect(page.getByRole('tablist')).toHaveCount(0);
     await expect(page.locator('.cd-opt.is-pick .cd-why')).toHaveText('thư không hứa đêm miễn phí nào.');
-    await expect(page.locator('.cd-sign b')).toHaveText('partial refund');
-    await shot(page, 'phone-part7-cau-hoi');
+    const evidence = page.getByRole('region', { name: 'Bằng chứng' });
+    await expect(evidence).toHaveCount(0); // no verdict on this card: the older layout keeps only Toàn bài
+    const whole = page.getByRole('region', { name: 'Toàn bài' });
+    await expect(whole.locator('mark.cd-ev')).toHaveCount(2);
+    await expect(whole.locator('.cd-ev-vi').first()).toHaveText('Tôi viết thư này để hỏi về việc hoàn tiền cho kỳ lưu trú.');
+    await whole.locator('mark.cd-ev').nth(1).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: '↑ Kết luận' })).toBeVisible();
+    await shot(page, 'phone-part7-toan-bai');
+    await page.getByRole('button', { name: '↑ Kết luận' }).click();
+    await expect(page.locator('.cdp .cd-q')).toBeInViewport();
+  });
+
+  test('Part 7 with a verdict: evidence list with sources, jump into Toàn bài', async ({ page }) => {
+    await seed(page);
+    await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!);
+      const card = data.mistakes.find((m: { id: string }) => m.id === 'p7');
+      card.explanation.verdict = 'Thư trả lời nói khách báo sự cố được "partial refund", không hứa đêm miễn phí.';
+      localStorage.setItem('toeic_progress_bundle_v3', JSON.stringify(data));
+    });
+    await page.reload();
+    await open(page, '.pn-row', /Ortiz/);
+    const evidence = page.getByRole('region', { name: 'Bằng chứng' });
+    await expect(evidence.locator('.cdp-u')).toHaveText([EV1, EV2]);
+    await expect(evidence).toContainText('Đoạn 3 · Thư trả lời');
+    await expect(page.locator('.cd-verdict')).toBeInViewport();
+    await evidence.getByRole('button', { name: 'xem trong bài' }).nth(1).click();
+    await expect(page.getByRole('region', { name: 'Toàn bài' }).locator('mark.cd-ev').nth(1)).toBeInViewport();
+    await shot(page, 'phone-part7-verdict');
   });
 });

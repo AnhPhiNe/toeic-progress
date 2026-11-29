@@ -13,7 +13,8 @@ import { cardEvidences, markPassage, signalLine } from '@/features/mistakes/lib/
 import { getTodayDateString, loadMistakes } from '@/shared/data/storage';
 import { getUserChoice } from '@/features/mistakes/lib/userChoice';
 import { PassageText } from './PassageText';
-import { EvidenceJumper, EvidencePassage, SignalBlock, TipBlock, useEvidenceJump } from './CardParts';
+import { EvidenceJumper, EvidencePassage, SignalBlock, TipBlock, VerdictBlock, useEvidenceJump } from './CardParts';
+import { trapApplies } from '@/features/mistakes/lib/traps';
 import { Soc } from '@/shared/ui/soc/Soc';
 import './review-rd.css';
 
@@ -235,7 +236,7 @@ export function ReviewSession({ cards, onClose, onGrade }: Props) {
               </p>
             </div>
           )}
-          {quickTip && <TipBlock tip={quickTip} size={48} icon="bulb" />}
+          {ex?.verdict?.trim() ? <VerdictBlock verdict={ex.verdict.trim()} trap={trapApplies(card.part) ? (ex.trap ?? '') : undefined} size={48} /> : quickTip && <TipBlock tip={quickTip} size={48} icon="bulb" />}
           {signal && <SignalBlock text={signal} />}
           {reason && <p className="rv-mine"><b>Bạn ghi:</b> {reason}</p>}
           {more && hasExtraDetails && (

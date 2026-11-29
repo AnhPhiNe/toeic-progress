@@ -1,0 +1,151 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Thẻ câu sai điện thoại · bản gọn</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;
+--green:#46b35a;--green-d:#2f8a42;--green-l:#e9f7ec;--pink:#ff7a9c;--pink-d:#d6416a;--pink-l:#fff0f3;
+--link:#136fb3;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:32px;display:flex;flex-direction:column;gap:22px}
+h1{font-weight:900;font-size:26px;letter-spacing:-.6px}
+.intro{font-weight:700;color:var(--mut);max-width:1300px;line-height:1.5}
+.frames{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.lbl{font-weight:900;font-size:15px;color:#5e6962}
+.lbl small{display:block;font-weight:700;font-size:13px;color:var(--mut);max-width:375px;line-height:1.4}
+.before{width:375px;height:812px;border-radius:38px;box-shadow:0 0 0 10px #a3aba5;overflow:hidden;background:#fff;opacity:.92}
+.before img{width:100%;display:block}
+.phone{width:375px;height:812px;background:#fbfaf7;border-radius:38px;box-shadow:0 0 0 10px #2f3a33,0 20px 50px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column;position:relative}
+/* header */
+.hd{display:flex;align-items:center;gap:6px;padding:16px 14px 6px}
+.ib{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px;color:var(--ink);background:none;border:0}
+.hd .t{flex:1;min-width:0}
+.hd .t b{display:block;font-weight:900;font-size:17px;line-height:1.15}
+.hd .t span{font-weight:800;font-size:12.5px;color:var(--mut)}
+.nav{display:flex;align-items:center;gap:2px}
+.nav button{border:0;background:none;width:30px;height:40px;font-weight:900;font-size:19px;color:var(--ink)}
+.nav span{font-weight:900;font-size:13px;color:var(--mut)}
+/* body: sections separated by space, not boxes */
+.bd{flex:1;overflow:hidden;padding:6px 20px 12px;display:flex;flex-direction:column;gap:16px}
+.q{font-weight:900;font-size:16.5px;line-height:1.4}
+.cap{font-weight:900;font-size:13px;color:var(--mut);margin-bottom:6px}
+.passage{font-weight:700;font-size:14.5px;line-height:1.62;color:#3c463f}
+.passage .ev{text-decoration:underline;text-decoration-color:#f0b429;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.passage .gap{display:inline-block;min-width:52px;text-align:center;border-radius:8px;background:var(--pink-l);box-shadow:0 0 0 2px var(--pink);color:var(--pink-d);font-weight:900;font-size:12.5px;line-height:1.5;padding:0 6px}
+.passage .og{color:#b2b9b4;font-weight:900;font-size:12px}
+.vi{font-weight:700;font-size:13px;color:var(--mut);line-height:1.45;margin-top:4px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;padding:11px 13px;border-radius:16px;align-items:flex-start}
+.opt .lt{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex:none}
+.opt div{flex:1;min-width:0}
+.opt b{display:block;font-weight:900;font-size:15px;line-height:1.3}
+.opt small{display:block;font-weight:700;font-size:13px;color:#5c675f;margin-top:2px}
+.opt em{font-style:normal;font-weight:900;font-size:12px;white-space:nowrap}
+.opt.pick{background:var(--pink-l)}.opt.pick .lt{background:var(--pink)}.opt.pick em{color:var(--pink-d)}
+.opt.ans{background:var(--green-l)}.opt.ans .lt{background:var(--green)}.opt.ans em{color:var(--green-d)}
+.link{border:0;background:none;font-family:var(--font);font-weight:800;font-size:13.5px;color:var(--link);padding:0;text-align:left;align-self:flex-start}
+.opts + .link{margin-top:-8px;padding-left:4px}
+/* the one warm block */
+.soc{border-radius:20px;background:#fff4d6;padding:13px 15px 14px 11px;display:flex;gap:11px}
+.soc .face{width:46px;height:46px;border-radius:50%;background:#ffdcae;flex:none;display:grid;place-items:center;font-size:25px}
+.soc p{font-weight:800;font-size:15px;line-height:1.45;color:#3a3527}
+.soc p b{font-weight:900;color:#8a5400}
+.trap{display:inline-block;margin-top:7px;font-weight:900;font-size:12.5px;color:#9a6a00}
+.trap::after{content:' ▾';font-size:10px}
+.evi p{font-weight:700;font-size:14.5px;line-height:1.55}
+.evi p span{text-decoration:underline;text-decoration-color:#f0b429;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.evi .src{font-weight:900;font-size:12.5px;color:var(--mut)}
+.evi + .evi{margin-top:-4px}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 12px;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px var(--line);font-weight:800;font-size:13.5px}
+.chip b{font-weight:900}
+.chip i{font-style:normal;color:var(--mut);font-weight:700}
+.chip span{width:24px;height:24px;border-radius:50%;background:#f1f3ef;display:grid;place-items:center;font-weight:900;font-size:15px;color:#4d5850}
+.rule{height:2px;background:var(--line);border-radius:2px}
+.whole h6{font-weight:900;font-size:13px;color:var(--pink-d);margin:12px 0 2px}
+.whole p{font-weight:700;font-size:14.5px;line-height:1.62;color:#3c463f;margin-bottom:6px}
+.whole .ev{text-decoration:underline;text-decoration-color:#f0b429;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-skip-ink:none}
+.whole .ev.hot{background:#fff4d6;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ft{padding:10px 20px 18px;background:linear-gradient(180deg,rgba(251,250,247,0),#fbfaf7 30%)}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;border:0;border-radius:16px;min-height:50px;font-family:var(--font);font-weight:900;font-size:16px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.up{position:absolute;right:20px;bottom:90px;border:0;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 6px 16px rgba(0,0,0,.12);font-family:var(--font);font-weight:900;font-size:13.5px;padding:9px 14px;color:var(--ink)}
+.note{background:#fff;border-radius:20px;padding:16px 18px;max-width:1300px;font-weight:700;font-size:14px;line-height:1.6}
+.note b{font-weight:900}
+</style></head><body>
+<h1>Bản gọn · cùng bố cục, bớt khung và bớt màu</h1>
+<p class="intro">Chỉ 3 chỗ có màu: thẻ hồng (bạn chọn), thẻ xanh (đáp án), khối Sóc vàng (khối ấm duy nhất). Bằng chứng, từ vựng, toàn bài nằm thẳng trên nền, chia phần bằng khoảng trắng và tiêu đề nhỏ. Câu bằng chứng chỉ gạch chân vàng. Từ vựng thành chip. Một kiểu link duy nhất.</p>
+
+<div class="frames">
+
+<div class="col"><div class="lbl">Bản trước · Part 6</div>
+<div class="before"><img src="part6.png" alt="" style="margin-top:-80px"></div></div>
+
+<!-- P6 clean -->
+<div class="col"><div class="lbl">Bản gọn · Part 6<small>Đoạn văn không đóng khung; chỗ trống 133 viền hồng, chỗ trống khác chỉ là số xám.</small></div>
+<div class="phone">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 133 · Part 6</b><span>Ngữ pháp · ôn hôm nay</span></div><div class="nav"><button>‹</button><span>2/5</span><button>›</button></div><button class="ib">⋯</button></div>
+<div class="bd">
+<div>
+<p class="cap">Email · Parking lot repairs</p>
+<p class="passage">The east parking lot will be closed from May 3 to May 7 for resurfacing. <span class="ev">During this period, please use the visitor lot on Pine Street.</span> <span class="gap">133</span>, shuttle buses will run every ten minutes between the visitor lot and the main entrance. Staff who need a permit should <span class="og">(134)</span> the Facilities Office. <span class="og">(135)</span> We apologize for any <span class="og">(136)</span>.</p>
+<p class="vi">Câu gạch vàng: Trong thời gian này, vui lòng dùng bãi đỗ khách trên phố Pine.</p>
+</div>
+<div class="opts">
+<div class="opt pick"><span class="lt">A</span><div><b>However</b><small>chỉ ý trái ngược</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>In addition</b><small>bổ sung thêm ý</small></div><em>đáp án</em></div>
+</div>
+<button class="link">Xem cả 4 đáp án</button>
+<div class="soc"><div class="face">🐿️</div><div><p>Câu sau <b>thêm một tiện ích</b> cho cùng sắp xếp, không trái ý câu trước, nên dùng “In addition”.</p><span class="trap">🪤 Từ nối theo nghĩa</span></div></div>
+</div>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+<div class="col"><div class="lbl">Bản trước · Part 7</div>
+<div class="before"><img src="part7-full.png" alt="" style="margin-top:-80px"></div></div>
+
+<!-- P7 clean first screen -->
+<div class="col"><div class="lbl">Bản gọn · Part 7 · màn đầu<small>Bằng chứng không đóng khung, mỗi câu ghi nguồn bằng chữ nhỏ. Từ vựng là chip.</small></div>
+<div class="phone">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 184 · Part 7</b><span>Đoạn kép · ôn hôm nay</span></div><div class="nav"><button>‹</button><span>4/5</span><button>›</button></div><button class="ib">⋯</button></div>
+<div class="bd">
+<p class="q">Why will Mr. Ortiz most likely not receive a discount?</p>
+<div class="opts">
+<div class="opt pick"><span class="lt">A</span><div><b>His order is too small.</b><small>600 thẻ đã vượt mức 500</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>He ordered after the deadline.</b><small>hạn 30/4, email gửi 2/5</small></div><em>đáp án</em></div>
+</div>
+<button class="link">Xem cả 4 đáp án</button>
+<div class="soc"><div class="face">🐿️</div><div><p>Ưu đãi chỉ áp dụng <b>trước 30/4</b>, còn email đặt hàng gửi ngày 2/5.</p></div></div>
+<div>
+<p class="cap">Bằng chứng</p>
+<div class="evi"><p><span>Order 500 or more business cards before April 30 and receive 20% off.</span></p><p class="vi">Đặt từ 500 thẻ trước 30/4 để được giảm 20%.</p><p class="src">Đoạn 1 · Quảng cáo · <button class="link">xem trong bài</button></p></div>
+</div>
+<div class="evi"><p><span>Date: May 2</span></p><p class="src">Đoạn 2 · Email · <button class="link">xem trong bài</button></p></div>
+</div>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+<!-- P7 clean scrolled -->
+<div class="col"><div class="lbl">Bản gọn · Part 7 · cuộn xuống<small>Từ cần nhớ dạng chip, rồi “Toàn bài” không đóng khung. Nút “↑ Kết luận” trắng, nhẹ.</small></div>
+<div class="phone">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 184 · Part 7</b><span>Đoạn kép · ôn hôm nay</span></div><div class="nav"><button>‹</button><span>4/5</span><button>›</button></div><button class="ib">⋯</button></div>
+<div class="bd">
+<div><p class="cap">Từ cần nhớ</p>
+<div class="words"><span class="chip"><b>place an order</b><i>đặt hàng</i><span>+</span></span><span class="chip"><b>apply</b><i>được áp dụng</i><span>+</span></span></div></div>
+<button class="link">Xem lời giải đầy đủ</button>
+<div class="rule"></div>
+<div class="whole">
+<p class="cap" style="font-size:14px;color:var(--ink)">Toàn bài</p>
+<h6>Đoạn 1 · Quảng cáo</h6>
+<p>Brightline Printing — Spring Offer. <span class="ev hot">Order 500 or more business cards before April 30 and receive 20% off.</span> Free delivery on orders over $100.</p>
+<h6>Đoạn 2 · Email</h6>
+<p>To: orders@brightline-print.com<br>From: Daniel Ortiz<br><span class="ev">Date: May 2</span><br>Subject: Business card order</p>
+<p>I would like to order 600 business cards for our new sales team. I understand the deadline for the spring discount has passed, but I hope the free delivery still applies, as the total is $140.</p>
+</div>
+</div>
+<button class="up">↑ Kết luận</button>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+</div>
+
+<div class="note"><b>Đã bỏ so với bản trước:</b> viền quanh đáp án, khối bằng chứng, từng dòng từ vựng và khung toàn bài · nền vàng trên câu bằng chứng (đổi sang gạch chân) · nhãn in hoa · nút “Đọc cả đoạn” xanh to · chip bẫy có viền · khung quanh nút ‹ › và ⋯.<br>
+<b>Giữ nguyên:</b> thứ tự đọc · màu hồng/xanh của đáp án · khối Sóc vàng · chỗ trống hồng ở Part 6 · nút xanh “Hiểu rồi · Câu sau”.</div>
+</body></html>

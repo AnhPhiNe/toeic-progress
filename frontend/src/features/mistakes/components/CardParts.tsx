@@ -3,6 +3,7 @@ import { Lightbulb } from 'lucide-react';
 import type { EvidenceNote, KeyWord } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { markPassage, quotedParts, type MarkedBlock, type OptionRow } from '@/features/mistakes/lib/cardDetail';
+import { TRAPS, trapLabel } from '@/features/mistakes/lib/traps';
 import './card-detail.css';
 
 const normPart6 = (s: string) => s.toLowerCase().replace(/[_＿—–-]{2,}|\[?\b\d{1,3}\b\]?|[.,;:!?\s]+/g, ' ').trim();
@@ -156,6 +157,32 @@ export function TipBlock({ tip, size = 54, icon = 'soc' }: { tip: string; size?:
   );
 }
 
+/**
+ * The one warm block of an explained card: the one-line verdict and, on Part 5/6, the trap as a visible
+ * picker so the learner can correct the AI's label in one tap.
+ */
+export function VerdictBlock({ verdict, trap, onSetTrap, size = 54 }: { verdict: string; trap?: string; onSetTrap?: (code: string) => void; size?: number }) {
+  const label = trap ? trapLabel(trap) : '';
+  return (
+    <div className="cd-verdict">
+      <Soc state="idle" size={size} />
+      <div>
+        <p>{quotedParts(verdict).map((part, index) => part.quoted ? <b key={index}>{part.text}</b> : <Fragment key={index}>{part.text}</Fragment>)}</p>
+        {trap !== undefined && (onSetTrap ? (
+          <label className="cd-trap">
+            <span aria-hidden="true">🪤</span>
+            <select aria-label="Loại bẫy" value={trap} onChange={event => onSetTrap(event.target.value)}>
+              {!trap && <option value="">Chọn loại bẫy</option>}
+              {TRAPS.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+              {trap && !TRAPS.some(item => item.code === trap) && <option value={trap}>{label}</option>}
+            </select>
+          </label>
+        ) : label && <span className="cd-trap"><span aria-hidden="true">🪤</span>{label}</span>)}
+      </div>
+    </div>
+  );
+}
+
 export function SignalBlock({ text }: { text: string }) {
   return (
     <div className="cd-sign">
@@ -220,9 +247,10 @@ export function EvidenceJumper({ at, count, onNext }: { at: number; count: numbe
   </button>;
 }
 
-const BLANK_TOKEN = /([_＿]{2,}\s*\(?\b\d{1,3}\b\)?\.?|\(?\b\d{1,3}\b\)?\s*[_＿]{2,}|\[(\d{1,3})\])/g;
+const BLANK_TOKEN = /([_＿]{2,}\s*\(?\b\d{1,3}\b\)?\.?|\(?\b\d{1,3}\b\)?\s*[_＿]{2,}|\[(\d{1,3})\]|[_＿]{3,})/g;
 
-function renderInlineText(text: string, formatBlanks: boolean) {
+/** Part 6 blanks as numbered chips; `focus` (this card's question number) marks its own blank. */
+function renderInlineText(text: string, formatBlanks: boolean, focus?: string) {
   if (!formatBlanks) return <>{text}</>;
   const out: Array<string | { num: string }> = [];
   let cursor = 0;
@@ -236,10 +264,11 @@ function renderInlineText(text: string, formatBlanks: boolean) {
   if (cursor < text.length) out.push(text.slice(cursor));
   return <>{out.map((chunk, i) => typeof chunk === 'string'
     ? <Fragment key={i}>{chunk}</Fragment>
-    : <span key={i} className="cd-blank">[{chunk.num}]</span>)}</>;
+    : <span key={i} className={'cd-blank' + (focus && (chunk.num === focus || chunk.num === '___') ? ' is-focus' : '')}>{chunk.num === '___' && focus ? focus : chunk.num === '___' ? '____' : `[${chunk.num}]`}</span>)}</>;
 }
 
-export function EvidencePassage({ context, evidences, at, marked, hideHighlights = false, part }: { context: string; evidences: readonly EvidenceNote[]; at: number; marked?: { blocks: MarkedBlock[]; count: number }; hideHighlights?: boolean; part?: number }) {
+export function EvidencePassage({ context, evidences, at, marked, hideHighlights = false, part, focusNumber }: { context: string; evidences: readonly EvidenceNote[]; at: number; marked?: { blocks: MarkedBlock[]; count: number }; hideHighlights?: boolean; part?: number; focusNumber?: number }) {
+  const focus = focusNumber ? String(focusNumber) : undefined;
   const computed = useMemo(
     () => (hideHighlights ? markPassage(context, []) : marked ?? markPassage(context, evidences)),
     [hideHighlights, marked, context, evidences]
@@ -268,9 +297,9 @@ export function EvidencePassage({ context, evidences, at, marked, hideHighlights
               ))}</tbody>
             </table></div>
           : <p key={index} className="psg-text">{block.segments.map((segment, segIdx) => segment.kind === 'text'
-              ? <Fragment key={segIdx}>{renderInlineText(segment.text, formatBlanks)}</Fragment>
+              ? <Fragment key={segIdx}>{renderInlineText(segment.text, formatBlanks, focus)}</Fragment>
               : <Fragment key={segIdx}>
-                  <mark className={'cd-ev' + (segment.order === at ? ' is-at' : '')} data-ev={segment.order}>{renderInlineText(segment.text, formatBlanks)}</mark>
+                  <mark className={'cd-ev' + (segment.order === at ? ' is-at' : '')} data-ev={segment.order}>{renderInlineText(segment.text, formatBlanks, focus)}</mark>
                   {segment.translation && <span className="cd-ev-vi" lang="vi">{segment.translation}</span>}
                 </Fragment>)}
             </p>)}

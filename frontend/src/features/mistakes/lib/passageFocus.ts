@@ -33,6 +33,11 @@ function blankRange(text: string, number?: number): FocusRange | null {
       if (match) return { start: match.index, end: match.index + match[0].length };
     }
   }
+  // An unnumbered blank is unambiguous only when the passage has exactly one and numbers none of its blanks
+  // (a numbered blank belongs to that question, not to this one).
+  const numbered = /[[(]\s*\d{1,3}\s*[\])]|\b\d{1,3}\b\s*[_＿…-]{2,}|[_＿]{2,}\s*\(?\b\d{1,3}\b/.test(text);
+  const blanks = numbered ? [] : [...text.matchAll(/[_＿]{3,}/g)];
+  if (blanks.length === 1) return { start: blanks[0].index!, end: blanks[0].index! + blanks[0][0].length };
   return null;
 }
 

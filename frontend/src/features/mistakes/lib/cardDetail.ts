@@ -136,6 +136,15 @@ export function cardEvidences(m: Pick<MistakeEntry, 'part' | 'context' | 'questi
   return [];
 }
 
+/** A Part 6 card's sentence with the blank, with the sentence translation, so the blank is seen without the passage. */
+export function gapSentence(m: Pick<MistakeEntry, 'part' | 'context' | 'questionNumber' | 'explanation'>): EvidenceNote | null {
+  const context = m.context?.trim() ?? '';
+  if (m.part !== 6 || !context) return null;
+  const range = findFocus(context, { part: 6, number: m.questionNumber });
+  if (!range) return null;
+  return { text: context.slice(range.start, range.end).trim(), translation: m.explanation?.translation?.trim() || undefined };
+}
+
 export type PassageSegment = { kind: 'text'; text: string } | { kind: 'mark'; text: string; order: number; translation: string };
 export interface PassageRow { cells: string[]; order?: number; translation?: string }
 export type MarkedBlock =

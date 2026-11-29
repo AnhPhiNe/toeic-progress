@@ -1,0 +1,184 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Thẻ câu sai desktop · bản gọn</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;
+--green:#46b35a;--green-d:#2f8a42;--green-l:#e9f7ec;--pink:#ff7a9c;--pink-d:#d6416a;--pink-l:#fff0f3;--link:#136fb3;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:32px;display:flex;flex-direction:column;gap:26px}
+h1{font-weight:900;font-size:26px;letter-spacing:-.6px}
+.intro{font-weight:700;color:var(--mut);max-width:1440px;line-height:1.5}
+.row{display:flex;flex-direction:column;gap:10px}
+.lbl{font-weight:900;font-size:16px;color:#5e6962}
+.lbl small{font-weight:700;font-size:13.5px;color:var(--mut);margin-left:8px}
+.pair{display:flex;gap:24px;align-items:flex-start}
+.before{width:720px;height:450px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 6px #a3aba5;flex:none}
+.before img{width:100%;display:block}
+.scale{width:720px;height:450px;flex:none;overflow:hidden;border-radius:6px;box-shadow:0 0 0 6px #2f3a33}
+.desk{width:1440px;height:900px;transform:scale(.5);transform-origin:0 0;background:#fbfaf7;display:flex}
+.side{width:268px;flex:none;background:#fff;border-right:2px solid #eef0ee;padding:22px 16px;display:flex;flex-direction:column;gap:8px}
+.side .logo{font-weight:900;font-size:19px;line-height:1;padding:4px 8px 18px}.side .logo span{display:block;color:var(--green)}
+.nav{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;font-weight:900;font-size:15.5px;color:#4d5850}
+.nav i{width:38px;height:38px;border-radius:12px;background:var(--c)}
+.nav.on{background:#fff6f8;color:var(--pink-d)}
+.main{flex:1;min-width:0;padding:22px 40px 26px;display:flex;flex-direction:column;gap:18px}
+.crumb{display:flex;align-items:center;gap:18px}
+.back{font-weight:800;font-size:14.5px;color:#4d5850}
+.crumb h2{font-weight:900;font-size:26px;letter-spacing:-.6px;line-height:1.1}
+.crumb p{font-weight:700;font-size:14px;color:var(--mut)}.crumb p b{color:var(--pink-d)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.pg{display:flex;align-items:center;gap:2px;font-weight:900;font-size:14px;color:var(--mut)}
+.pg button{border:0;background:none;width:34px;height:40px;font-size:20px;font-weight:900;color:var(--ink)}
+.more{width:40px;height:40px;border-radius:12px;border:0;background:none;font-size:20px;font-weight:900;color:var(--ink)}
+.cols{flex:1;min-height:0;display:grid;gap:36px}
+.cols.p5{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
+.cols.rd{grid-template-columns:minmax(0,1fr) 470px}
+.q{font-weight:900;font-size:25px;line-height:1.35;letter-spacing:-.3px}
+.q.sm{font-size:19px}
+.q u{text-decoration:none;display:inline-block;width:64px;border-bottom:3px solid var(--ink);transform:translateY(-3px)}
+.q .clue{text-decoration:underline;text-decoration-color:#f0b429;text-decoration-thickness:3px;text-underline-offset:5px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.opt{display:flex;gap:12px;padding:12px 16px;border-radius:16px;align-items:flex-start}
+.opt .lt{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:14px;flex:none;background:#f1f3ef;color:#5c675f}
+.opt div{flex:1;min-width:0}
+.opt b{display:block;font-weight:900;font-size:17.5px;line-height:1.3}
+.opt small{display:block;font-weight:700;font-size:14px;color:#5c675f;margin-top:3px}
+.opt em{font-style:normal;font-weight:900;font-size:13px;white-space:nowrap}
+.opt.plain{box-shadow:inset 0 0 0 1.5px var(--line)}
+.opt.plain em{color:var(--link);font-weight:800}
+.opt.pick{background:var(--pink-l)}.opt.pick .lt{background:var(--pink);color:#fff}.opt.pick em{color:var(--pink-d)}
+.opt.ans{background:var(--green-l)}.opt.ans .lt{background:var(--green);color:#fff}.opt.ans em{color:var(--green-d)}
+.panel{display:flex;flex-direction:column;gap:18px}
+.soc{border-radius:22px;background:#fff4d6;padding:15px 18px 16px 13px;display:flex;gap:12px}
+.soc .face{width:52px;height:52px;border-radius:50%;background:#ffdcae;flex:none;display:grid;place-items:center;font-size:28px}
+.soc p{font-weight:800;font-size:16px;line-height:1.45;color:#3a3527}
+.soc p b{font-weight:900;color:#8a5400}
+.trap{display:inline-block;margin-top:8px;font-weight:900;font-size:13px;color:#9a6a00}.trap::after{content:' ▾';font-size:10px}
+.cap{font-weight:900;font-size:13.5px;color:var(--mut);margin-bottom:8px}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 7px 6px 13px;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px var(--line);font-weight:800;font-size:14px}
+.chip b{font-weight:900}.chip i{font-style:normal;color:var(--mut);font-weight:700}
+.chip span{width:26px;height:26px;border-radius:50%;background:#f1f3ef;display:grid;place-items:center;font-weight:900;font-size:16px;color:#4d5850}
+.link{border:0;background:none;font-family:var(--font);font-weight:800;font-size:14px;color:var(--link);padding:0;text-align:left;align-self:flex-start}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:auto;padding-top:16px;border-top:2px solid var(--line)}
+.bar .btn{flex:1 0 100%;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:16px;min-height:50px;padding:0 26px;font-family:var(--font);font-weight:900;font-size:16px;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.bar .link{color:var(--mut)}.bar .link.del{color:var(--pink-d)}
+.bar .sp{display:none}
+.bar .link{min-height:32px;white-space:nowrap}
+.psg{overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.psg .ph{display:flex;align-items:center;margin-bottom:10px}
+.psg .ph b{font-weight:900;font-size:14.5px;color:var(--mut)}
+.psg .ph .link{margin-left:auto;font-size:14px}
+.psg h6{font-weight:900;font-size:13.5px;color:var(--pink-d);margin:12px 0 4px}
+.psg p{font-weight:600;font-size:16.5px;line-height:1.7;color:#3c463f}
+.ev{text-decoration:underline;text-decoration-color:#f0b429;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-skip-ink:none}
+.ev.hot{background:#fff4d6;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.n{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#b07400;color:#fff;font-size:11px;font-weight:900;margin-right:4px;vertical-align:2px}
+.vi{display:block;font-weight:700;font-size:14px;color:var(--mut);border-left:3px solid #f0b429;padding-left:10px;margin:4px 0 6px;line-height:1.45}
+.gap{display:inline-block;min-width:56px;text-align:center;border-radius:8px;background:var(--pink-l);box-shadow:0 0 0 2px var(--pink);color:var(--pink-d);font-weight:900;font-size:13.5px;line-height:1.5}
+.og{color:#b2b9b4;font-weight:900;font-size:13px}
+.divide{border-right:2px solid var(--line);padding-right:36px}
+.note{background:#fff;border-radius:20px;padding:16px 18px;max-width:1464px;font-weight:700;font-size:14px;line-height:1.6}
+.note b{font-weight:900}
+</style></head><body>
+<h1>Desktop · bản gọn, cùng phong cách và cùng nút với điện thoại</h1>
+<p class="intro">Giữ 2 cột và đủ 4 đáp án (màn rộng). Bỏ khung trắng quanh mỗi cột, bỏ viền đáp án có màu, bằng chứng chỉ gạch chân vàng, từ vựng thành chip. Thanh dưới: một nút “Hiểu rồi · Câu sau ›”, còn “Tự làm lại · Ôn câu này · Sửa · Xoá” là link nhỏ.</p>
+
+<!-- P5 -->
+<div class="row"><div class="lbl">Part 5 <small>trái: hiện tại · phải: bản gọn</small></div>
+<div class="pair">
+<div class="before"><img src="../stage1-ai/shots/desktop-p5.png" alt=""></div>
+<div class="scale"><div class="desk">
+<aside class="side"><div class="logo">toeic<span>progress</span></div><div class="nav"><i style="--c:#46b35a"></i>Hôm nay</div><div class="nav"><i style="--c:#ffc83d"></i>Hành trình điểm</div><div class="nav"><i style="--c:#a78bfa"></i>Luyện tập</div><div class="nav on"><i style="--c:#ff7a9c"></i>Sổ tay</div><div class="nav"><i style="--c:#ff9b4a"></i>Hồ sơ của Sóc</div></aside>
+<main class="main">
+<div class="crumb"><span class="back">← Sổ tay</span><div><h2>Câu 112, Part 5</h2><p>Ngữ pháp · <b>ôn hôm nay</b></p></div><div class="tools"><div class="pg"><button>‹</button>1/5<button>›</button></div></div></div>
+<div class="cols p5">
+<section>
+<p class="q">The new policy will take effect <u></u> <span class="clue">the board approves it</span>.</p>
+<div class="opts">
+<div class="opt plain"><span class="lt">A</span><div><b>during</b></div><em>Vì sao ▾</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>once</b><small>ngay khi — liên từ, nối mệnh đề sau</small></div><em>đáp án</em></div>
+<div class="opt pick"><span class="lt">C</span><div><b>despite</b><small>mặc dù — giới từ, chỉ đi với danh từ</small></div><em>bạn chọn</em></div>
+<div class="opt plain"><span class="lt">D</span><div><b>whereas</b></div><em>Vì sao ▾</em></div>
+</div>
+</section>
+<aside class="panel">
+<div class="soc"><div class="face">🐿️</div><div><p>Sau chỗ trống là <b>cả một mệnh đề</b> nên cần liên từ; “despite” chỉ đi với danh từ.</p><span class="trap">🪤 Liên từ hay giới từ</span></div></div>
+<div><p class="cap">Từ cần nhớ</p><div class="words"><span class="chip"><b>take effect</b><i>có hiệu lực</i><span>+</span></span></div></div>
+<button class="link">Xem lời giải đầy đủ ▾</button>
+<div class="bar"><button class="btn">Hiểu rồi · Câu sau ›</button><span class="sp"></span><button class="link">Tự làm lại</button><button class="link">Ôn câu này</button><button class="link">Sửa</button><button class="link del">Xoá</button></div>
+</aside>
+</div>
+</main></div></div>
+</div></div>
+
+<!-- P6 -->
+<div class="row"><div class="lbl">Part 6 <small>bản gọn · đoạn văn bên trái, chỗ trống của câu này viền hồng</small></div>
+<div class="pair">
+<div class="before"><img src="../stage1-ai/shots/desktop-p6.png" alt=""></div>
+<div class="scale"><div class="desk">
+<aside class="side"><div class="logo">toeic<span>progress</span></div><div class="nav"><i style="--c:#46b35a"></i>Hôm nay</div><div class="nav"><i style="--c:#ffc83d"></i>Hành trình điểm</div><div class="nav"><i style="--c:#a78bfa"></i>Luyện tập</div><div class="nav on"><i style="--c:#ff7a9c"></i>Sổ tay</div><div class="nav"><i style="--c:#ff9b4a"></i>Hồ sơ của Sóc</div></aside>
+<main class="main">
+<div class="crumb"><span class="back">← Sổ tay</span><div><h2>Câu 133, Part 6</h2><p>Ngữ pháp · <b>ôn hôm nay</b></p></div><div class="tools"><div class="pg"><button>‹</button>2/5<button>›</button></div></div></div>
+<div class="cols rd">
+<section class="psg divide">
+<div class="ph"><b>Đoạn văn</b></div>
+<h6>Đoạn 1 — Email</h6>
+<p>To: All staff<br>From: Facilities Office<br>Subject: Parking lot repairs</p>
+<p>Dear colleagues,<br>The east parking lot will be closed from May 3 to May 7 for resurfacing. <span class="ev">During this period, please use the visitor lot on Pine Street.</span></p>
+<span class="vi">Trong thời gian này, vui lòng dùng bãi đỗ khách trên phố Pine.</span>
+<p><span class="gap">133</span>, shuttle buses will run every ten minutes between the visitor lot and the main entrance. Staff who need a permit should <span class="og">[134]</span> the Facilities Office. <span class="og">[135]</span> We apologize for any <span class="og">[136]</span>.</p>
+</section>
+<aside class="panel">
+<div class="opts" style="margin-top:0">
+<div class="opt pick"><span class="lt">A</span><div><b>However</b><small>chỉ ý trái ngược, câu sau không trái ý</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>In addition</b><small>bổ sung thêm một sắp xếp hỗ trợ</small></div><em>đáp án</em></div>
+<div class="opt plain"><span class="lt">C</span><div><b>Otherwise</b></div><em>Vì sao ▾</em></div>
+<div class="opt plain"><span class="lt">D</span><div><b>Instead</b></div><em>Vì sao ▾</em></div>
+</div>
+<div class="soc"><div class="face">🐿️</div><div><p>Câu sau <b>thêm một tiện ích</b> cho cùng sắp xếp, không trái ý câu trước, nên dùng “In addition”.</p><span class="trap">🪤 Từ nối theo nghĩa</span></div></div>
+<div><p class="cap">Từ cần nhớ</p><div class="words"><span class="chip"><b>resurfacing</b><i>trải lại mặt đường</i><span>+</span></span><span class="chip"><b>shuttle bus</b><i>xe đưa đón</i><span>+</span></span></div></div>
+<button class="link">Xem lời giải đầy đủ ▾</button>
+<div class="bar"><button class="btn">Hiểu rồi · Câu sau ›</button><span class="sp"></span><button class="link">Tự làm lại</button><button class="link">Sửa</button><button class="link del">Xoá</button></div>
+</aside>
+</div>
+</main></div></div>
+</div></div>
+
+<!-- P7 -->
+<div class="row"><div class="lbl">Part 7 · đoạn kép <small>bản gọn · bằng chứng ①② gạch chân trong bài, “Bằng chứng 1/2 ›” thành link</small></div>
+<div class="pair">
+<div class="before"><img src="../stage1-ai/shots/desktop-p7d.png" alt=""></div>
+<div class="scale"><div class="desk">
+<aside class="side"><div class="logo">toeic<span>progress</span></div><div class="nav"><i style="--c:#46b35a"></i>Hôm nay</div><div class="nav"><i style="--c:#ffc83d"></i>Hành trình điểm</div><div class="nav"><i style="--c:#a78bfa"></i>Luyện tập</div><div class="nav on"><i style="--c:#ff7a9c"></i>Sổ tay</div><div class="nav"><i style="--c:#ff9b4a"></i>Hồ sơ của Sóc</div></aside>
+<main class="main">
+<div class="crumb"><span class="back">← Sổ tay</span><div><h2>Câu 184, Part 7</h2><p>Đoạn kép · <b>ôn hôm nay</b></p></div><div class="tools"><div class="pg"><button>‹</button>4/5<button>›</button></div></div></div>
+<div class="cols rd">
+<section class="psg divide">
+<div class="ph"><b>Đoạn văn</b><button class="link">Bằng chứng 1/2 ›</button></div>
+<h6>Đoạn 1 — Quảng cáo</h6>
+<p>Brightline Printing — Spring Offer<br><span class="ev hot"><span class="n">1</span>Order 500 or more business cards before April 30 and receive 20% off.</span></p>
+<span class="vi">Đặt từ 500 thẻ trước 30/4 để được giảm 20%.</span>
+<p>Free delivery on orders over $100. Visit www.brightline-print.com to place your order.</p>
+<h6>Đoạn 2 — Email</h6>
+<p>To: orders@brightline-print.com<br>From: Daniel Ortiz<br><span class="ev"><span class="n">2</span>Date: May 2</span><br>Subject: Business card order</p>
+<p>Hello, I would like to order 600 business cards for our new sales team. I understand the deadline for the spring discount has passed, but I hope the free delivery still applies, as the total is $140.</p>
+</section>
+<aside class="panel">
+<p class="q sm">Why will Mr. Ortiz most likely not receive a discount?</p>
+<div class="opts" style="margin-top:0">
+<div class="opt pick"><span class="lt">A</span><div><b>His order is too small.</b><small>600 thẻ đã vượt mức 500</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>He ordered after the deadline.</b><small>hạn 30/4, email gửi 2/5</small></div><em>đáp án</em></div>
+<div class="opt plain"><span class="lt">C</span><div><b>He did not order online.</b></div><em>Vì sao ▾</em></div>
+<div class="opt plain"><span class="lt">D</span><div><b>His order costs less than $100.</b></div><em>Vì sao ▾</em></div>
+</div>
+<div class="soc"><div class="face">🐿️</div><div><p>Ưu đãi chỉ áp dụng <b>trước 30/4</b>, còn email đặt hàng gửi ngày 2/5; 600 thẻ đã đủ mức 500.</p></div></div>
+<div><p class="cap">Từ cần nhớ</p><div class="words"><span class="chip"><b>place an order</b><i>đặt hàng</i><span>+</span></span><span class="chip"><b>apply</b><i>được áp dụng</i><span>+</span></span></div></div>
+<div class="bar"><button class="btn">Hiểu rồi · Câu sau ›</button><span class="sp"></span><button class="link">Lời giải đầy đủ</button><button class="link">Sửa</button><button class="link del">Xoá</button></div>
+</aside>
+</div>
+</main></div></div>
+</div></div>
+
+<div class="note"><b>Thay đổi so với hiện tại:</b> bỏ khung trắng quanh 2 cột (dùng một đường kẻ dọc) · đáp án có màu chỉ tô nền, đáp án khác viền mảnh · bằng chứng gạch chân vàng thay cho nền vàng + viền cam · từ vựng thành chip · “Ôn câu này” hồng + “Đã thuộc” → một nút xanh “Hiểu rồi · Câu sau ›”, các thao tác khác thành link nhỏ · “Tự làm lại” rời khỏi góc trên.<br>
+<b>Giữ nguyên:</b> 2 cột · đủ 4 đáp án và “Vì sao” · khối Sóc vàng + chip bẫy · nhãn Đoạn 1/2 · bản dịch dưới câu bằng chứng · “Bằng chứng 1/2 ›”.</div>
+</body></html>

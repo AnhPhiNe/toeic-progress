@@ -1,36 +1,45 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { MistakeEntry } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { canReview } from '@/features/mistakes/lib/spacedRepetition';
+import { gapSentence, looseFind } from '@/features/mistakes/lib/cardDetail';
 import { AnswerDoubtNote } from '../AnswerDoubtNote';
-import { canExplain } from '../MistakeCard';
-import { EvidenceJumper, EvidencePassage, OptionRows, QuestionHeading, useEvidenceJump } from '../CardParts';
-import { ExplainBody, Words, cardTitle, categoryShort, useCardView, type CardNavProps, type CardView, type MistakeDetailActions } from '../MistakeDetail';
+import { EvidencePassage, OptionRows, QuestionHeading } from '../CardParts';
+import { ExplainBody, cardTitle, categoryShort, useCardView, type CardNavProps, type CardView, type MistakeDetailActions } from '../MistakeDetail';
 
-type Tab = 'passage' | 'question' | 'words';
-const LABELS: Record<Tab, string> = { passage: 'Đoạn văn', question: 'Câu hỏi & Mẹo', words: 'Từ vựng' };
-
-function QuestionChip({ m, view }: { m: MistakeEntry; view: CardView }) {
-  const text = view.question || view.rows.find(row => row.role === 'ans')?.text || '';
-  if (!text) return null;
-  return <p className="cdp-qchip">{m.questionNumber ? <b>Câu {m.questionNumber}</b> : null}<span>{text}</span></p>;
-}
-
-function PassageTab({ m, view, hiddenMode }: { m: MistakeEntry; view: CardView; hiddenMode: boolean }) {
-  const jump = useEvidenceJump(!hiddenMode ? view.marked.count : 0, `${m.id}:${view.context.length}`);
-  return <>
-    <div className="cdp-sticky"><QuestionChip m={m} view={view} />
-      {!hiddenMode && view.marked.count > 1 && <EvidenceJumper at={jump.at} count={view.marked.count} onNext={jump.next} />}</div>
-    <div className="cdp-pcard" ref={jump.box} tabIndex={0} aria-label="Nội dung đoạn văn">
-      <EvidencePassage context={view.context} evidences={view.evidences} marked={view.marked} at={view.marked.count > 1 ? jump.at : -1} hideHighlights={hiddenMode} part={m.part} />
-    </div>
-  </>;
+/**
+ * The evidence sentences under the verdict (reading cards whose passage sits at the end), each with its translation
+ * and source, and "xem trong bài" scrolling to it in "Toàn bài".
+ */
+function EvidenceList({ m, view, onJump }: { m: MistakeEntry; view: CardView; onJump: (index: number) => void }) {
+  const evidences = view.evidences.filter(item => item.text?.trim());
+  const gap = gapSentence(m);
+  const withGap = gap && !evidences.some(item => looseFind(item.text, gap.text) || looseFind(gap.text, item.text));
+  if (!evidences.length && !withGap) return null;
+  return (
+    <section className="cdp-evl" aria-label="Bằng chứng">
+      <p className="cdp-cap">Bằng chứng</p>
+      {withGap && <div className="cdp-evi"><p lang="en">{gap!.text}</p><p className="cdp-src">Câu có chỗ trống</p></div>}
+      {evidences.map((item, index) => (
+        <div className="cdp-evi" key={index}>
+          <p lang="en"><span className="cdp-u">{item.text}</span></p>
+          {item.translation && <p className="cdp-vi">{item.translation}</p>}
+          <p className="cdp-src">
+            {item.passageLabel ? `${item.passageLabel.replace(/\s+[—–-]\s+/, ' · ')} · ` : ''}
+            <button type="button" className="cdp-link" onClick={() => onJump(index)}>xem trong bài</button>
+          </p>
+        </div>
+      ))}
+    </section>
+  );
 }
 
 /**
- * One mistake card on phones (design/previews/card-v2/3-phone-part5.html, 4-phone-part7.html): segmented tabs under
- * the header (a reading card adds "Đoạn văn" first) and a thumb-zone bar in place of the app's tab bar, with
- * "Ôn câu này" first and "Đã thuộc" as text; Sửa/Xoá wait in the ⋯ menu.
+ * One mistake card on phones (design/previews/phone-onescreen/clean.html): one scroll, no tabs. Part 5 reads
+ * question → picked/correct options → Sóc's verdict → words; Part 6 puts its short passage first; Part 7 adds the
+ * evidence sentences under the verdict and the whole passage ("Toàn bài") at the end, with "↑ Kết luận" to come
+ * back. Only the picked and the correct option show until "Xem cả 4 đáp án". The bar holds one button,
+ * "Hiểu rồi · Câu sau ›"; Tự làm lại, Ôn câu này, Sửa and Xoá wait in the ⋯ menu.
  */
 export function CardDetailPhone({
   mistake: m, testName, actions, onBack, nav, blind = false, onToggleBlind
@@ -45,24 +54,32 @@ export function CardDetailPhone({
 }) {
   const view = useCardView(m);
   const reading = Boolean(view.context);
+  const passageFirst = reading && m.part === 6;
   const noteOnly = !reading && !view.rows.length;
   const reviewable = canReview(m);
-  const hasWords = view.words.length > 0 || Boolean(view.ex?.keyVocabulary?.trim());
-  const tabs: Tab[] = [...(reading ? ['passage' as const] : []), 'question', ...(hasWords ? ['words' as const] : [])];
-  // Without an explanation nothing is marked in the passage yet: open on the question, where "Giải thích với AI" is.
-  const [tab, setTab] = useState<Tab>(reading && canExplain(m) ? 'question' : tabs[0]);
+  const mastered = m.status === 'MASTERED';
   const [menu, setMenu] = useState(false);
   const [selfPick, setSelfPick] = useState<string | null>(null);
   const [localBlind, setLocalBlind] = useState(false);
+  const [allOptions, setAllOptions] = useState(false);
+  const [jumpTo, setJumpTo] = useState<number | null>(null);
+  const [farDown, setFarDown] = useState(false);
   const isBlind = onToggleBlind ? blind : localBlind;
   const toggleBlind = onToggleBlind ?? (() => setLocalBlind(v => !v));
-  useEffect(() => { setSelfPick(null); }, [m.id]);
+  const body = useRef<HTMLDivElement>(null);
+  const whole = useRef<HTMLElement>(null);
+  const menuId = useId();
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSelfPick(null); setAllOptions(false); setFarDown(false);
+    if (body.current) body.current.scrollTop = 0;
+  }, [m.id]);
 
   const hiddenMode = Boolean(isBlind && view.rows.length > 0 && !selfPick);
-  const menuId = useId();
-  const tabId = useId();
-  const menuRef = useRef<HTMLDivElement>(null);
-  const current = tabs.includes(tab) ? tab : tabs[0];
+  // Only the picked and the correct option first, so Sóc's verdict fits on the first screen.
+  const compact = !isBlind && !allOptions && view.rows.some(row => row.role) && view.rows.some(row => !row.role);
+  const hiddenLetters = view.rows.filter(row => !row.role).map(row => row.letter).join(', ');
 
   useEffect(() => {
     if (!menu) return;
@@ -73,61 +90,66 @@ export function CardDetailPhone({
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); };
   }, [menu]);
 
+  // "xem trong bài": scroll the card to that evidence inside "Toàn bài".
+  useLayoutEffect(() => {
+    if (jumpTo === null) return;
+    const box = body.current, mark = whole.current?.querySelector<HTMLElement>(`[data-ev="${jumpTo}"]`);
+    if (box && mark) box.scrollTop += mark.getBoundingClientRect().top - box.getBoundingClientRect().top - 72;
+    setJumpTo(null);
+  }, [jumpTo]);
+
+  const withWhole = reading && !passageFirst;
+  const onScroll = () => {
+    const box = body.current, passage = whole.current;
+    setFarDown(Boolean(box && passage && passage.getBoundingClientRect().top < box.getBoundingClientRect().top + box.clientHeight / 2));
+  };
+
   const pick = m.userMistake?.trim();
   const ans = m.correctAnswer?.trim();
-  const showFooter = reviewable || m.status === 'MASTERED';
+  const understood = () => {
+    if (!mastered && reviewable) actions.onMarkMastered();
+    if (nav?.onNext) nav.onNext(); else onBack();
+  };
+  const run = (action: () => void) => () => { setMenu(false); action(); };
+  const plain = (pick || ans) ? <div className="cd-plain">{pick && <p><b>Bạn chọn:</b> {pick}</p>}{ans && <p><b>Đáp án:</b> {ans}</p>}</div> : null;
+  const passage = <EvidencePassage context={view.context} evidences={view.evidences} marked={view.marked} at={-1} hideHighlights={hiddenMode} part={m.part} focusNumber={passageFirst ? m.questionNumber : undefined} />;
 
   return (
-    <div className="rd cdp">
+    <div className="rd cdp is-one">
       <header className="cdp-head">
         <button type="button" className="cdp-ib" onClick={onBack} aria-label="Quay lại Sổ tay">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
-        <div>
+        <div className="cdp-title">
           <h2>{cardTitle(m, ' · ')}</h2>
           <p>{testName ? `${testName} · ` : ''}{categoryShort(m.category)} · <b className={view.due.due ? 'is-due' : undefined}>{view.due.text}</b></p>
         </div>
+        {nav && nav.total > 1 && (
+          <div className="cdp-nav" role="group" aria-label="Chuyển câu hỏi">
+            <button type="button" onClick={nav.onPrev} disabled={!nav.onPrev} aria-label="Câu trước">‹</button>
+            <span>{nav.index + 1}/{nav.total}</span>
+            <button type="button" onClick={nav.onNext} disabled={!nav.onNext} aria-label="Câu sau">›</button>
+          </div>
+        )}
         <div className="cdp-more" ref={menuRef}>
-          <button type="button" className="cdp-ib is-bg" aria-label="Thêm thao tác" aria-haspopup="menu" aria-expanded={menu} aria-controls={menuId} onClick={() => setMenu(value => !value)}>
+          <button type="button" className="cdp-ib" aria-label="Thêm thao tác" aria-haspopup="menu" aria-expanded={menu} aria-controls={menuId} onClick={() => setMenu(value => !value)}>
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><circle cx="19" cy="12" r="2.2" fill="currentColor" /></svg>
           </button>
           {menu && <div className="cdp-menu" role="menu" id={menuId}>
-            <button type="button" role="menuitem" onClick={() => { setMenu(false); actions.onEdit(); }}>Sửa câu này</button>
-            <button type="button" role="menuitem" className="is-del" onClick={() => { setMenu(false); actions.onDelete(); }}>Xoá câu này</button>
+            {view.rows.length > 0 && <button type="button" role="menuitem" onClick={run(toggleBlind)}>{isBlind ? 'Hiện đáp án' : 'Tự làm lại'}</button>}
+            {reviewable && !mastered && <button type="button" role="menuitem" onClick={run(actions.onReview)}>Ôn câu này</button>}
+            {mastered && <button type="button" role="menuitem" onClick={run(actions.onReopen)}>Ôn lại từ đầu</button>}
+            <button type="button" role="menuitem" onClick={run(actions.onEdit)}>Sửa câu này</button>
+            <button type="button" role="menuitem" className="is-del" onClick={run(actions.onDelete)}>Xoá câu này</button>
           </div>}
         </div>
       </header>
 
-      {(view.rows.length > 0 || (nav && nav.total > 1)) && (
-        <div className="cdp-subtools">
-          {view.rows.length > 0 ? (
-            <button type="button" className="cd-blind-btn" aria-pressed={isBlind} onClick={toggleBlind}>
-              <span aria-hidden="true">{isBlind ? '👁' : '🙈'}</span>
-              {isBlind ? 'Hiện đáp án' : 'Tự làm lại'}
-            </button>
-          ) : <span />}
-          {nav && nav.total > 1 && (
-            <div className="cd-nav" role="group" aria-label="Chuyển câu hỏi">
-              <button type="button" onClick={nav.onPrev} disabled={!nav.onPrev} aria-label="Câu trước">‹</button>
-              <span>{nav.index + 1}/{nav.total}</span>
-              <button type="button" onClick={nav.onNext} disabled={!nav.onNext} aria-label="Câu sau">›</button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {tabs.length > 1 && (
-        <div className="cdp-seg" role="tablist" aria-label="Phần của thẻ">
-          {tabs.map(id => (
-            <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-selected={current === id} aria-controls={`${tabId}-panel`} onClick={() => setTab(id)}>{LABELS[id]}</button>
-          ))}
-        </div>
-      )}
-
-      <div className={'cdp-body' + (current === 'passage' ? ' is-passage' : '')} role={tabs.length > 1 ? 'tabpanel' : undefined} id={`${tabId}-panel`} aria-labelledby={tabs.length > 1 ? `${tabId}-${current}` : undefined}>
+      <div className="cdp-body" ref={body} onScroll={withWhole ? onScroll : undefined}>
         {!hiddenMode && m.answerDoubt && view.answer !== m.answerDoubt && <div className="cd-doubt"><AnswerDoubtNote doubt={m.answerDoubt} current={view.answer} onSwitch={() => actions.onResolveDoubt(true)} onKeep={() => actions.onResolveDoubt(false)} /></div>}
-        {current === 'passage' && <PassageTab m={m} view={view} hiddenMode={hiddenMode} />}
-        {current === 'question' && (noteOnly ? (
+        {hiddenMode && <p className="cdp-blind">Đang tự làm lại: chọn A–D để kiểm tra. <button type="button" className="cdp-link" onClick={toggleBlind}>Hiện đáp án</button></p>}
+
+        {noteOnly ? (
           <>
             <div className="cd-note-banner">
               <Soc state="idle" size={54} />
@@ -138,12 +160,14 @@ export function CardDetailPhone({
               </div>
             </div>
             {view.question && <h3 className="cd-q">{view.question}</h3>}
-            {(pick || ans) && <div className="cd-plain">{pick && <p><b>Bạn chọn:</b> {pick}</p>}{ans && <p><b>Đáp án:</b> {ans}</p>}</div>}
-            <ExplainBody m={m} view={view} actions={actions} words={!hasWords} />
+            {plain}
+            <ExplainBody m={m} view={view} actions={actions} />
           </>
         ) : (
           <>
-            <QuestionHeading part={m.part} question={view.question} context={view.context} questionNumber={m.questionNumber} signal={view.signal} showClues={!hiddenMode} />
+            {passageFirst
+              ? <section className="cdp-psg6" aria-label="Đoạn văn">{passage}</section>
+              : <QuestionHeading part={m.part} question={view.question} context={view.context} questionNumber={m.questionNumber} signal={view.signal} showClues={!hiddenMode} />}
             {isBlind && selfPick && (
               <div className={'cd-blind-res ' + (selfPick === view.answer ? 'is-ok' : 'is-err')} role="status">
                 <span>{selfPick === view.answer ? `Chính xác! Đáp án là ${view.answer}.` : `Bạn chọn ${selfPick} — Đáp án đúng là ${view.answer}.`}</span>
@@ -151,22 +175,30 @@ export function CardDetailPhone({
               </div>
             )}
             {view.rows.length
-              ? <OptionRows rows={view.rows} reasonOnly={reading} showPos={view.showPos} blind={isBlind} selfPick={selfPick} onSelfPick={setSelfPick} />
-              : (pick || ans) && <div className="cd-plain">{pick && <p><b>Bạn chọn:</b> {pick}</p>}{ans && <p><b>Đáp án:</b> {ans}</p>}</div>}
-            {hiddenMode
-              ? <p className="cd-blind-note">Đáp án đang tạm ẩn. Chọn A–D ở trên để tự kiểm tra trước khi xem lời giải.</p>
-              : <ExplainBody m={m} view={view} actions={actions} words={false} />}
+              ? <div className="cdp-opts">
+                <OptionRows rows={compact ? view.rows.filter(row => row.role) : view.rows} reasonOnly={reading} showPos={view.showPos} blind={isBlind} selfPick={selfPick} onSelfPick={setSelfPick} />
+                {compact && <button type="button" className="cdp-link" onClick={() => setAllOptions(true)}>Xem cả {view.rows.length} đáp án ({hiddenLetters})</button>}
+              </div>
+              : plain}
+            {!hiddenMode && <ExplainBody m={m} view={view} actions={actions}
+              afterVerdict={withWhole ? <EvidenceList m={m} view={view} onJump={setJumpTo} /> : undefined} />}
+            {withWhole && (
+              <section className="cdp-whole" ref={whole} aria-label="Toàn bài">
+                <p className="cdp-cap is-ink">Toàn bài</p>
+                {passage}
+              </section>
+            )}
           </>
-        ))}
-        {current === 'words' && <><QuestionChip m={m} view={view} /><Words m={m} view={view} actions={actions} all /></>}
+        )}
       </div>
 
-      {showFooter && (
+      {farDown && <button type="button" className="cdp-up" onClick={() => body.current?.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Kết luận</button>}
+
+      {(reviewable || nav?.onNext) && (
         <footer className="cdp-foot">
-          {reviewable && <button type="button" className="rd-btn rd-btn--pink" onClick={actions.onReview}>Ôn câu này</button>}
-          {m.status === 'MASTERED'
-            ? <button type="button" className="cd-link" onClick={actions.onReopen}>Ôn lại từ đầu</button>
-            : reviewable && <button type="button" className="cd-link" onClick={actions.onMarkMastered}>Đã thuộc</button>}
+          {reviewable && !mastered
+            ? <button type="button" className="rd-btn" onClick={understood}>{nav?.onNext ? 'Hiểu rồi · Câu sau ›' : 'Hiểu rồi'}</button>
+            : nav?.onNext && <button type="button" className="rd-btn rd-btn--white" onClick={nav.onNext}>Câu sau ›</button>}
         </footer>
       )}
     </div>

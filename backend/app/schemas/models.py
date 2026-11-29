@@ -88,6 +88,18 @@ AnswerSource = Literal["PROVIDED", "AI_PROPOSED", "MISSING"]
 UserChoice = Literal["A", "B", "C", "D", ""]
 PageUserChoice = Literal["A", "B", "C", "D", "BLANK", ""]
 PartOfSpeech = Literal["n", "v", "adj", "adv", "prep", "conj", "pron", "det", ""]
+# Fixed Part 5/6 trap list (docs/TRAP_TAXONOMY.md). Codes are stored on cards: never rename or remove one, only add.
+# '' = not applicable (Part 1–4, 7) or an older card.
+TRAP_CODES = (
+    "WORD_FORM", "VERB_TENSE", "VOICE", "VERB_FORM", "AGREEMENT", "PRONOUN", "RELATIVE", "CONJ_VS_PREP",
+    "LINKER_MEANING", "PREPOSITION", "COMPARISON", "QUANTIFIER", "PAIRED_PARALLEL", "CONDITIONAL_INVERSION",
+    "WORD_MEANING", "COLLOCATION", "LOOKALIKE", "CONTEXT_TENSE", "REFERENCE", "SENTENCE_INSERT", "OTHER",
+)
+TrapCode = Literal[
+    "", "WORD_FORM", "VERB_TENSE", "VOICE", "VERB_FORM", "AGREEMENT", "PRONOUN", "RELATIVE", "CONJ_VS_PREP",
+    "LINKER_MEANING", "PREPOSITION", "COMPARISON", "QUANTIFIER", "PAIRED_PARALLEL", "CONDITIONAL_INVERSION",
+    "WORD_MEANING", "COLLOCATION", "LOOKALIKE", "CONTEXT_TENSE", "REFERENCE", "SENTENCE_INSERT", "OTHER",
+]
 
 
 class Payload(BaseModel):
@@ -656,6 +668,10 @@ class Explanation(BaseModel):
     """Explanation sections; a section that does not apply is ''."""
 
     model_config = ConfigDict(extra="forbid")
+    # One-line conclusion shown first: why the answer is right and what tripped the learner. Older cards have ''.
+    verdict: str = Field(default="", max_length=200)
+    # Part 5/6 trap from TRAP_CODES; '' for other Parts and older cards.
+    trap: TrapCode = ""
     quickTip: str = Field(max_length=400)
     translation: str = Field(max_length=600)
     questionType: str = Field(max_length=300)
@@ -673,7 +689,7 @@ Mistake.model_rebuild()
 
 
 EXPLANATION_LABELS = (
-    ("translation", "Dịch ngữ cảnh"), ("questionType", "Dạng câu hỏi"), ("evidence", "Bằng chứng"),
+    ("verdict", "Kết luận"), ("translation", "Dịch ngữ cảnh"), ("questionType", "Dạng câu hỏi"), ("evidence", "Bằng chứng"),
     ("paraphrase", "Paraphrase"), ("analysis", "Phân tích"), ("keyVocabulary", "Từ vựng"), ("quickTip", "Mẹo 10s"),
 )
 
@@ -794,6 +810,8 @@ class OpenAIDraftOutput(DraftCore):
         ex = data.get("explanation")
         if isinstance(ex, dict):
             ex = dict(ex)
+            if isinstance(ex.get("verdict"), str) and len(ex["verdict"]) > 200:
+                ex["verdict"] = ex["verdict"][:200].rstrip()
             if isinstance(ex.get("evidences"), list):
                 kept_ev = []
                 for ev in ex["evidences"]:
@@ -828,6 +846,13 @@ class OpenAIDraftOutput(DraftCore):
                 ex["words"] = kept_w
             data["explanation"] = ex
         return data
+
+    @model_validator(mode="after")
+    def trap_only_for_part_5_6(self):
+        """The trap list covers Part 5/6 only; a trap on another Part would skew the trap statistics."""
+        if self.part not in (5, 6) and self.explanation.trap:
+            self.explanation.trap = ""
+        return self
 
     @model_validator(mode="after")
     def check_option_notes(self):

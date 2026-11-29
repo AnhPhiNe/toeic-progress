@@ -202,7 +202,7 @@ export function ReviewPhone({ cards, onClose, onGrade }: Props) {
           <div className="pr-why">
             <Soc state={right ? 'cheerC' : 'idle'} size={56} />
             <div className="pr-why-body">
-              {quickTip && <p className="pr-tip"><b>Mẹo nhanh:</b> {quickTip}</p>}
+              {ex?.verdict?.trim() ? <p className="pr-tip">{ex.verdict.trim()}</p> : quickTip && <p className="pr-tip"><b>Mẹo nhanh:</b> {quickTip}</p>}
               {sayLine && <p>{right ? <><b>Lần này đúng rồi!</b>{before && before !== answer ? ` Lần trước bạn chọn (${before}).` : ''} </> : null}{analysis}</p>}
               {reason && <p className="pr-extra"><b>Bạn ghi:</b> {reason}</p>}
               {evidence && <span className="pr-quote">“{evidence.replace(/^["“”]|["“”]$/g, '')}”</span>}

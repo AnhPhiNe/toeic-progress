@@ -35,6 +35,7 @@ import './notebook-rd.css';
 import './capture-rd.css';
 import { MistakeDetail, categoryShort, rowReviewLabel } from './MistakeDetail';
 import { savedVocabulary, toggleSavedWord, withSavedWords, withoutSavedWord } from '@/features/mistakes/lib/savedWords';
+import { withTrap } from '@/features/mistakes/lib/traps';
 import { SavedWordsFlashcard } from './SavedWordsFlashcard';
 import { Soc } from '@/shared/ui/soc/Soc';
 
@@ -287,6 +288,13 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
       if (!fitsSyncPayload(next)) { notify('Thẻ đã quá dài để lưu thêm từ. Hãy rút gọn ghi chú hoặc bỏ bớt từ đã lưu.', true); return; }
       try { onUpdateMistake(next, latest); }
       catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa cập nhật được từ đã lưu.', true); }
+    },
+    onSetTrap: (code: string) => {
+      const latest = mistakes.find(value => value.id === mistake.id) ?? mistake;
+      const next = withTrap(latest, code);
+      if (next === latest) return;
+      try { onUpdateMistake(next, latest); }
+      catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa đổi được loại bẫy.', true); }
     }
   });
 
