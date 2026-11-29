@@ -669,7 +669,7 @@ class Explanation(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     # One-line conclusion shown first: why the answer is right and what tripped the learner. Older cards have ''.
-    verdict: str = Field(default="", max_length=200)
+    verdict: str = Field(default="", max_length=300)
     # Part 5/6 trap from TRAP_CODES; '' for other Parts and older cards.
     trap: TrapCode = ""
     quickTip: str = Field(max_length=400)
@@ -810,8 +810,8 @@ class OpenAIDraftOutput(DraftCore):
         ex = data.get("explanation")
         if isinstance(ex, dict):
             ex = dict(ex)
-            if isinstance(ex.get("verdict"), str) and len(ex["verdict"]) > 200:
-                ex["verdict"] = ex["verdict"][:200].rstrip()
+            if isinstance(ex.get("verdict"), str) and len(ex["verdict"]) > 300:
+                ex["verdict"] = ex["verdict"][:300].rstrip()
             if isinstance(ex.get("evidences"), list):
                 kept_ev = []
                 for ev in ex["evidences"]:

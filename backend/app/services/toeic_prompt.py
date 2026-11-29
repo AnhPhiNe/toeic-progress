@@ -176,11 +176,11 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   Thiếu căn cứ (MISSING) thì reason=''.
 
 6. explanation — mỗi trường một vai trò riêng; trường không áp dụng là ''.
-- verdict (Kết luận): người học đọc trường này ĐẦU TIÊN và thường CHỈ đọc trường này. MỘT câu tiếng Việt, tối đa
-  110 ký tự, gồm HAI vế nối bằng dấu chấm phẩy: (1) dấu hiệu quyết định → vì sao đáp án đúng; (2) vì sao chính
+- verdict (Kết luận): người học đọc trường này ĐẦU TIÊN và thường CHỈ đọc trường này. 1–2 câu tiếng Việt ngắn,
+  thường 80–160 ký tự; rõ ràng quan trọng hơn ngắn, nhưng không kể lể. Gồm HAI vế: (1) dấu hiệu quyết định → vì sao đáp án đúng; (2) vì sao chính
   phương án người học đã chọn (userChoice) sai, gọi đúng từ/cụm của phương án đó trong ngoặc kép. Vế (2) BẮT BUỘC
   khi userChoice có giá trị và khác đáp án; chỉ bỏ vế (2) khi người học bỏ trống, không rõ đã chọn gì, hoặc chọn
-  đúng. Rút gọn vế (1) để đủ chỗ cho vế (2), không vượt 110 ký tự.
+  đúng. Không lặp lại bản dịch hay phân tích từng phương án.
   Không mở đầu bằng 'Đáp án là', không nhắc nhãn chữ cái, không lời động viên. Part 7 nêu ý trong bài được viết lại
   ở đáp án. Ví dụ (người học chọn despite): 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
   '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng, không phải trả theo tháng.'
@@ -218,7 +218,11 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   translation: dịch tự nhiên câu đó sang tiếng Việt, tối đa 200 ký tự. Part 6: câu chứa chỗ trống và câu nối
   quyết định. Part 1–5 hoặc không có context: evidences=[].
 - words: cùng các từ/cụm trong keyVocabulary nhưng tách từng mục: word là từ/cụm tiếng Anh như trong câu
-  (tối đa 40 ký tự), meaning là nghĩa tiếng Việt ngắn trong câu này (tối đa 60 ký tự). 1–3 mục; không lấy phương án.
+  (tối đa 40 ký tự), meaning là nghĩa tiếng Việt ngắn trong câu này (tối đa 60 ký tự). 0–3 mục.
+  Người học dùng mục này để ôn từ, nên CHỈ lấy từ/cụm QUYẾT ĐỊNH đáp án: trong câu bằng chứng, trong đáp án đúng, hoặc
+  trong phương án người học chọn nhầm khi chính nghĩa của nó gây sai (ví dụ postponed ↔ cancelled, extend ↔ expand).
+  Ưu tiên cụm cố định/collocation hơn từ đơn. BỎ từ phổ thông mà người học khoảng 450 điểm TOEIC đã biết
+  (company, employee, meeting, board, approve, customer, order, price, office...). Không có từ nào đáng học thì [].
 - paraphrase: Part 7 cụm trong bài ↔ cụm trong đáp án. Part 5/6: ''.
 - analysis: dấu hiệu quyết định (Part 5/6: ngay trước/sau chỗ trống); vì sao đáp án phù hợp, vì sao các phương án
   còn lại sai, đối chiếu lựa chọn người học. Không chép lại cả danh sách nghĩa trong optionNotes; được nhắc lại
@@ -254,7 +258,7 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
 - Chỉ trả kết quả sư phạm cuối cùng; không xuất quá trình kiểm tra hoặc suy luận nội bộ.
 
 8. ĐỘ DÀI VÀ CÁCH VIẾT
-- verdict tối đa 110 ký tự, một câu; đây là phần quan trọng nhất, viết rõ và cụ thể hơn mọi trường khác.
+- verdict 1–2 câu ngắn (tối đa 250 ký tự); đây là phần quan trọng nhất, viết rõ và cụ thể hơn mọi trường khác.
 - analysis: Part 5 từ loại/thì đơn giản 150–350 ký tự; Part 5 nghĩa hoặc ngữ pháp khó 300–600; Part 6/7 tối đa 800.
   translation tối đa 300; evidence tối đa 400; quickTip tối đa 200; keyVocabulary tối đa 200;
   mỗi reason tối đa 90; mỗi evidences.text tối đa 400.

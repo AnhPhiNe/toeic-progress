@@ -413,10 +413,10 @@ def test_legacy_explanation_text_is_bounded_without_truncating_structured_sectio
 def test_verdict_leads_the_legacy_text_and_overlong_verdict_is_trimmed():
     from app.schemas.models import OpenAIDraftOutput
 
-    explanation = {**DRAFT["explanation"], "verdict": "Sau chỗ trống là mệnh đề nên cần liên từ. " + "x" * 300,
+    explanation = {**DRAFT["explanation"], "verdict": "Sau chỗ trống là mệnh đề nên cần liên từ. " + "x" * 400,
                    "trap": "CONJ_VS_PREP"}
     output = OpenAIDraftOutput(**{**DRAFT, "part": 5, "explanation": explanation}).to_draft()
-    assert len(output.explanation.verdict) == 200
+    assert len(output.explanation.verdict) == 300
     assert output.explanation.trap == "CONJ_VS_PREP"
     assert output.trapTip.startswith("Kết luận: Sau chỗ trống")
 
