@@ -89,16 +89,20 @@ test.describe('desktop 1440x900', () => {
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
     await shot(page, 'desktop-part5');
 
-    await card.getByRole('button', { name: 'Ôn từ widespread', exact: true }).click();
-    await expect(card.getByRole('button', { name: 'Đã lưu widespread', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // Vocabulary loop (design/previews/vocab-loop ①): "Chưa biết" sends a word to review, "Biết rồi" remembers it.
+    await card.getByRole('button', { name: 'Chưa biết: widespread', exact: true }).click();
+    await expect(card.getByRole('button', { name: 'Hoàn tác widespread', exact: true })).toBeVisible();
     expect((await stored(page, 'p5')).savedWords).toEqual(['widespread']);
+    expect((await stored(page, 'p5')).wordReviews).toEqual([expect.objectContaining({ word: 'widespread', stage: 0 })]);
+    await card.getByRole('button', { name: 'Biết rồi: rely on', exact: true }).click();
+    expect((await stored(page, 'p5')).wordReviews).toContainEqual(expect.objectContaining({ word: 'rely on', known: true }));
     await page.reload();
     await open(page, '.nb-row', /widespread/);
-    await expect(page.getByRole('button', { name: 'Đã lưu widespread', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ôn từ rely on', exact: true })).toBeEnabled();
-    // Clicking again toggles the saved word off cleanly.
-    await page.getByRole('button', { name: 'Đã lưu widespread', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Ôn từ widespread', exact: true })).toBeVisible();
+    await expect(page.getByText('✓ Đang ôn')).toBeVisible();
+    await expect(page.getByText('Đã biết', { exact: true })).toBeVisible();
+    // Hoàn tác clears the decision cleanly.
+    await page.getByRole('button', { name: 'Hoàn tác widespread', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Chưa biết: widespread', exact: true })).toBeVisible();
     expect((await stored(page, 'p5')).savedWords ?? []).toEqual([]);
   });
 
@@ -160,8 +164,8 @@ test.describe('phone 390x844', () => {
     await expect(page.getByText('Mẹo nhanh:')).toBeVisible();
     await shot(page, 'phone-part5');
 
-    await page.getByRole('button', { name: 'Ôn từ rely on', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^Đã lưu/ })).toHaveCount(1);
+    await page.getByRole('button', { name: 'Chưa biết: rely on', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Hoàn tác rely on', exact: true })).toBeVisible();
     expect((await stored(page, 'p5')).savedWords).toEqual(['rely on']);
 
     await page.getByRole('button', { name: 'Thêm thao tác', exact: true }).click();

@@ -330,3 +330,19 @@ span.cd-trap { padding-right: 12px; }
 .cd.is-clean .cd-trap, .cdp.is-one .cd-trap { background: #fff; box-shadow: 0 0 0 1.5px #ffd36b; border-radius: 99px; padding: 0 4px 0 11px; min-height: 34px; }
 .cd-trap select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4z' fill='none' stroke='%238a5f00' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .rd-btn.cd-explain.is-main { border: 0; background: var(--rd-btn, var(--rd-green)); color: #fff; box-shadow: 0 4px 0 var(--rd-green-d); min-height: 50px; align-self: stretch; }
+
+/* Vocabulary loop on a card (design/previews/vocab-loop ①). Purple belongs to vocabulary only. */
+.cd-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cd-pick li { display: flex; align-items: center; gap: 8px; padding: 7px 7px 7px 14px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); min-height: 52px; }
+.cd-pick-w { flex: 1; min-width: 0; line-height: 1.25; }
+.cd-pick-w b { display: block; font-weight: 900; font-size: 15px; }
+.cd-pick-w em { display: block; font-style: normal; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
+.cd-pick-b { border: 0; border-radius: 12px; min-height: 38px; padding: 0 12px; font-weight: 900; font-size: 13px; background: #f1f3ef; color: #4d5850; white-space: nowrap; cursor: pointer; }
+.cd-pick-b.is-new { background: #f1ecff; color: #6a4fd0; }
+.cd-pick-b:hover { filter: brightness(.97); }
+.cd-pick li.is-learning { background: #f1ecff; box-shadow: none; }
+.cd-pick li.is-learning .cd-pick-w em { color: #6a5aa8; }
+.cd-pick li.is-known { opacity: .6; }
+.cd-pick-s { font-weight: 900; font-size: 12.5px; color: #6a4fd0; white-space: nowrap; }
+.cd-pick li.is-known .cd-pick-s { color: var(--rd-mut); }
+.cd-pick-undo { border: 0; background: none; font-weight: 800; font-size: 12.5px; color: #136fb3; min-height: 36px; padding: 0 6px; cursor: pointer; }

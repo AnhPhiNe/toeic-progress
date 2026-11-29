@@ -7,6 +7,8 @@ import { TodayPage } from '@/features/today/components/TodayPage';
 import { JourneyPage } from '@/features/journey/components/JourneyPage';
 import { PracticePage } from '@/features/pacing/components/PracticePage';
 import { ReviewSession } from '@/features/mistakes/components/ReviewSession';
+import { WordReviewSession } from '@/features/mistakes/components/WordReviewSession';
+import { dueWords, rateWord, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
 import { ProfilePage } from '@/features/awards/components/ProfilePage';
 import { computeBadges } from '@/features/awards/lib/badges';
 import { badgeValues, computeTierBadges, loadBest, unseenTiers } from '@/features/awards/lib/badgeTiers';
@@ -185,6 +187,7 @@ export const App: React.FC = () => {
   const closePacingEditor = useCallback(() => setEditingPacing(null), []);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [reviewCards, setReviewCards] = useState<MistakeEntry[] | null>(null);
+  const [wordReview, setWordReview] = useState<ReviewWord[] | null>(null);
   const [savedTest, setSavedTest] = useState<StudySession | null>(null);
   const closeSavedTest = useCallback(() => setSavedTest(null), []);
   // "Nhờ Sóc xem đề này" on the result screen opens that test in Hành trình with the advice block in view.
@@ -388,6 +391,18 @@ export const App: React.FC = () => {
     return { before: before!, after: persisted, undo: () => setMistakes(undoMistakeGrade(before!, persisted, owner)) };
   };
 
+  // Vocabulary loop: today's due words, fixed when the sitting opens; each answer updates every card holding the word.
+  const openWordReview = () => {
+    const due = dueWords(loadMistakes(), getTodayDateString());
+    if (due.length) setWordReview(due);
+  };
+  const handleRateWord = (key: string, remembered: boolean) => {
+    if (getActiveAccountId() !== activeOwner) throw new Error('Tài khoản đã thay đổi. Hãy mở lại phiên ôn từ.');
+    const day = getTodayDateString();
+    const next = updateMistakes(current => current.map(m => rateWord(m, key, remembered, day)));
+    setMistakes(next);
+  };
+
   // Mở phiên ôn: các thẻ được chọn, hoặc mọi thẻ đến hạn (có thể giới hạn số câu cho một phiên ngắn). Danh sách được chốt lúc mở.
   const openReview = (mistakeIds?: string[], limit?: number) => {
     const ids = mistakeIds ? new Set(mistakeIds) : null;
@@ -491,7 +506,8 @@ export const App: React.FC = () => {
   const socCoat = socIdentity(bundle.profile).coat;
   const newBadges = useMemo(() => activeTab === 'awards' ? 0 : unseenTiers(computeTierBadges(badgeValues(bundle, today), loadBest(activeOwner ?? null), computeBadges(bundle, today)), activeOwner ?? null), [bundle, today, activeOwner, activeTab]);
   const startTodayTask = (task: TodayTask) => {
-    if (task.kind === 'REVIEW_MISTAKES') {
+    if (task.kind === 'REVIEW_WORDS') openWordReview();
+    else if (task.kind === 'REVIEW_MISTAKES') {
       // The task's count is today's whole batch; cards already reviewed today come off it.
       const { left } = todayReviewPlan(loadMistakes(), today);
       openReview(undefined, left > 0 ? left : MISTAKE_BATCH_CAP);
@@ -500,7 +516,7 @@ export const App: React.FC = () => {
     else if (task.kind === 'FULL_TEST') openSessionLogger();
   };
   // First-visit page tips wait while anything else holds the screen.
-  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
+  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
   const guidePage = <GuidePage onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
   const updateProfile = (update: (current: UserProfile) => UserProfile) => {
     saveUserProfile(update(loadUserProfile()));
@@ -629,6 +645,7 @@ export const App: React.FC = () => {
                 onUpdateMistake={handleUpdateMistake}
                 onOpenSessionLogger={() => openSessionLogger()}
                 onStudyWords={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }}
+                onReviewWords={openWordReview}
               />
             )}
             {activeTab === 'resources' && (
@@ -703,6 +720,7 @@ export const App: React.FC = () => {
               onUpdateMistake={handleUpdateMistake}
               onOpenSessionLogger={() => openSessionLogger()}
               onStudyWords={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }}
+                onReviewWords={openWordReview}
             />
           </main>
         ) : null}
@@ -748,6 +766,9 @@ export const App: React.FC = () => {
 
       {aiSignInOpen && <AISignInPrompt onClose={() => setAISignInOpen(false)}
         onSignIn={() => { setAISignInOpen(false); void account.signInGoogle(); }} />}
+
+      {wordReview && <WordReviewSession words={wordReview} onRate={handleRateWord} onClose={() => setWordReview(null)}
+        onDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
 
       {reviewCards && (
         isPhone ? <ReviewModal cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake}

@@ -285,6 +285,8 @@ class Mistake(Payload):
     reviewCount: int | None = Field(default=None, ge=0, le=1_000_000)
     lastReviewedAt: Instant | None = None
     savedWords: list[Annotated[str, Field(max_length=80)]] | None = Field(default=None, max_length=20)
+    # Vocabulary loop: each word's review schedule, or "Biết rồi" (known: never suggested again).
+    wordReviews: list["WordReview"] | None = Field(default=None, max_length=40)
     answerDoubt: Literal["", "A", "B", "C", "D"] | None = None
     optionNotes: list["OptionNote"] | None = Field(default=None, max_length=4)
     explanation: "Explanation | None" = None
@@ -645,6 +647,22 @@ class OptionNote(BaseModel):
     meaning: str = Field(max_length=120)
     # Why this option is right or wrong in this sentence, one line. Older cards have none.
     reason: str = Field(default="", max_length=160)
+
+
+class WordReview(BaseModel):
+    """One word from a card in the vocabulary loop: its spaced-repetition step, or known."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    word: str = Field(min_length=1, max_length=80)
+    stage: int = Field(default=0, ge=0, le=10)
+    next: Day | None = None
+    known: bool = False
+    reviews: int = Field(default=0, ge=0, le=100_000)
+
+    @field_validator("next", mode="before")
+    @classmethod
+    def parse_day(cls, value):
+        return date.fromisoformat(value) if isinstance(value, str) else value
 
 
 class Evidence(BaseModel):

@@ -112,6 +112,8 @@ const mistake = z.object({
   optionNotes: z.array(optionNoteSchema).max(4).optional(),
   explanation: explanationSchema.optional(),
   savedWords: z.array(text(80)).max(20).optional(),
+  wordReviews: z.array(z.object({ word: text(80), stage: z.number().int().min(0).max(10), next: date.optional(), known: z.boolean().optional(),
+    reviews: count(100_000).optional() })).max(40).optional(),
   trapTip: text(4000).optional(),
   options: z.array(text(2000)).max(4).optional(),
   category, tags: z.array(text(80)).max(20), status: z.enum(['NEEDS_REVIEW', 'MASTERED']),

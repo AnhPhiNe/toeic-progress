@@ -48,12 +48,12 @@ test('guest vocabulary entry persists', async ({ page }) => {
       localStorage.setItem('toeic_onboarding_done_v1', 'true');
     });
     await page.goto('/so-tay');
-    await page.getByRole('group', { name: 'Lọc theo trạng thái' }).getByRole('button', { name: /^Từ\s*1$/ }).click();
-    await page.getByRole('button', { name: 'Ôn 1 từ', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Ôn từ đã lưu', exact: true });
-    await dialog.getByRole('button', { name: 'Lật xem nghĩa', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Đã nhớ', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Về Sổ tay', exact: true }).click();
+    await page.getByRole('group', { name: 'Lọc theo trạng thái' }).getByRole('button', { name: /^Từ vựng\s*1$/ }).click();
+    await page.getByRole('button', { name: 'Ôn 1 từ đến hạn', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Ôn từ hôm nay', exact: true });
+    await dialog.getByRole('button', { name: 'Xem nghĩa', exact: true }).click();
+    await dialog.getByRole('button', { name: /^Nhớ/ }).click();
+    await dialog.getByRole('button', { name: 'Xong', exact: true }).click();
     const saved = () => page.evaluate(() => {
       const data = JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!);
       return { words: data.vocabLog.filter((entry: { deletedAt: string | null }) => !entry.deletedAt).map((entry: { count: number }) => entry.count) };

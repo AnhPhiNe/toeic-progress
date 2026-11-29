@@ -72,6 +72,9 @@ export interface MistakeExplanation {
   words?: KeyWord[];
 }
 
+/** One word from a card in the vocabulary loop. `next` is the day it is due (YYYY-MM-DD). */
+export interface WordReview { word: string; stage: number; next?: string; known?: boolean; reviews?: number }
+
 // Sổ tay bẫy & lỗi sai
 export interface MistakeEntry {
   id: string;
@@ -106,6 +109,8 @@ export interface MistakeEntry {
   explanation?: MistakeExplanation;
   /** Từ trong "Từ cần nhớ" người học đã bấm + Ôn (chữ thường); đồng bộ cùng thẻ */
   savedWords?: string[];
+  /** Vocabulary loop: each word's review step, or known ("Biết rồi"). */
+  wordReviews?: WordReview[];
   trapTip?: string;        // Mẹo bẫy thi / Bí kíp 10s cần nhớ
   options?: string[];      // 4 phương án trắc nghiệm (vd: ['(A) are', '(B) be', '(C) were', '(D) will be'])
   category: ErrorCategory;

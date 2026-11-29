@@ -22,7 +22,7 @@ import { canRetryFree, explanationsVersion, isExplaining, retryExplanation, subs
 import { captureState, closeCapture, dismissBackgroundNotice, openCapture, openReview, subscribeCapture } from '@/features/mistakes/services/captureSession';
 import * as aiService from '@/features/mistakes/services/aiMistakeExtractor';
 import { useTurnstile } from '@/features/mistakes/hooks/useTurnstile';
-import { loadMistakes } from '@/shared/data/storage';
+import { getTodayDateString, loadMistakes } from '@/shared/data/storage';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { SuccessMark } from '@/shared/ui/SuccessMark';
 import { askConfirm } from '@/shared/components/ConfirmDialog';
@@ -30,8 +30,11 @@ import { MistakeEntryModal } from './MistakeEntryModal';
 import { ManualQuestionModal } from './ManualQuestionModal';
 import { categoryShort, rowReviewLabel } from './MistakeDetail';
 import { CardDetailPhone } from './phone/CardDetailPhone';
-import { savedVocabulary, toggleSavedWord, withSavedWords, withoutSavedWord } from '@/features/mistakes/lib/savedWords';
+import { savedVocabulary, toggleSavedWord, withSavedWords } from '@/features/mistakes/lib/savedWords';
 import { withTrap } from '@/features/mistakes/lib/traps';
+import { clearWord, markKnown, markUnknown, wordStates, wordStatusOn } from '@/features/mistakes/lib/vocabReview';
+import { WordsTab } from './WordsTab';
+import type { WordDecision } from '@/features/mistakes/components/CardParts';
 import { SavedWordsFlashcard } from './SavedWordsFlashcard';
 import { CapturePhone } from './phone/CapturePhone';
 import { CameraIcon, PhoneNotebookEmpty } from './phone/PhoneNotebookEmpty';
@@ -62,13 +65,15 @@ export interface NotebookPhoneProps {
   onUpdateMistake: (entry: MistakeEntry, original: MistakeEntry) => void;
   onOpenSessionLogger?: () => void;
   onStudyWords?: (count: number) => void;
+  /** Opens today's word review (vocabulary loop). */
+  onReviewWords?: () => void;
 }
 
 type Tab = 'due' | 'mastered' | 'all' | 'words';
 const STEP = 30;
 
 export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, initialPart, createRequest, dueCount, onStartReview, onAddMistake, onAddMistakes,
-  onMarkMastered, onReopenCards, onDeleteMistake, onUpdateMistake, onStudyWords }: NotebookPhoneProps) {
+  onMarkMastered, onReopenCards, onDeleteMistake, onUpdateMistake, onStudyWords, onReviewWords }: NotebookPhoneProps) {
   const [tab, setTab] = useState<Tab | null>(null);
   const [flashcardOpen, setFlashcardOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -116,10 +121,11 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
   const pickedFilterCount = Number(part !== null) + Number(testKey !== null) + Number(category !== null);
   const filtered = Boolean(term.trim()) || pickedFilterCount > 0;
   const savedWordsList = useMemo(() => savedVocabulary(sourced), [sourced]);
+  const wordCount = useMemo(() => wordStates(sourced).size, [sourced]);
   const summary = dueSummary(due);
   const reviewCount = filtered ? summary.count : dueCount;
   const batch = reviewBatch(reviewCount);
-  const activeTab: Tab = (tab === 'words' && savedWordsList.length === 0) ? (reviewCount > 0 ? 'due' : 'all') : (tab ?? (reviewCount > 0 ? 'due' : 'all'));
+  const activeTab: Tab = (tab === 'words' && wordCount === 0) ? (reviewCount > 0 ? 'due' : 'all') : (tab ?? (reviewCount > 0 ? 'due' : 'all'));
   const rows = activeTab === 'due' ? due : activeTab === 'mastered' ? mastered : matching;
 
   // Writing explanations and deleting, as on computers.
@@ -161,16 +167,6 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
       setFeedback({ id: ++sequence.current, message: 'Đã xóa thẻ', error: false, ...(undo ? { undo, owner } : {}) });
       setDetailId(null);
     } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa xóa được thẻ.', true); }
-  };
-  const removeSavedWordEverywhere = (word: string) => {
-    try {
-      for (const m of mistakes) {
-        if (m.deletedAt) continue;
-        const next = withoutSavedWord(m, word);
-        if (next !== m) onUpdateMistake(next, m);
-      }
-      notify(`Đã bỏ lưu từ "${word}"`);
-    } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa bỏ lưu được từ.', true); }
   };
   const undoDelete = () => {
     if (!feedback?.undo) return;
@@ -275,6 +271,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
   );
 
   if (detail) {
+    const vocabStates = wordStates(mistakes);
     const actions = {
       onEdit: () => setEntry(mistakes.find(m => m.id === detail.id) ?? detail),
       onDelete: () => { void deleteCard(detail.id); },
@@ -309,6 +306,15 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
         try { onUpdateMistake(next, latest); }
         catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa cập nhật được từ đã lưu.', true); }
       },
+      onWord: (word: string, decision: WordDecision) => {
+        const latest = mistakes.find(m => m.id === detail.id) ?? detail;
+        const next = decision === 'unknown' ? markUnknown(latest, word, getTodayDateString()) : decision === 'known' ? markKnown(latest, word) : clearWord(latest, word);
+        if (next === latest) return;
+        if (!fitsSyncPayload(next)) { notify('Thẻ đã quá dài để lưu thêm từ.', true); return; }
+        try { onUpdateMistake(next, latest); }
+        catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa lưu được lựa chọn từ.', true); }
+      },
+      wordStatus: (word: string) => wordStatusOn(mistakes.find(m => m.id === detail.id) ?? detail, word, vocabStates),
       onSetTrap: (code: string) => {
         const latest = mistakes.find(m => m.id === detail.id) ?? detail;
         const next = withTrap(latest, code);
@@ -350,7 +356,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
     ['due', 'Cần ôn', due.length],
     ['mastered', 'Đã thuộc', mastered.length],
     ['all', 'Tất cả', matching.length],
-    ...(savedWordsList.length > 0 ? [['words', 'Từ', savedWordsList.length] as [Tab, string, number]] : [])
+    ...(wordCount > 0 ? [['words', 'Từ vựng', wordCount] as [Tab, string, number]] : [])
   ];
 
   return (
@@ -407,26 +413,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
           )}
 
           {activeTab === 'words' ? (
-            <>
-              {savedWordsList.length > 0 && (
-                <div className="pn-words-top">
-                  <span><b>{savedWordsList.length}</b> từ cần nhớ</span>
-                  <button type="button" className="rd-btn rd-btn--pink pn-words-study" onClick={() => setFlashcardOpen(true)}>Ôn {savedWordsList.length} từ</button>
-                </div>
-              )}
-              <ul className="pn-words" aria-label="Từ đã lưu">
-              {savedWordsList.map(item => (
-                <li key={item.word.toLowerCase()}>
-                  <button type="button" className="pn-word-go" onClick={() => setDetailId(item.cardId)}>
-                    <b lang="en">{item.word}</b>
-                    {item.meaning && <span>{item.meaning}</span>}
-                    <small>Part {item.part}{item.questionNumber ? ` · Câu ${item.questionNumber}` : ''} ›</small>
-                  </button>
-                  <button type="button" className="pn-word-rm" aria-label={`Bỏ lưu ${item.word}`} onClick={() => removeSavedWordEverywhere(item.word)}>Bỏ lưu</button>
-                </li>
-              ))}
-            </ul>
-            </>
+            <WordsTab mistakes={sourced} today={getTodayDateString()} onReview={() => onReviewWords?.()} onOpenCard={setDetailId} />
           ) : rows.length ? (
             <ul className="pn-rows">
               {rows.slice(0, shown).map(m => {

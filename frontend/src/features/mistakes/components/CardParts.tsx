@@ -192,6 +192,40 @@ export function SignalBlock({ text }: { text: string }) {
   );
 }
 
+export type WordDecision = 'unknown' | 'known' | 'clear';
+export interface WordStatus { here?: 'unknown' | 'known'; known: boolean }
+
+/**
+ * The vocabulary loop on a card (design/previews/vocab-loop ①): each word has two explicit buttons. "Chưa biết" sends
+ * it to the daily word review (purple), "Biết rồi" fades it and it is never suggested again; both can be undone here.
+ */
+export function WordPicker({ words, status, onDecide }: { words: KeyWord[]; status: (word: string) => WordStatus; onDecide: (word: string, decision: WordDecision) => void }) {
+  return (
+    <ul className="cd-pick" aria-label="Từ quyết định câu này">
+      {words.map(item => {
+        const state = status(item.word);
+        const learning = state.here === 'unknown';
+        const known = !learning && state.known;
+        return (
+          <li key={item.word} className={learning ? 'is-learning' : known ? 'is-known' : undefined}>
+            <span className="cd-pick-w"><b lang="en">{item.word}</b><em>{item.meaning}</em></span>
+            {learning ? <>
+              <span className="cd-pick-s">✓ Đang ôn</span>
+              <button type="button" className="cd-pick-undo" onClick={() => onDecide(item.word, 'clear')} aria-label={`Hoàn tác ${item.word}`}>Hoàn tác</button>
+            </> : known ? <>
+              <span className="cd-pick-s">Đã biết</span>
+              {state.here === 'known' && <button type="button" className="cd-pick-undo" onClick={() => onDecide(item.word, 'clear')} aria-label={`Hoàn tác ${item.word}`}>Hoàn tác</button>}
+            </> : <>
+              <button type="button" className="cd-pick-b" onClick={() => onDecide(item.word, 'known')} aria-label={`Biết rồi: ${item.word}`}>Biết rồi</button>
+              <button type="button" className="cd-pick-b is-new" onClick={() => onDecide(item.word, 'unknown')} aria-label={`Chưa biết: ${item.word}`}>Chưa biết</button>
+            </>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** "Từ cần nhớ" rows; "+ Ôn" keeps the word on the card and turns into "Đã lưu" (tap again to unsave). */
 export function WordRows({ words, isSaved, onSave, onToggle, all = false }: { words: KeyWord[]; isSaved: (word: string) => boolean; onSave: (words: string[]) => void; onToggle?: (word: string) => void; all?: boolean }) {
   const unsaved = words.filter(item => !isSaved(item.word));

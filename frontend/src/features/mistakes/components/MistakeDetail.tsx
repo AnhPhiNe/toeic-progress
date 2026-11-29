@@ -12,7 +12,7 @@ import { isWordSaved } from '@/features/mistakes/lib/savedWords';
 import { AnswerDoubtNote } from './AnswerDoubtNote';
 import { canExplain } from './MistakeCard';
 import { isNumberLabel } from '@/features/mistakes/lib/questionSnippet';
-import { EvidenceJumper, EvidencePassage, OptionRows, QuestionHeading, SignalBlock, TipBlock, VerdictBlock, WordRows, useEvidenceJump } from './CardParts';
+import { EvidenceJumper, EvidencePassage, OptionRows, QuestionHeading, SignalBlock, TipBlock, VerdictBlock, WordPicker, WordRows, useEvidenceJump, type WordDecision, type WordStatus } from './CardParts';
 
 export interface CardNavProps {
   index: number;
@@ -37,6 +37,9 @@ export interface MistakeDetailActions {
   onToggleWord?: (word: string) => void;
   /** Corrects the Part 5/6 trap the AI picked. */
   onSetTrap?: (code: string) => void;
+  /** Vocabulary loop: "Chưa biết" / "Biết rồi" / undo for one word, and the learner's decision on a word so far. */
+  onWord?: (word: string, decision: WordDecision) => void;
+  wordStatus?: (word: string) => WordStatus;
 }
 
 const CATEGORY_SHORT: Record<string, string> = {
@@ -136,6 +139,8 @@ export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { 
 }
 
 export function Words({ m, view, actions, all = false }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; all?: boolean }) {
+  if (view.words.length && actions.onWord && actions.wordStatus) return <div className="cd-block"><small className="cd-cap">Từ quyết định câu này · bạn biết chưa?</small>
+    <WordPicker words={view.words} status={actions.wordStatus} onDecide={actions.onWord} /></div>;
   if (view.words.length) return <div className="cd-block"><small className="cd-cap">Từ cần nhớ</small>
     <WordRows words={view.words} isSaved={word => isWordSaved(m, word)} onSave={actions.onSaveWords} onToggle={actions.onToggleWord} all={all} /></div>;
   const text = view.ex?.keyVocabulary?.trim();
