@@ -26,7 +26,7 @@ describe('backend request feedback', () => {
     vi.stubGlobal('fetch', fetch);
     const { backendRequest } = await import('@/shared/api/api');
     await expect(backendRequest('/api/v1/ai/extract', 'POST', {})).rejects.toMatchObject({
-      message: 'OpenAI đang giới hạn tốc độ xử lý. Thử lại sau 60 phút.', retryAfter: 3600
+      message: expect.stringMatching(/^OpenAI đang giới hạn tốc độ xử lý\. Mở lại lúc \d{1,2}:\d{2} (hôm nay|ngày mai)\.$/), retryAfter: 3600
     });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -50,9 +50,18 @@ describe('backend request feedback', () => {
       status: 503, headers: { 'X-Request-ID': '11111111-1111-4111-8111-111111111111' }
     })));
     const { backendRequest } = await import('@/shared/api/api');
-    await expect(backendRequest('/api/v1/sync')).rejects.toThrow('Mã hỗ trợ: 11111111-1111-4111-8111-111111111111');
+    await expect(backendRequest('/api/v1/sync')).rejects.toMatchObject({ message: expect.stringContaining('(mã 11111111)'), requestId: '11111111-1111-4111-8111-111111111111' });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 503, headers: { 'X-Request-ID': 'arbitrary', 'Retry-After': '9999' } })));
     await expect(backendRequest('/api/v1/sync')).rejects.toMatchObject({ requestId: undefined, retryAfter: undefined });
+  });
+
+  it('says when to retry in plain words: seconds, minutes, then a clock time', async () => {
+    const { retryHint } = await import('@/shared/api/api');
+    const evening = new Date(2026, 10, 29, 22, 0);
+    expect(retryHint(30, evening)).toBe('Thử lại sau 30 giây.');
+    expect(retryHint(900, evening)).toBe('Thử lại sau 15 phút.');
+    expect(retryHint(9 * 3600, evening)).toBe('Mở lại lúc 7:00 ngày mai.');
+    expect(retryHint(3600, new Date(2026, 10, 29, 9, 30))).toBe('Mở lại lúc 10:30 hôm nay.');
   });
 
   it('never sends data when the active account changed', async () => {

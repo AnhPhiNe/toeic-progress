@@ -170,14 +170,14 @@ export function VerdictBlock({ verdict, trap, onSetTrap, size = 54 }: { verdict:
         <p>{quotedParts(verdict).map((part, index) => part.quoted ? <b key={index}>{part.text}</b> : <Fragment key={index}>{part.text}</Fragment>)}</p>
         {trap !== undefined && (onSetTrap ? (
           <label className="cd-trap">
-            <span aria-hidden="true">🪤</span>
-            <select aria-label="Loại bẫy" value={trap} onChange={event => onSetTrap(event.target.value)}>
+            <span aria-hidden="true">🪤 Bẫy:</span>
+            <select aria-label="Loại bẫy, bấm để sửa" title="Sửa loại bẫy nếu Sóc gắn chưa đúng" value={trap} onChange={event => onSetTrap(event.target.value)}>
               {!trap && <option value="">Chọn loại bẫy</option>}
               {TRAPS.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
               {trap && !TRAPS.some(item => item.code === trap) && <option value={trap}>{label}</option>}
             </select>
           </label>
-        ) : label && <span className="cd-trap"><span aria-hidden="true">🪤</span>{label}</span>)}
+        ) : label && <span className="cd-trap"><span aria-hidden="true">🪤 Bẫy:</span>{label}</span>)}
       </div>
     </div>
   );

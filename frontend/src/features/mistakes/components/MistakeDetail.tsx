@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { trapApplies } from '@/features/mistakes/lib/traps';
+import { cardTrap, trapApplies, trapLabel } from '@/features/mistakes/lib/traps';
 import type { MistakeEntry } from '@/shared/types';
 import { ERROR_CATEGORY_LABELS } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
@@ -42,6 +42,8 @@ export interface MistakeDetailActions {
 const CATEGORY_SHORT: Record<string, string> = {
   VOCABULARY_TRAP: 'Từ vựng', ADVANCED_GRAMMAR: 'Ngữ pháp', LISTENING_SPEED: 'Nghe', TIME_PRESSURE: 'Thời gian', CARELESS_DISTRACTION: 'Đọc ẩu', OTHER: 'Khác'
 };
+/** The card's kind in the header: its trap on an explained Part 5/6 card (so the two never disagree), else the category. */
+export const cardKind = (m: MistakeEntry) => (cardTrap(m) ? trapLabel(cardTrap(m)) : categoryShort(m.category));
 export const categoryShort = (category: string) => CATEGORY_SHORT[category] ?? ERROR_CATEGORY_LABELS[category as keyof typeof ERROR_CATEGORY_LABELS]?.label ?? 'Khác';
 const ddmm = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 export function reviewLabel(m: MistakeEntry): { text: string; due: boolean } {
@@ -126,7 +128,7 @@ export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { 
       {words && <Words m={m} view={view} actions={actions} />}
     </>}
     {empty && canExplain(m) && (
-      <button type="button" className="cd-explain" onClick={actions.onExplain} disabled={actions.explaining}>
+      <button type="button" className="rd-btn cd-explain is-main" onClick={actions.onExplain} disabled={actions.explaining}>
         {actions.explaining ? 'Sóc đang viết lời giải…' : `${actions.explainLabel} ✨`}
       </button>
     )}
@@ -156,7 +158,7 @@ function Actions({ m, actions, nav, onBack, blind, onToggleBlind, canBlind }: {
   return (
     <div className="cd-acts">
       {reviewable && !mastered
-        ? <button type="button" className="rd-btn cd-done" onClick={understood}>{nav?.onNext ? 'Hiểu rồi · Câu sau ›' : 'Hiểu rồi'}</button>
+        ? <button type="button" className={'rd-btn cd-done' + (canExplain(m) ? ' rd-btn--white' : '')} onClick={understood}>{nav?.onNext ? 'Hiểu rồi · Câu sau ›' : 'Hiểu rồi'}</button>
         : nav?.onNext && <button type="button" className="rd-btn rd-btn--white cd-done" onClick={nav.onNext}>Câu sau ›</button>}
       <div className="cd-acts-links">
         {canBlind && <button type="button" className="cd-link" aria-pressed={blind} onClick={onToggleBlind}>{blind ? 'Hiện đáp án' : 'Tự làm lại'}</button>}
@@ -237,7 +239,7 @@ export function MistakeDetail({
         <button type="button" className="cd-back" onClick={onBack}><span aria-hidden="true">←</span> Sổ tay</button>
         <div>
           <h2>{cardTitle(m, ', ')}</h2>
-          <p>{testName ? `${testName} · ` : ''}{categoryShort(m.category)} · <b className={due.due ? 'is-due' : undefined}>{due.text}</b></p>
+          <p>{testName ? `${testName} · ` : ''}{cardKind(m)} · <b className={due.due ? 'is-due' : undefined}>{due.text}</b></p>
         </div>
         <div className="cd-crumb-tools">
           {nav && nav.total > 1 && (

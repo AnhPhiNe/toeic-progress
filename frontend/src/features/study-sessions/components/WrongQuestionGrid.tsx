@@ -772,6 +772,10 @@ export function ResultImageButton({
             maxAdd={stagingActive ? Math.max(0, MAX_RESULT_IMAGES - staged.length) : MAX_RESULT_IMAGES}
             onAddFiles={picked => handleIncomingFiles(picked)}
           />
+        </>
+      )}
+      {/* The manual path never depends on sign-in: guests can always type their score. */}
+      {desktop && !isTyping && dropzone && (<>
           {extraMenu && extraMenu.length > 0 && (
             extraMenu.length === 1 ? (
               <div className="rdl-alt-bar">
@@ -794,8 +798,7 @@ export function ResultImageButton({
               </div>
             )
           )}
-        </>
-      )}
+      </>)}
       {desktop && !isTyping && !needsSignIn && !dropzone && (
         <div className="rdg-more-wrap">
           <button

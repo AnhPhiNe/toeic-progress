@@ -4,8 +4,9 @@ import { Soc } from '@/shared/ui/soc/Soc';
 import { canReview } from '@/features/mistakes/lib/spacedRepetition';
 import { gapSentence, looseFind } from '@/features/mistakes/lib/cardDetail';
 import { AnswerDoubtNote } from '../AnswerDoubtNote';
+import { canExplain } from '../MistakeCard';
 import { EvidencePassage, OptionRows, QuestionHeading } from '../CardParts';
-import { ExplainBody, cardTitle, categoryShort, useCardView, type CardNavProps, type CardView, type MistakeDetailActions } from '../MistakeDetail';
+import { ExplainBody, cardKind, cardTitle, categoryShort, useCardView, type CardNavProps, type CardView, type MistakeDetailActions } from '../MistakeDetail';
 
 /**
  * The evidence sentences under the verdict (reading cards whose passage sits at the end), each with its translation
@@ -122,7 +123,7 @@ export function CardDetailPhone({
         </button>
         <div className="cdp-title">
           <h2>{cardTitle(m, ' · ')}</h2>
-          <p>{testName ? `${testName} · ` : ''}{categoryShort(m.category)} · <b className={view.due.due ? 'is-due' : undefined}>{view.due.text}</b></p>
+          <p>{testName ? `${testName} · ` : ''}{cardKind(m)} · <b className={view.due.due ? 'is-due' : undefined}>{view.due.text}</b></p>
         </div>
         {nav && nav.total > 1 && (
           <div className="cdp-nav" role="group" aria-label="Chuyển câu hỏi">
@@ -197,7 +198,7 @@ export function CardDetailPhone({
       {(reviewable || nav?.onNext) && (
         <footer className="cdp-foot">
           {reviewable && !mastered
-            ? <button type="button" className="rd-btn" onClick={understood}>{nav?.onNext ? 'Hiểu rồi · Câu sau ›' : 'Hiểu rồi'}</button>
+            ? <button type="button" className={'rd-btn' + (canExplain(m) ? ' rd-btn--white' : '')} onClick={understood}>{nav?.onNext ? 'Hiểu rồi · Câu sau ›' : 'Hiểu rồi'}</button>
             : nav?.onNext && <button type="button" className="rd-btn rd-btn--white" onClick={nav.onNext}>Câu sau ›</button>}
         </footer>
       )}
