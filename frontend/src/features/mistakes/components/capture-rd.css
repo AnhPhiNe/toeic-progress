@@ -237,3 +237,8 @@
   .cf-acts .rd-btn { width: 100%; }
 }
 .cf-retry { flex-basis: 100%; border: 0; background: none; font-family: var(--rd-font); font-weight: 800; font-size: 13.5px; color: #136fb3; min-height: 36px; cursor: pointer; }
+/* "N câu đã sẵn sàng · Soát ngay" while the rest is still being read. */
+.cap-ready { margin-top: 14px; display: inline-flex; align-items: center; gap: 14px; border: 0; border-radius: 16px; background: #e9f7ec; padding: 10px 14px 10px 16px;
+  font-family: var(--rd-font); font-size: 14.5px; color: #2f8a42; cursor: pointer; }
+.cap-ready b { font-weight: 900; }
+.cap-ready span { font-weight: 900; background: var(--rd-pink); color: #fff; border-radius: 12px; padding: 7px 12px; box-shadow: 0 3px 0 var(--rd-pink-d); }

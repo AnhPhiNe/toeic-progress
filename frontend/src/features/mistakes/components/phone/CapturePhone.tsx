@@ -20,6 +20,7 @@ import { addFiles, backToInput, cancelReading, captureState, clearSavedItems, cl
   setActiveZone, setAllChecked, setGroup, setPart, setPhotoMode, setTestName, startReading, subscribeCapture, toggleItem } from '@/features/mistakes/services/captureSession';
 import { saveCaptureItems } from '@/features/mistakes/services/saveCapture';
 import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/features/mistakes/components/wrong-detail/CaptureFailure';
+import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingStatus';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import { PhoneSheet } from '@/app/components/phone';
@@ -112,6 +113,9 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
   const full = state.images.length >= MAX_CAPTURE_IMAGES;
   const sendReady = state.part === 7 ? state.images.some(image => image.zone === 'questions') : state.images.length > 0;
   const checked = state.items.filter(item => item.checked);
+  const readingSeconds = useElapsedSeconds(state.phase === 'reading');
+  const reading = readingView({ seconds: readingSeconds, images: state.images.length, items: state.items.length, solving: state.solving, requestsDone: state.requestsDone });
+  const readyCount = state.solving ? 0 : state.items.length;
   const hasQueueStatus = state.activeJobs > 0 || state.items.length > 0 || state.failures.length > 0;
   const problemIndex = state.images.findIndex(image => clarity[image.id]?.problem);
   const problem = problemIndex >= 0 ? clarity[state.images[problemIndex].id]!.problem! : null;
@@ -192,7 +196,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
   } else primary = <button type="button" className={wide} disabled={full} onClick={() => controls.current?.open()}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp hoặc chọn ảnh</button>;
 
   return createPortal(
-    <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp câu sai" tabIndex={-1} className={'rd pc' + (state.phase !== 'reading' ? ' is-light' : '')}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp câu sai" tabIndex={-1} className="rd pc is-light">
       {state.phase === 'input' && (
         <>
           <div className="pc-top">
@@ -247,12 +251,10 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
         <>
           <div className="pc-top"><button type="button" className="pc-x" aria-label="Đóng" onClick={close}>×</button><b>Sóc đang đọc</b></div>
           <div className="pc-read">
-            <Soc state="think" size={150} />
-            <h3>{state.solving ? 'Sóc đang tự giải & đối chiếu…' : state.images.length ? `Sóc đang đọc ${state.images.length} ảnh…` : 'Sóc đang đọc lại ảnh…'}</h3>
+            <Soc state={reading.mood} size={150} gear={reading.mood === 'focus' ? ['glasses'] : undefined} />
+            <h3>{reading.title}</h3>
             {state.note && <p className="pc-note">{state.note}</p>}
-            <p role="status">{state.solving && state.items.length
-              ? `Đã đọc ${state.items.length} câu, Sóc đang tự giải và đối chiếu đáp án.`
-              : state.items.length ? `Đã thấy ${state.items.length} câu.` : 'Đang quét câu hỏi trên ảnh.'} Thường mất khoảng {Math.max(20, state.requestsTotal * 20)} giây.</p>
+            <p role="status">{reading.line}</p>
             <ul className="pc-thumbs is-read" aria-label="Ảnh đang đọc">
               {state.images.map((image, index) => (
                 <li key={image.id} className={'is-' + image.status}><img src={image.url} alt={`Ảnh ${index + 1}`} />
@@ -260,9 +262,10 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
               ))}
             </ul>
           </div>
-          <div className="pc-foot">
-            <button type="button" className="pc-send is-quiet" onClick={close}>Đóng, báo mình sau</button>
-            <button type="button" className="pc-all is-dark" onClick={cancelReading}>← Hủy, chọn ảnh lại</button>
+          <div className="pc-foot is-light">
+            {readyCount > 0 && <button type="button" className="pc-send" onClick={openReview}>{readyCount} câu đã sẵn sàng · Soát ngay</button>}
+            <button type="button" className="pc-send is-light" onClick={close}>Đóng, báo mình sau</button>
+            <button type="button" className="pc-all" onClick={cancelReading}>← Hủy, chọn ảnh lại</button>
           </div>
         </>
       )}

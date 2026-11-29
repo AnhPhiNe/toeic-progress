@@ -22,6 +22,7 @@ import { addFiles, backToInput, cancelReading, captureState, clearSavedItems, cl
 import { hasZones, zoneForKey } from '@/features/mistakes/lib/captureZones';
 import { saveCaptureItems } from '@/features/mistakes/services/saveCapture';
 import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/features/mistakes/components/wrong-detail/CaptureFailure';
+import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingStatus';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import './capture-rd.css';
@@ -41,7 +42,6 @@ interface Props {
   onSaved: (message: string) => void;
 }
 
-const partsText = (parts: number[]) => parts.length > 1 ? `Part ${parts.slice(0, -1).join(', ')} và Part ${parts[parts.length - 1]}` : `Part ${parts[0]}`;
 const isEditableTarget = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
@@ -154,6 +154,9 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const sendReady = state.part === 7 ? state.images.some(image => image.zone === 'questions') : state.images.length > 0;
   const sendHint = !testName ? 'Chọn đề để gửi' : !state.images.length ? (state.part === 7 ? 'Thêm ảnh câu hỏi để gửi' : 'Thêm ảnh để gửi') : !sendReady ? 'Cần ảnh câu hỏi để gửi' : '';
   const step = state.phase === 'input' ? 1 : state.phase === 'reading' ? 2 : 3;
+  const readingSeconds = useElapsedSeconds(state.phase === 'reading');
+  const reading = readingView({ seconds: readingSeconds, images: state.images.length, items: state.items.length, solving: state.solving, requestsDone: state.requestsDone });
+  const readyCount = state.solving ? 0 : state.items.length;
   const checked = state.items.filter(item => item.checked);
   const hasQueueStatus = state.activeJobs > 0 || state.items.length > 0 || state.failures.length > 0;
   const problemIndex = state.images.findIndex(image => clarity[image.id]?.problem);
@@ -208,7 +211,6 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const imageUrls = (ids: string[]) => state.failures.filter(f => ids.includes(f.id)).flatMap(f => f.imageIds).map(id => state.images.find(image => image.id === id)?.url).filter((url): url is string => Boolean(url));
   const onlyFailures = state.items.length === 0 && state.activeJobs === 0 && failureGroups.length > 0;
   const retryAll = async (ids: string[]) => { for (const id of ids) await retryFailure(id); };
-  const foundParts = [...new Set(state.items.map(item => item.part))].sort();
 
   const hintText = useMemo(() => {
     const hasLoggedInPart = plan.logged && plan.questions.some(number => partOfQuestion(number) === state.part);
@@ -298,15 +300,11 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
 
         {step === 2 && <>
           <div className="cap-body cap-read">
-            <Soc state="think" size={150} />
+            <Soc state={reading.mood} size={150} gear={reading.mood === 'focus' ? ['glasses'] : undefined} />
             <div>
-              <h3>{state.solving ? 'Sóc đang tự giải & đối chiếu đáp án…' : state.images.length ? `Sóc đang đọc ${state.images.length} ảnh…` : 'Sóc đang đọc lại ảnh…'}</h3>
+              <h3>{reading.title}</h3>
               {state.note && <p className="cap-note">{state.note}</p>}
-              <p role="status">{state.solving && state.items.length
-                ? `Đã đọc ${state.items.length} câu ở ${partsText(foundParts)}, Sóc đang giải và kiểm tra lại đáp án. `
-                : state.items.length
-                  ? `Đã thấy ${state.items.length} câu ở ${partsText(foundParts)}. `
-                  : 'Đang quét câu hỏi trên ảnh. '}Thường mất khoảng {Math.max(20, state.requestsTotal * 20)} giây.</p>
+              <p role="status">{reading.line}</p>
               <ul className="cap-thumbs is-read" aria-label="Ảnh đang đọc">
                 {state.images.map((image, index) => (
                   <li key={image.id} className={'cap-th is-' + image.status}>
@@ -317,6 +315,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
                   </li>
                 ))}
               </ul>
+              {readyCount > 0 && <button type="button" className="cap-ready" onClick={openReview}><b>{readyCount} câu đã sẵn sàng</b><span>Soát ngay ›</span></button>}
             </div>
           </div>
           <div className="cap-foot">
