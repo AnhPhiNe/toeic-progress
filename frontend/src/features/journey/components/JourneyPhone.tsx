@@ -76,7 +76,7 @@ export function JourneyPhone({ sessions, mistakes, profile, today, initialTab, o
           <button key={id} type="button" role="tab" aria-selected={tab === id} data-guide={id === 'progress' ? 'journey-progress' : undefined} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
-      {tab === 'score' && <JourneyScore sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onLog={onOpenSessionLogger} gear={gear} />}
+      {tab === 'score' && <JourneyScore sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onLog={onOpenSessionLogger} />}
       {tab === 'progress' && <ProgressTab phone sessions={sessions} mistakes={mistakes} today={today} onReviewCards={onReviewCards} onReviewWords={onReviewWords} onOpenSessionLogger={onOpenSessionLogger} />}
       {tab === 'parts' && <JourneyParts sessions={sessions} mistakes={mistakes} onOpenNotebook={onOpenNotebook} onPractice={onPractice} onOpenSessionLogger={onOpenSessionLogger} gear={gear} />}
       {tab === 'tests' && <JourneyTests sessions={sessions} onOpenTest={openTest} onOpenSessionLogger={onOpenSessionLogger} />}

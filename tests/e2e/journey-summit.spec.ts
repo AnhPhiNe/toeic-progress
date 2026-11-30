@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/** Hành trình điểm › Điểm số "Đồi xanh" (design/previews/journey-v7, journey-v8) and Tiến bộ (design/previews/progress-v1). */
+/** Hành trình điểm › Điểm số line chart (design/previews/journey-chart-v4) and Tiến bộ (design/previews/progress-v1). */
 async function seed(page: Page, tests: [number, string, number][], traps: Record<string, Record<string, number>> = {}) {
   await page.clock.install({ time: new Date('2026-12-05T09:00:00Z') });
   await page.goto('/');
@@ -25,41 +25,58 @@ async function seed(page: Page, tests: [number, string, number][], traps: Record
 const THREE: [number, string, number][] = [[745, '2026-11-20', 370], [770, '2026-11-27', 385], [790, '2026-12-04', 400]];
 
 for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]] as const) {
-  test(`${device}: three tests answer Kịp!, one hill per test, Nghe toggle, coin popover opens the test`, async ({ page }) => {
+  test(`${device}: three tests answer Kịp!, one coin per test, Nghe toggle, a coin shows its test`, async ({ page }) => {
     await page.setViewportSize(size);
     await seed(page, THREE);
     await expect(page.getByText('Kịp!')).toBeVisible();
     await expect(page.getByText(/Theo đà này chạm 850 khoảng 25\/12 — trước ngày thi 01\/02\./)).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Đồi xanh tới 850: 3 đề, mới nhất 790' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Biểu đồ điểm tới 850: 3 đề, mới nhất 790' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^\d\d\/\d\d · ETS Mountain \d: \d+$/ })).toHaveCount(3);
-    await expect(page.getByRole('button', { name: 'Mục tiêu 850' })).toBeVisible();
-    if (device === 'desktop') await expect(page.getByText('Đề mới nhất 790, cao nhất từ trước tới giờ!')).toBeVisible();
-    else await expect(page.locator('.sm-bub')).toHaveCount(0);
+    await expect(page.getByRole('img', { name: 'Mục tiêu 850' })).toBeVisible();
+    await expect(page.locator('.sc-rec')).toHaveText('⭐ Kỷ lục mới');
+    if (device === 'desktop') await expect(page.getByRole('button', { name: 'Xem Tiến bộ ›' })).toBeVisible();
 
     await page.getByRole('group', { name: 'Xem điểm' }).getByRole('button', { name: 'Nghe' }).click();
-    await expect(page.getByRole('group', { name: /^Đồi xanh tới \d+: 3 đề, mới nhất 400$/ })).toBeVisible();
+    await expect(page.getByRole('group', { name: /^Biểu đồ điểm tới \d+: 3 đề, mới nhất 400$/ })).toBeVisible();
     await page.getByRole('group', { name: 'Xem điểm' }).getByRole('button', { name: 'Tổng' }).click();
 
     await page.getByRole('button', { name: '27/11 · ETS Mountain 2: 770' }).click();
-    await page.getByRole('dialog', { name: '770 điểm · 27/11' }).getByRole('button', { name: 'Xem đề này' }).click();
+    await expect(page.getByRole('button', { name: '27/11 · ETS Mountain 2: 770' })).toHaveAttribute('aria-pressed', 'true');
+    if (device === 'desktop') {
+      await expect(page.getByText('ETS Mountain 2 · 770')).toBeVisible();
+      await page.getByRole('button', { name: 'Xem đề ›' }).click();
+    } else await page.getByRole('button', { name: 'Xem đề ETS Mountain 2' }).click();
     await expect(page.getByRole('dialog').filter({ hasText: 'ETS Mountain 2' }).first()).toBeVisible();
+  });
+
+  test(`${device}: a drop reads Đang chững and names the part`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await seed(page, [[745, '2026-11-12', 395], [665, '2026-11-25', 335]]);
+    await expect(page.getByText('Đang chững')).toBeVisible();
+    await expect(page.getByText('Đề mới thấp hơn đề trước 80 điểm, chủ yếu ở Nghe.')).toBeVisible();
+    await expect(page.getByText('Đề tiếp theo').or(page.getByText('Đề tới'))).toBeVisible();
+    if (device === 'desktop') {
+      await page.getByRole('button', { name: 'Xem Part nào kéo điểm ›' }).click();
+      await expect(page.getByRole('tab', { name: 'Từng Part' })).toHaveAttribute('aria-selected', 'true');
+    }
   });
 
   test(`${device}: one test asks for another before forecasting`, async ({ page }) => {
     await page.setViewportSize(size);
     await seed(page, THREE.slice(0, 1));
     await expect(page.getByText('Ghi thêm một đề để Sóc dự báo ngày chạm mục tiêu')).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Đồi xanh tới 850: 1 đề, mới nhất 745' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Biểu đồ điểm tới 850: 1 đề, mới nhất 745' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '+ Ghi điểm đề' })).toBeVisible();
   });
 
-  test(`${device}: many tests show the newest hills and page back through the sign`, async ({ page }) => {
+  test(`${device}: many tests show the newest coins and page back`, async ({ page }) => {
     await page.setViewportSize(size);
     const many: [number, string, number][] = Array.from({ length: 11 }, (_, i) => [650 + i * 10, `2026-${String(9 + Math.floor(i / 4)).padStart(2, '0')}-${String(2 + (i % 4) * 7).padStart(2, '0')}`, 320 + i * 5]);
     await seed(page, many);
-    const max = device === 'desktop' ? 8 : 5;
+    const max = device === 'desktop' ? 8 : 4;
     const coins = page.getByRole('button', { name: /^\d\d\/\d\d · ETS Mountain \d+: \d+$/ });
     await expect(coins).toHaveCount(max);
-    await expect(page.getByRole('button', { name: 'ETS Mountain 11: 750', exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: /ETS Mountain 11: 750$/ })).toBeVisible();
     await page.getByRole('button', { name: `Xem ${11 - max} đề trước` }).click();
     const back = 11 - max;
     await expect(page.getByRole('button', { name: new RegExp(`ETS Mountain ${back}: ${650 + (back - 1) * 10}$`) })).toBeVisible();
@@ -93,12 +110,4 @@ test('Tiến bộ without trap cards explains what to do', async ({ page }) => {
   await page.getByRole('tab', { name: 'Tiến bộ' }).click();
   await expect(page.getByText(/chụp câu sai Part 5–6 để Sóc biết bạn hay mắc bẫy nào/)).toBeVisible();
   await expect(page.getByText('Chưa có câu sai Part 5–6 nào được Sóc giải thích.', { exact: false })).toBeVisible();
-});
-
-test('phone: the goal stays clear of the card', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 });
-  await seed(page, THREE);
-  const card = await page.locator('.sm-card').boundingBox();
-  const goal = await page.getByRole('button', { name: 'Mục tiêu 850' }).boundingBox();
-  expect(goal!.y).toBeGreaterThanOrEqual(card!.y + card!.height);
 });

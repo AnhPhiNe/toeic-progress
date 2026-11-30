@@ -1,13 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { chartFacts, dropPart } from '../lib/scoreChart';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
 import type { StudySession, UserProfile } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { DEFAULT_LIMIT, forecast, journeySeries, splitTarget, type JourneyPoint, type ScoreMetric } from '../lib/scoreJourney';
-import { MTN_H, MTN_W, verdict } from '../lib/summitTrail';
-import { ddmm } from '../lib/journeyData';
+import { verdict } from '../lib/summitTrail';
 import { hasChosenGoal, PREVIEW_TARGET } from '@/features/today/lib/goalSetup';
-import { SceneStage } from './SceneStage';
-import { HillScene } from './HillScene';
+import { ScoreChart } from './ScoreChart';
 
 interface Props {
   sessions: StudySession[];
@@ -16,14 +15,13 @@ interface Props {
   onOpenTest: (id: string) => void;
   /** Opens the score logger (the empty card's button). */
   onLog?: () => void;
-  gear?: readonly string[];
+  /** The banner's button: "Xem Tiến bộ" / "Xem Part nào kéo điểm". */
+  onTab?: (tab: 'progress' | 'parts') => void;
 }
 
 const FORCE_KEY = 'rd_journey_force_v1';
 const forceKey = () => `${FORCE_KEY}:${getActiveAccountId() ?? 'guest'}`;
 const readForced = (): string[] => { try { return JSON.parse(localStorage.getItem(forceKey()) || '[]'); } catch { return []; } };
-export const METRIC_LABEL: Record<ScoreMetric, string> = { total: 'Tổng', listening: 'Nghe', reading: 'Đọc' };
-export const METRIC_MAX: Record<ScoreMetric, number> = { total: 990, listening: 495, reading: 495 };
 
 /** Score data shared by the desktop and phone Điểm số: the shown tests, the forecast, the card's answer. */
 export function useSummitData(sessions: StudySession[], profile: UserProfile, today: string) {
@@ -61,83 +59,61 @@ function withBold(text: string, bold: string[]): ReactNode[] {
   bold.forEach((part, i) => {
     const at = rest.indexOf(part);
     if (at < 0) return;
-    out.push(rest.slice(0, at), <b key={i}>{part}</b>);
+    out.push(rest.slice(0, at), <strong key={i}>{part}</strong>);
     rest = rest.slice(at + part.length);
   });
   out.push(rest);
   return out;
 }
 
-/** Desktop card: "MÌNH CÓ KỊP KHÔNG?" with the answer, the latest score and its Nghe / Đọc. */
-export function SummitCard({ data, phone, onLog }: { data: ReturnType<typeof useSummitData>; phone?: boolean; onLog?: () => void; profileTarget?: number }) {
-  const { answer, latest, metric, setMetric, delta, first, target, goalChosen, effectiveGoal, split } = data;
-  const pill = delta === null ? <span className="sm-pill">Đề đầu tiên của bạn</span>
-    : delta > 0 ? <span className="sm-pill is-up">▲ {delta} so với đề trước</span>
-    : delta < 0 ? <span className="sm-pill is-dn">▼ {-delta} so với đề trước</span>
-    : <span className="sm-pill">Bằng đề trước</span>;
-  const grow = latest && first && first.id !== latest.id ? latest.score - first.score : null;
-  const growText = grow === null ? null : <span className={grow >= 0 ? 'is-up' : 'is-dn'}>{grow >= 0 ? '+' : '−'}{Math.abs(grow)}</span>;
-  let head: ReactNode;
-  if (answer.title) head = <><h3 className={answer.kind === 'late' ? 'is-late' : undefined}>{answer.title}</h3><p>{withBold(answer.text, answer.bold ?? [])}</p></>;
-  else head = <div className="sm-new"><Soc state="think" size={phone ? 36 : 42} /><h4>{answer.text}</h4></div>;
+type Data = ReturnType<typeof useSummitData>;
+
+/** "MÌNH CÓ KỊP KHÔNG?" as one slim band: Sóc, the answer, and the one thing to do next. */
+export function VerdictBanner({ data, phone, onLog, onTab }: { data: Data; phone?: boolean; onLog?: () => void; onTab?: (tab: 'progress' | 'parts') => void }) {
+  const { answer, all, latestId } = data;
+  const facts = useMemo(() => chartFacts(all), [all]);
+  const li = all.findIndex(p => p.id === latestId);
+  const fact = li >= 0 ? facts[li] : null;
+  const down = answer.kind === 'flat' || answer.kind === 'late';
+  let text: ReactNode = withBold(answer.text, answer.bold ?? []);
+  if (answer.kind === 'flat' && fact?.delta != null && fact.delta < 0) {
+    const part = dropPart(fact);
+    text = <>Đề mới thấp hơn đề trước <strong>{-fact.delta}</strong> điểm{part && <>, chủ yếu ở {part}</>}.</>;
+  }
+  const needsTest = answer.kind === 'empty' || answer.kind === 'early';
+  let act: ReactNode = null;
+  if (needsTest && onLog) act = <button type="button" className="sc-kip__act" onClick={onLog}>+ Ghi điểm đề</button>;
+  else if (!phone && onTab && !needsTest) {
+    act = down
+      ? <button type="button" className="sc-kip__act" onClick={() => onTab('parts')}>Xem Part nào kéo điểm ›</button>
+      : <button type="button" className="sc-kip__act" onClick={() => onTab('progress')}>Xem Tiến bộ ›</button>;
+  }
   return (
-    <div className="sm-card">
-      <div className="sm-card__top">
-        <small className="sm-kick">Mình có kịp không?</small>
-        {phone && <MetricToggle metric={metric} onChange={setMetric} />}
+    <div className={'sc-kip' + (down ? ' is-dn' : '')}>
+      <Soc state={needsTest ? 'hi' : down ? 'think' : 'yay'} size={phone ? 44 : 58} />
+      <div className="sc-kip__txt">
+        <small>Mình có kịp không?</small>
+        <div className="sc-kip__line">{answer.title && <b>{answer.title}</b>}<span>{text}</span></div>
       </div>
-      {head}
-      {latest ? <>
-        <div className="sm-big">{latest.score}<span>/{METRIC_MAX[metric]} · {ddmm(latest.date)}</span>{phone && pill}</div>
-        {!phone && <div className="sm-pills">{pill}</div>}
-        {phone
-          ? <div className="sm-prow"><span>Nghe <b>{latest.listening ?? '–'}</b></span><span>Đọc <b>{latest.reading ?? '–'}</b></span>{growText && <span>Từ đề đầu <b>{growText}</b></span>}</div>
-          : <div className="sm-rows">
-            <div>Nghe <span>{latest.listening ?? '–'}</span></div>
-            <div>Đọc <span>{latest.reading ?? '–'}</span></div>
-            {growText && <div>Tăng từ đề đầu {growText}</div>}
-          </div>}
-        {metric !== 'total' && <p className="sm-note">Mình chia mục tiêu {effectiveGoal} theo điểm hiện tại của bạn: Nghe {split.listening}, Đọc {split.reading}.</p>}
-      </> : <>
-        <div className="sm-big">{goalChosen ? target : '—'}<span>{goalChosen ? `/${METRIC_MAX[metric]} · mục tiêu` : 'chưa đặt mục tiêu'}</span></div>
-        {onLog && <button type="button" className="rd-btn sm-first" onClick={onLog}>+ Ghi điểm đề</button>}
-      </>}
+      {act}
     </div>
   );
 }
 
-export function MetricToggle({ metric, onChange }: { metric: ScoreMetric; onChange: (m: ScoreMetric) => void }) {
-  return (
-    <div className="sm-tog" role="group" aria-label="Xem điểm">
-      {(['total', 'listening', 'reading'] as ScoreMetric[]).map(m => (
-        <button key={m} type="button" aria-pressed={metric === m} onClick={() => onChange(m)}>{METRIC_LABEL[m]}</button>
-      ))}
-    </div>
-  );
+/** The chart's note when looking at one part: how the total goal was split. */
+export function splitNote(data: Data): ReactNode {
+  if (data.metric === 'total') return null;
+  return <>Mình chia mục tiêu {data.effectiveGoal} theo điểm hiện tại của bạn: Nghe {data.split.listening}, Đọc {data.split.reading}.</>;
 }
 
-/** Điểm số tab, desktop: "Đồi xanh" (approved mockups design/previews/journey-v7, journey-v8). */
-export function ScoreTab({ sessions, profile, today, onOpenTest, onLog, gear }: Props) {
+/** Điểm số tab, desktop: the "Kịp?" band over the line chart (design/previews/journey-chart-v4/index.html). */
+export function ScoreTab({ sessions, profile, today, onOpenTest, onLog, onTab }: Props) {
   const data = useSummitData(sessions, profile, today);
-  const { T, latestIdx, bestBefore, target, fc } = data;
-  const sit = latestIdx >= 0 ? T[latestIdx] : null;
-  const excluded = T.find(p => p.excluded);
-
-  let bubble: ReactNode = null;
-  if (fc?.kind === 'reached') bubble = <>Chạm cúp <b>{target}</b> rồi, giỏi quá!</>;
-  else if (excluded) bubble = <>Đề {ddmm(excluded.date)} lệch hẳn nên mình chưa tính vào đà. Bấm <b>Vẫn tính đề này</b> nếu đó là điểm thật.</>;
-  else if (sit?.retake) bubble = <>Đề mới nhất <b>{sit.score}</b> là đề làm lại, điểm có thể cao hơn thực tế một chút.</>;
-  else if (sit && bestBefore === -Infinity) bubble = <>Đồi đầu tiên <b>{sit.score}</b>, mình đi tiếp nhé!</>;
-  else if (sit && sit.score > bestBefore) bubble = <>Đề mới nhất <b>{sit.score}</b>, cao nhất từ trước tới giờ!</>;
-  else if (sit && sit.score === bestBefore) bubble = <>Đề mới nhất <b>{sit.score}</b>, bằng mức cao nhất từ trước tới giờ.</>;
-  else if (sit) bubble = <>Đề mới nhất <b>{sit.score}</b>, mình đi tiếp nhé!</>;
-
   return (
-    <SceneStage height={MTN_H} minWidth={MTN_W} className="jr-mtn sm-stage is-hills">{W => (<>
-      <HillScene variant="desk" W={W} H={MTN_H} points={data.all} latestId={data.latestId} target={target} ghost={data.counted < 2}
-        examDate={profile.examDate} onOpenTest={onOpenTest} onForce={data.force} bubble={bubble} gear={gear} />
-      <SummitCard data={data} onLog={onLog} profileTarget={profile.targetScore} />
-      <MetricToggle metric={data.metric} onChange={data.setMetric} />
-    </>)}</SceneStage>
+    <div className="sc-page">
+      <VerdictBanner data={data} onLog={onLog} onTab={onTab} />
+      <ScoreChart variant="desk" points={data.all} latestId={data.latestId} target={data.target} metric={data.metric} onMetric={data.setMetric}
+        fc={data.fc} onOpenTest={onOpenTest} onForce={data.force} note={splitNote(data)} />
+    </div>
   );
 }

@@ -1,4 +1,0 @@
-/* Hành trình điểm › Điểm số v4 "Đồi xanh" (HillScene.tsx; mockups design/previews/journey-v7, journey-v8) */
-.hl .soc svg { overflow: visible; }
-.hl-sign:focus-visible path, .hl-goal:focus-visible > .il-ring { stroke: var(--rd-blue); stroke-width: 3; }
-.sm-stage.is-hills { background: #cfe9fb; }

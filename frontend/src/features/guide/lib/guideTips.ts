@@ -29,7 +29,7 @@ export const TIPS: Record<PageTipId, TipCopy> = {
     { target: 'today', before: 'Mỗi ', bold: 'đồng xu', after: ' là một mốc điểm trên đường tới cúp. Bạn đang đứng ở đây, ghi thêm đề là Sóc bước tiếp.' },
     { target: 'today-next', before: '', bold: 'Việc tiếp theo', after: ' Sóc chọn cho hôm nay. Bấm Bắt đầu, làm xong là giữ được chuỗi ngày.' }] },
   journey: { ok: '#e0a400', okLip: '#b98700', steps: [
-    { target: 'journey', before: 'Mỗi ', bold: 'quả đồi', after: ' là một đề, đồi càng cao điểm càng cao. Chạm đồng xu để xem điểm từng phần.' },
+    { target: 'journey', before: 'Mỗi ', bold: 'đồng xu', after: ' là một đề, càng cao điểm càng cao. Chạm đồng xu để xem điểm Nghe và Đọc của đề đó.' },
     { target: 'journey-progress', before: 'Tab ', bold: 'Tiến bộ', after: ' cho biết bẫy nào bạn đã đỡ, bẫy nào đang mắc nhiều hơn.' }] },
   practice: { ok: '#ff7a3d', okLip: '#d9533f', steps: [
     { target: 'practice', before: 'Chọn một chiếc bánh (một Part), rồi ', bold: 'Bật lò', after: ' để bấm giờ. Làm đề ở sách hay web nào cũng được.' }] },
