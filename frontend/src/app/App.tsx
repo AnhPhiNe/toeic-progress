@@ -9,7 +9,9 @@ import { JourneyPage } from '@/features/journey/components/JourneyPage';
 import { PracticePage } from '@/features/pacing/components/PracticePage';
 import { ReviewSession } from '@/features/mistakes/components/ReviewSession';
 import { WordReviewSession } from '@/features/mistakes/components/WordReviewSession';
-import { dueWords, rateWord, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
+import { dueWords, rateWord, withWordInfo, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
+import { emptyInfo, fetchWordInfo } from '@/features/mistakes/services/wordInfo';
+import { apiAvailable } from '@/shared/api/api';
 import { ProfilePage } from '@/features/awards/components/ProfilePage';
 import { computeBadges } from '@/features/awards/lib/badges';
 import { badgeValues, computeTierBadges, loadBest, unseenTiers } from '@/features/awards/lib/badgeTiers';
@@ -403,6 +405,16 @@ export const App: React.FC = () => {
     const next = updateMistakes(current => current.map(m => rateWord(m, key, remembered, day)));
     setMistakes(next);
   };
+  // "Xem thêm" for a word being reviewed: written once by AI, then kept on every card holding the word.
+  const handleNeedWordInfo = async (word: ReviewWord) => {
+    const owner = activeOwner;
+    try {
+      const info = await fetchWordInfo(word.word, word.meaning, word.sentence);
+      if (emptyInfo(info) || getActiveAccountId() !== owner) return null;
+      setMistakes(updateMistakes(current => current.map(m => withWordInfo(m, word.key, info))));
+      return info;
+    } catch { return null; }
+  };
 
   // Mở phiên ôn: các thẻ được chọn, hoặc mọi thẻ đến hạn (có thể giới hạn số câu cho một phiên ngắn). Danh sách được chốt lúc mở.
   const openReview = (mistakeIds?: string[], limit?: number) => {
@@ -775,6 +787,7 @@ export const App: React.FC = () => {
         onSignIn={() => { setAISignInOpen(false); void account.signInGoogle(); }} />}
 
       {wordReview && <WordReviewSession words={wordReview} onRate={handleRateWord} onClose={() => setWordReview(null)}
+        onNeedInfo={apiAvailable ? handleNeedWordInfo : undefined}
         onDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
 
       {reviewCards && (

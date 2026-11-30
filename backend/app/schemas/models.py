@@ -649,6 +649,24 @@ class OptionNote(BaseModel):
     reason: str = Field(default="", max_length=160)
 
 
+class FamilyWord(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    word: str = Field(min_length=1, max_length=40)
+    pos: Literal["n", "v", "adj", "adv", ""] = ""
+    meaning: str = Field(default="", max_length=60)
+
+
+class WordInfo(BaseModel):
+    """"Xem thêm" on a word card: IPA from an open dictionary, the rest written once by AI (design/previews/extras-v1)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    ipa: str = Field(default="", max_length=60)
+    base: str = Field(default="", max_length=80)
+    synonyms: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default_factory=list, max_length=3)
+    family: list[FamilyWord] = Field(default_factory=list, max_length=3)
+    collocations: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=3)
+
+
 class WordReview(BaseModel):
     """One word from a card in the vocabulary loop: its spaced-repetition step, or known."""
 
@@ -658,6 +676,7 @@ class WordReview(BaseModel):
     next: Day | None = None
     known: bool = False
     reviews: int = Field(default=0, ge=0, le=100_000)
+    info: WordInfo | None = None
 
     @field_validator("next", mode="before")
     @classmethod

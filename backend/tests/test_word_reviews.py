@@ -16,7 +16,7 @@ def test_word_reviews_round_trip_and_stay_bounded():
     assert card.wordReviews[0].next.isoformat() == "2026-12-02"
     assert card.wordReviews[1].known and card.wordReviews[1].next is None
     dumped = card.model_dump(mode="json")
-    assert dumped["wordReviews"][0] == {"word": "postpone", "stage": 2, "next": "2026-12-02", "known": False, "reviews": 3}
+    assert dumped["wordReviews"][0] == {"word": "postpone", "stage": 2, "next": "2026-12-02", "known": False, "reviews": 3, "info": None}
 
 
 def test_word_reviews_reject_unknown_fields_and_bad_stage():

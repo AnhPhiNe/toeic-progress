@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { WordInfo } from '@/shared/types';
+import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { nextIntervalDays, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
@@ -24,8 +26,31 @@ function Sentence({ text, word }: { text: string; word: string }) {
  * "Ôn từ hôm nay" (design/previews/vocab-loop ③④⑤): one word at a time, front then back, "Quên" brings it back at the
  * end of this sitting, "Nhớ" spaces it out. Space flips and 1/2 answer on a computer.
  */
-export function WordReviewSession({ words, onRate, onDone, onClose }: {
+const POS: Record<string, string> = { n: 'n', v: 'v', adj: 'adj', adv: 'adv' };
+
+/** "Xem thêm" (design/previews/extras-v1 bản 2): labels on the left, in a light purple block apart from the meaning. */
+function MoreBlock({ info, word }: { info: WordInfo; word: string }) {
+  const bold = (phrase: string) => {
+    const at = phrase.toLowerCase().indexOf((info.base || word).toLowerCase());
+    if (at < 0) return phrase;
+    // Bold the whole word that holds the base ("postponed", not "postpone" + "d").
+    let end = at + (info.base || word).length;
+    while (end < phrase.length && /[a-z]/i.test(phrase[end])) end++;
+    return <>{phrase.slice(0, at)}<b>{phrase.slice(at, end)}</b>{phrase.slice(end)}</>;
+  };
+  return (
+    <dl className="wr-more">
+      {info.synonyms.length > 0 && <div><dt>Đề hay đổi</dt><dd className="wr-chips">{info.synonyms.map(item => <span key={item} lang="en">{item}</span>)}</dd></div>}
+      {info.family.length > 0 && <div><dt>Họ từ</dt><dd>{info.family.map((item, i) => <span key={item.word}>{i > 0 && ' · '}<b lang="en">{item.word}</b>{item.pos && <i> ({POS[item.pos]})</i>}</span>)}</dd></div>}
+      {info.collocations.length > 0 && <div><dt>Hay đi với</dt><dd>{info.collocations.map(item => <span key={item} className="wr-coll" lang="en">{bold(item)}</span>)}</dd></div>}
+    </dl>
+  );
+}
+
+export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }: {
   words: ReviewWord[]; onRate: (key: string, remembered: boolean) => void;
+  /** Writes and stores the word's "Xem thêm" when it has none yet; null when it cannot (no account, no AI). */
+  onNeedInfo?: (word: ReviewWord) => Promise<WordInfo | null>;
   /** Once, when the sitting ends: how many words were studied (for the vocabulary log and the streak). */
   onDone?: (count: number) => void; onClose: () => void;
 }) {
@@ -35,10 +60,23 @@ export function WordReviewSession({ words, onRate, onDone, onClose }: {
   const [remembered, setRemembered] = useState(0);
   const [forgotten, setForgotten] = useState<Set<string>>(new Set());
   const ref = useModalA11y(true, onClose);
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [infos, setInfos] = useState<Record<string, WordInfo | 'loading' | 'none'>>({});
+  const [moreOpen, setMoreOpen] = useState(!phone);
   const current = queue[index];
   const done = !current;
   const total = words.length;
   const progress = Math.min(index, queue.length);
+
+  const info = current ? current.info ?? infos[current.key] : undefined;
+  const ready = info && typeof info === 'object' ? info : null;
+  // The first time a word's back is shown without "Xem thêm", Sóc writes it once (kept on the card afterwards).
+  useEffect(() => {
+    if (!flipped || !current || !onNeedInfo || current.info || infos[current.key]) return;
+    const key = current.key;
+    setInfos(prev => ({ ...prev, [key]: 'loading' }));
+    onNeedInfo(current).then(value => setInfos(prev => ({ ...prev, [key]: value ?? 'none' })), () => setInfos(prev => ({ ...prev, [key]: 'none' })));
+  }, [flipped, current, onNeedInfo, infos]);
 
   const answer = (ok: boolean) => {
     if (!current) return;
@@ -97,9 +135,14 @@ export function WordReviewSession({ words, onRate, onDone, onClose }: {
                 <span className="wr-word" lang="en">{current.word}</span>
                 <button type="button" className="wr-spk" aria-label={`Nghe ${current.word}`} onClick={() => speak(current.word)}>🔊</button>
               </div>
+              {flipped && ready?.ipa && <p className="wr-ipa" lang="en">{ready.ipa}{ready.base && <em> · {ready.base}</em>}</p>}
               {flipped && current.meaning && <p className="wr-mean">{current.meaning}</p>}
               {current.sentence && <p className="wr-sent" lang="en"><Sentence text={current.sentence} word={current.word} /></p>}
               {flipped && current.questionNumber && <small className="wr-src">Câu {current.questionNumber} trong đề của bạn</small>}
+              {flipped && info === 'loading' && <p className="wr-more-wait">Sóc đang soạn phần “Xem thêm”…</p>}
+              {flipped && ready && (ready.synonyms.length + ready.family.length + ready.collocations.length > 0) && (moreOpen
+                ? <MoreBlock info={ready} word={current.word} />
+                : <button type="button" className="wr-more-btn" aria-expanded="false" onClick={() => setMoreOpen(true)}>Xem thêm <small>đồng nghĩa · họ từ · cụm từ ▾</small></button>)}
               {!flipped && <p className="wr-hint">Nghĩ nghĩa trong đầu rồi lật thẻ</p>}
             </div>
             <div className="wr-foot">

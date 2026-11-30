@@ -79,6 +79,49 @@ test.describe('Vocabulary loop review', () => {
   });
 });
 
+test.describe('Word card "Xem thêm"', () => {
+  // design/previews/extras-v1 bản 2: IPA under the word, paraphrases, family and collocations on the back.
+  async function withInfo(page: Page) {
+    await seedSavedWords(page);
+    await page.evaluate(() => {
+      const bundle = JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!);
+      const today = new Date().toISOString().slice(0, 10);
+      bundle.mistakes[0].wordReviews = [
+        { word: 'widespread', stage: 0, next: today, reviews: 0, info: { ipa: '/ˈwaɪdˌspred/', base: '', synonyms: ['common', 'extensive'],
+          family: [{ word: 'widely', pos: 'adv', meaning: 'rộng rãi' }], collocations: ['widespread use'] } },
+        { word: 'rely on', stage: 0, next: today, reviews: 0 }];
+      localStorage.setItem('toeic_progress_bundle_v3', JSON.stringify(bundle));
+    });
+  }
+
+  for (const [device, size] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]] as const) {
+    test(`${device}: the back of a word shows its IPA and "Xem thêm"`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await withInfo(page);
+      await page.goto('/so-tay');
+      if (device === 'desktop') await page.getByRole('tab', { name: /Từ vựng/ }).click();
+      else await page.getByRole('group', { name: 'Lọc theo trạng thái' }).getByRole('button', { name: /^Từ vựng\s*2$/ }).click();
+      await page.getByRole('button', { name: 'Ôn 2 từ đến hạn', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Ôn từ hôm nay', exact: true });
+      // "rely on" comes first (alphabetical), with no info: no IPA, no "Xem thêm".
+      await dialog.getByRole('button', { name: 'Xem nghĩa', exact: true }).click();
+      await expect(dialog.locator('.wr-ipa')).toHaveCount(0);
+      await expect(dialog.getByText('Đề hay đổi')).toHaveCount(0);
+      await dialog.getByRole('button', { name: /^Nhớ/ }).click();
+      await dialog.getByRole('button', { name: 'Xem nghĩa', exact: true }).click();
+      await expect(dialog.getByText('/ˈwaɪdˌspred/')).toBeVisible();
+      if (device === 'phone') await dialog.getByRole('button', { name: /^Xem thêm/ }).click();
+      await expect(dialog.getByText('Đề hay đổi')).toBeVisible();
+      await expect(dialog.getByText('extensive', { exact: true })).toBeVisible();
+      await expect(dialog.getByText('widely', { exact: true })).toBeVisible();
+      await expect(dialog.getByText('widespread use')).toBeVisible();
+      await dialog.getByRole('button', { name: /^Nhớ/ }).click();
+      const data = await page.evaluate(() => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!));
+      expect(data.mistakes[0].wordReviews.find((item: { word: string }) => item.word === 'widespread').info.synonyms).toEqual(['common', 'extensive']);
+    });
+  }
+});
+
 test.describe('Public growth & SEO pages', () => {
   test('/quy-doi-diem works cleanly on desktop and mobile without app navigation', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

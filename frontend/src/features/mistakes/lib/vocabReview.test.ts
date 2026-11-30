@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MistakeEntry } from '@/shared/types';
-import { clearWord, dueWords, learningWords, markKnown, markUnknown, rateWord, vocabCounts, wordStates } from './vocabReview';
+import { clearWord, dueWords, infoFor, learningWords, markKnown, markUnknown, rateWord, vocabCounts, withWordInfo, wordStates } from './vocabReview';
 
 const card = (id: string, extra: Partial<MistakeEntry> = {}) => ({
   id, part: 7, questionNumber: 168, category: 'OTHER', status: 'NEEDS_REVIEW', tags: [], userMistake: '', correctAnswer: '',
@@ -54,5 +54,17 @@ describe('vocabulary loop', () => {
     expect(learningWords([a, b], TODAY)).toHaveLength(1);
     expect(learningWords([a, b], TODAY)[0].next).toBe('2026-11-25');
     expect(vocabCounts([a, b], TODAY)).toMatchObject({ learning: 1, due: 1, overdue: 1 });
+  });
+
+  it('"Xem thêm" is stored on the word, kept through reviews and shared with other cards', () => {
+    const info = { ipa: '/poʊstˈpoʊn/', base: 'postpone', synonyms: ['delayed'], family: [], collocations: ['postpone a meeting'] };
+    const a = withWordInfo(markUnknown(card('a'), 'postponed', TODAY), 'postponed', info);
+    expect(withWordInfo(card('b'), 'postponed', info)).toEqual(card('b'));
+    const rated = rateWord(a, 'postponed', true, TODAY);
+    expect(rated.wordReviews?.[0].info).toEqual(info);
+    expect(markUnknown(rated, 'postponed', TODAY).wordReviews?.[0].info).toEqual(info);
+    const b = markUnknown(card('b'), 'postponed', TODAY);
+    expect(infoFor([b, a], 'postponed')).toEqual(info);
+    expect(dueWords([b, a], TODAY)[0].info).toEqual(info);
   });
 });

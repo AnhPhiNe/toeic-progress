@@ -1,4 +1,4 @@
-import type { MistakeEntry, WordReview } from '@/shared/types';
+import type { MistakeEntry, WordInfo, WordReview } from '@/shared/types';
 import { wordKey, MAX_SAVED_WORDS } from './savedWords';
 
 /**
@@ -24,7 +24,8 @@ export function markUnknown<T extends MistakeEntry>(m: T, word: string, today: s
   if (!key) return m;
   const rest = entries(m).filter(item => item.word !== key);
   const saved = (m.savedWords ?? []).includes(key) || (m.savedWords?.length ?? 0) >= MAX_SAVED_WORDS ? m.savedWords : [...(m.savedWords ?? []), key];
-  return withEntries({ ...m, savedWords: saved }, [...rest, { word: key, stage: 0, next: today, reviews: 0 }]);
+  const info = entries(m).find(item => item.word === key)?.info;
+  return withEntries({ ...m, savedWords: saved }, [...rest, { word: key, stage: 0, next: today, reviews: 0, ...(info ? { info } : {}) }]);
 }
 
 /** "Biết rồi": never suggested again, on any card. */
@@ -65,6 +66,8 @@ export interface ReviewWord {
   key: string; word: string; meaning: string; cardId: string; stage: number; next: string;
   /** The sentence from the learner's own test that holds the word, when one is found. */
   sentence: string; questionNumber?: number;
+  /** "Xem thêm", once written for this word on any card. */
+  info?: WordInfo;
 }
 
 /** The sentence in the card (evidence first, then the question and passage) that holds the word. */
@@ -94,7 +97,7 @@ export function learningWords(mistakes: readonly MistakeEntry[], today: string):
       if (current && current.next <= next) continue;
       const row = m.explanation?.words?.find(item => wordKey(item.word) === key);
       byKey.set(key, { key, word: row?.word.trim() ?? key, meaning: row?.meaning.trim() ?? '', cardId: m.id, stage: entry?.stage ?? 0, next,
-        sentence: sentenceFor(m, key), questionNumber: m.questionNumber });
+        sentence: sentenceFor(m, key), questionNumber: m.questionNumber, ...(infoFor(mistakes, key) ? { info: infoFor(mistakes, key) } : {}) });
     }
   }
   return [...byKey.values()].sort((a, b) => a.next.localeCompare(b.next) || a.key.localeCompare(b.key));
@@ -114,6 +117,23 @@ export function vocabCounts(mistakes: readonly MistakeEntry[], today: string) {
   };
 }
 
+/** The word's "Xem thêm" from whichever card already has it. */
+export function infoFor(mistakes: readonly MistakeEntry[], key: string): WordInfo | undefined {
+  for (const m of mistakes) {
+    if (m.deletedAt) continue;
+    const info = entries(m).find(item => item.word === key)?.info;
+    if (info) return info;
+  }
+  return undefined;
+}
+
+/** Store the word's "Xem thêm" on this card's entry for it (cards without the word are returned unchanged). */
+export function withWordInfo<T extends MistakeEntry>(m: T, key: string, info: WordInfo): T {
+  const list = entries(m);
+  if (!list.some(item => item.word === key)) return m;
+  return withEntries(m, list.map(item => (item.word === key ? { ...item, info } : item)));
+}
+
 /** "Nhớ" moves the word one step further; "Quên" brings it back today. Every card holding the word is updated. */
 export function rateWord<T extends MistakeEntry>(m: T, key: string, remembered: boolean, today: string): T {
   const list = entries(m);
@@ -121,7 +141,7 @@ export function rateWord<T extends MistakeEntry>(m: T, key: string, remembered: 
   if (!entry || entry.known) return m;
   const stage = remembered ? Math.min(entry.stage + 1, WORD_INTERVALS.length) : 0;
   const next = remembered ? addDays(today, WORD_INTERVALS[Math.min(entry.stage, WORD_INTERVALS.length - 1)]) : today;
-  const updated: WordReview = { word: key, stage, next, reviews: (entry.reviews ?? 0) + 1 };
+  const updated: WordReview = { word: key, stage, next, reviews: (entry.reviews ?? 0) + 1, ...('info' in entry && entry.info ? { info: entry.info } : {}) };
   return withEntries(m, [...list.filter(item => item.word !== key), updated]);
 }
 

@@ -52,3 +52,25 @@
 .wt-go { align-self: flex-start; min-height: 50px; }
 @media (max-width: 767px) { .wt-go { align-self: stretch; } }
 @media (min-width: 768px) { .wt { margin-top: 22px; max-width: 760px; } }
+
+/* "Xem thêm" (design/previews/extras-v1 bản 2) */
+.wr-ipa { margin: -8px 0 0; font: 700 15px 'Segoe UI', Arial, sans-serif; color: #6a5aa8; }
+.wr-card.is-back { overflow-y: auto; }
+.wr-more { align-self: stretch; margin: 0; background: #f7f4ff; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.wr-more > div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+.wr-more dt { font-weight: 900; font-size: 13.5px; color: #6a5aa8; }
+.wr-more dd { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.5; color: var(--rd-ink); }
+.wr-more dd b { font-weight: 900; }
+.wr-more dd i { font-style: normal; color: var(--rd-mut); font-weight: 700; font-size: 13.5px; }
+.wr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wr-chips span { background: #fff; box-shadow: 0 0 0 1.5px #e3dcff; color: #4c3aa0; border-radius: 99px; padding: 4px 11px; font-weight: 800; font-size: 14px; }
+.wr-coll { display: block; }
+.wr-more-btn { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 14px; background: #f7f4ff;
+  padding: 11px 14px; font: 900 14.5px var(--rd-font); color: #6a4fd0; cursor: pointer; text-align: left; }
+.wr-more-btn small { font-weight: 700; color: #8a7cc4; font-size: 13px; }
+.wr-more-btn:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
+.wr-more-wait { margin: 0; font-weight: 800; font-size: 13.5px; color: #8a7cc4; }
+@media (max-width: 767px) {
+  .wr-more > div { grid-template-columns: 1fr; gap: 4px; }
+}
+.wr-ipa em { font-style: normal; font: 800 12.5px var(--rd-font); color: var(--rd-mut); }
