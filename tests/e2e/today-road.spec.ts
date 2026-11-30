@@ -37,7 +37,9 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
       await expect(page.getByRole('heading', { level: 1 })).toContainText('Còn 60 điểm là');
       await expect(page.getByText('BẬC 6/8')).toBeVisible();
       await expect(page.getByRole('group', { name: 'Bậc 6 trên 8, 790 điểm, mục tiêu 850' })).toBeVisible();
-      await expect(page.getByText('Theo đà này: chạm 850 ~25/12 · dư 5 tuần')).toBeVisible();
+      // The dated forecast lives under the cup with the exam pace; the sky sign stays away.
+      await expect(page.getByText('Dự kiến ~25/12 · dư 5 tuần', { exact: true })).toBeVisible();
+      await expect(page.getByText(/^Theo đà này/)).toHaveCount(0);
       await expect(page.locator('.rr-drop')).toHaveCount(0);
       await page.getByRole('button', { name: 'Bậc 7: 810 điểm, còn 20 điểm · dự báo ~11/12' }).click();
       await expect(page.getByRole('dialog', { name: 'Bậc 7 · 810' })).toContainText('Còn 20 điểm · dự báo ~11/12');
@@ -79,9 +81,9 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
       await expect(page.getByRole('dialog', { name: 'Mục tiêu của bạn' })).toBeVisible();
     });
 
-    test('no exam date: the sign leaves the exam out', async ({ page }) => {
+    test('no exam date: the cup tag leaves the exam out', async ({ page }) => {
       await seed(page, 'three', null);
-      await expect(page.getByText('Theo đà này: chạm 850 ~25/12', { exact: true })).toBeVisible();
+      await expect(page.getByText('Dự kiến ~25/12', { exact: true })).toBeVisible();
     });
   });
 }

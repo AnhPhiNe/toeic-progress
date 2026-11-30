@@ -209,14 +209,20 @@ export function roadSign({ target, tests, reached, goalDate, testsAhead, examDat
   const exam = examDate && !Number.isNaN(Date.parse(examDate)) && dayNum(examDate) >= dayNum(today) ? examDate : null;
   if (goalDate) {
     const head = `Theo đà này: chạm ${target} ~${ddmm(goalDate)}`;
-    if (!exam) return head;
-    const gap = dayNum(exam) - dayNum(goalDate);
-    if (gap >= 7) return `${head} · dư ${Math.floor(gap / 7)} tuần`;
-    if (gap >= 0) return `${head} · sát ngày thi`;
-    return `${head} · trễ ngày thi ${Math.ceil(-gap / 7)} tuần`;
+    const pace = examPace(goalDate, exam, today);
+    return pace ? `${head} · ${pace}` : head;
   }
   if (testsAhead) return `Theo đà này: khoảng ${testsAhead} đề nữa chạm ${target}`;
   return 'Điểm đang chững · luyện Part yếu để lên tiếp';
+}
+
+/** How the projected date sits against a set, future exam date: "dư 5 tuần", "sát ngày thi", "trễ ngày thi 3 tuần". */
+export function examPace(goalDate: string | null, examDate: string | null | undefined, today: string): string | null {
+  if (!goalDate || !examDate || Number.isNaN(Date.parse(examDate)) || dayNum(examDate) < dayNum(today)) return null;
+  const gap = dayNum(examDate) - dayNum(goalDate);
+  if (gap >= 7) return `dư ${Math.floor(gap / 7)} tuần`;
+  if (gap >= 0) return 'sát ngày thi';
+  return `trễ ngày thi ${Math.ceil(-gap / 7)} tuần`;
 }
 
 /** True when the projection lands after a set, future exam date (the sign then warns instead of reassuring). */
