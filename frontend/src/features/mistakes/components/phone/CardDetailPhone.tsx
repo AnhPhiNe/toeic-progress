@@ -65,6 +65,7 @@ export function CardDetailPhone({
   const [allOptions, setAllOptions] = useState(false);
   const [jumpTo, setJumpTo] = useState<number | null>(null);
   const [farDown, setFarDown] = useState(false);
+  const [fullPsg, setFullPsg] = useState(false);
   const isBlind = onToggleBlind ? blind : localBlind;
   const toggleBlind = onToggleBlind ?? (() => setLocalBlind(v => !v));
   const body = useRef<HTMLDivElement>(null);
@@ -73,7 +74,7 @@ export function CardDetailPhone({
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setSelfPick(null); setAllOptions(false); setFarDown(false);
+    setSelfPick(null); setAllOptions(false); setFarDown(false); setFullPsg(false);
     if (body.current) body.current.scrollTop = 0;
   }, [m.id]);
 
@@ -114,6 +115,7 @@ export function CardDetailPhone({
   const run = (action: () => void) => () => { setMenu(false); action(); };
   const plain = (pick || ans) ? <div className="cd-plain">{pick && <p><b>Bạn chọn:</b> {pick}</p>}{ans && <p><b>Đáp án:</b> {ans}</p>}</div> : null;
   const passage = <EvidencePassage context={view.context} evidences={view.evidences} marked={view.marked} at={-1} hideHighlights={hiddenMode} part={m.part} focusNumber={passageFirst ? m.questionNumber : undefined} />;
+  const snippet = passageFirst && !fullPsg;
 
   return (
     <div className="rd cdp is-one">
@@ -167,7 +169,13 @@ export function CardDetailPhone({
         ) : (
           <>
             {passageFirst
-              ? <section className="cdp-psg6" aria-label="Đoạn văn">{passage}</section>
+              ? <section className="cdp-psg6" aria-label="Đoạn văn">
+                <p className="cdp-psg6__h"><span>{snippet ? 'CÂU CÓ CHỖ TRỐNG' : 'ĐOẠN VĂN'}</span>
+                  <button type="button" aria-expanded={!snippet} onClick={() => setFullPsg(value => !value)}>{snippet ? 'Cả đoạn ›' : 'Thu gọn'}</button></p>
+                {snippet
+                  ? <EvidencePassage context={view.context} evidences={view.evidences} marked={view.marked} at={-1} hideHighlights={hiddenMode} part={m.part} focusNumber={m.questionNumber} onlyFocus />
+                  : passage}
+              </section>
               : <QuestionHeading part={m.part} question={view.question} context={view.context} questionNumber={m.questionNumber} signal={view.signal} showClues={!hiddenMode} />}
             {isBlind && selfPick && (
               <div className={'cd-blind-res ' + (selfPick === view.answer ? 'is-ok' : 'is-err')} role="status">

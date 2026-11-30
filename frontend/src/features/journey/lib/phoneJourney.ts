@@ -99,9 +99,9 @@ export function polyAt(pts: readonly Pt[], x: number): number {
  * Island layout of "Từng Part" in a w × h scene (below the tabs): the stat card on top and the bottom sheet at the
  * foot stay clear, the islands sit between them (sketch: design/previews/journey-v3/parts-islands-v3.html, phone).
  */
-export const ISLAND_PANEL_CLEAR = 186;
+export const ISLAND_PANEL_CLEAR = 116;
 /** Where the card ends in scene pixels (islands' signs start below it). */
-export const ISLAND_CARD_CLEAR = 104;
+export const ISLAND_CARD_CLEAR = 58;
 /** Centres in the 390 × 612 sketch scene (x as a share of the width). */
 const MOCK: Record<PartNumber, readonly [number, number]> = {
   1: [58 / 390, 182], 2: [172 / 390, 194], 3: [84 / 390, 392], 4: [132 / 390, 290], 5: [314 / 390, 184], 6: [306 / 390, 404], 7: [292 / 390, 292]

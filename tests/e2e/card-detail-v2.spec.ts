@@ -110,7 +110,7 @@ test.describe('desktop 1440x900', () => {
     await seed(page);
     await open(page, '.nb-row', /Ortiz/);
     const passage = page.locator('.cd-pscroll');
-    await expect(passage.getByText('Đoạn 1 — Email')).toBeVisible();
+    await expect(passage.getByRole('region', { name: 'Đoạn 1 — Email' })).toBeVisible();
     await expect(passage.locator('.psg-table')).toBeVisible();
     await expect(passage.locator('mark.cd-ev')).toHaveText([EV1, EV2]);
     await expect(passage.locator('mark.cd-ev + .cd-ev-vi')).toHaveText([
