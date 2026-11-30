@@ -38,7 +38,8 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
       await expect(page.getByText('BẬC 6/8')).toBeVisible();
       await expect(page.getByRole('group', { name: 'Bậc 6 trên 8, 790 điểm, mục tiêu 850' })).toBeVisible();
       // The dated forecast lives under the cup with the exam pace; the sky sign stays away.
-      await expect(page.getByText('Dự kiến ~25/12 · dư 5 tuần', { exact: true })).toBeVisible();
+      await expect(page.getByText('Dự kiến 25/12', { exact: true })).toBeVisible();
+      await expect(page.getByText('dư 5 tuần', { exact: true })).toBeVisible();
       await expect(page.getByText(/^Theo đà này/)).toHaveCount(0);
       await expect(page.locator('.rr-drop')).toHaveCount(0);
       await page.getByRole('button', { name: 'Bậc 7: 810 điểm, còn 20 điểm · dự báo ~11/12' }).click();
@@ -83,7 +84,8 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
 
     test('no exam date: the cup tag leaves the exam out', async ({ page }) => {
       await seed(page, 'three', null);
-      await expect(page.getByText('Dự kiến ~25/12', { exact: true })).toBeVisible();
+      await expect(page.getByText('Dự kiến 25/12', { exact: true })).toBeVisible();
+      await expect(page.getByText(/^(dư|trễ ngày thi) [0-9]+ tuần$/)).toHaveCount(0);
     });
   });
 }

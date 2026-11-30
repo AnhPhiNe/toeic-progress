@@ -3,7 +3,7 @@ import { useScenePopover, type PopData } from '@/shared/illustrations/ScenePopov
 import type { SocMood } from '@/shared/ui/soc/socSvg';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { Balloon, Bush, Butterfly, Cloud, Fence, FlowerDots, House, Mushroom, Pine, PineBand, SnowRange, Sun, Tree, Twinkle, Windmill } from '@/shared/illustrations/Scenery';
-import { Bridge, FlowerArch, Podium, SocSprite, Stone } from '@/shared/illustrations/Landmarks';
+import { Bridge, Podium, SocSprite, Stone } from '@/shared/illustrations/Landmarks';
 import { Milestone } from './Milestone';
 import type { Pt } from '@/shared/illustrations/geometry';
 import { DESK_H, DESK_W, deskFit, deskRoad, phoneFit, phoneRoad, roadDate, roadRoute, walkFrames, type RoadLayout, type RoadRoute } from '../lib/roadLayout';
@@ -209,10 +209,10 @@ export function RoadScene(props: RoadSceneProps) {
       {ring}<Milestone x={x} y={y} r={r} state={i === socAt + 1 ? 'next' : 'ahead'} text={String(step.value)} date={date ? `~${roadDate(date)}` : undefined} /></g>;
   });
 
-  const archAt = L.arch;
-  const tagText = goalDate ? `Dự kiến ~${roadDate(goalDate)}${pace ? ` · ${pace}` : ''}` : '';
+  // Two short lines under the cup: the date, then (with an exam date) how it sits against the exam.
+  const tagText = goalDate ? `Dự kiến ${roadDate(goalDate)}` : '';
   // Bold digits and Vietnamese marks run ~.56 of the font size per character.
-  const tagW = Math.max(f * 7.4, tagText.length * f * .85 * .56 + f * 1.4);
+  const tagW = f * 7.4;
   const cupSub = done ? `Bạn đã chạm ${target}!` : estimate ? 'Mục tiêu của bạn' : goalDate ? `Theo đà này chạm khoảng ${roadDate(goalDate)}` : `Còn ${Math.max(0, target - best)} điểm`;
   const scenery = phone ? <PhoneScenery fit={fit} W={W} uid={uid} /> : <DeskScenery W={W} mapX={dFit.mapX} bridgeX={dFit.bridgeX} availSceneW={availSceneW} />;
 
@@ -239,15 +239,15 @@ export function RoadScene(props: RoadSceneProps) {
           </>}
 
           <ellipse cx={gx} cy={gy - 40 * L.podiumS} rx={120 * L.podiumS} ry={120 * L.podiumS} fill={`url(#${uid}spot)`} />
-          <FlowerArch x={archAt[0]} y={archAt[1]} s={L.archS} font={L.archFont} />
           <g aria-hidden="true"><Twinkle x={gx - 70 * L.podiumS} y={gy - 150 * L.podiumS} r={9 * L.podiumS} delay={1.2} /><Twinkle x={gx + 66 * L.podiumS} y={gy - 170 * L.podiumS} r={7 * L.podiumS} delay={1.6} /><Twinkle x={gx + 40 * L.podiumS} y={gy - 210 * L.podiumS} r={6 * L.podiumS} delay={2} /></g>
           <g {...tap('goal', onEditGoal ? `Cúp mục tiêu ${target}, đổi mục tiêu` : `Cúp mục tiêu ${target}`, `Cúp ${target} · đích`, cupSub,
             onEditGoal ? { label: '✎ Đổi mục tiêu', run: onEditGoal } : undefined)}>
             <rect className="il-ring" x={gx - 70 * L.podiumS} y={gy - 190 * L.podiumS} width={140 * L.podiumS} height={200 * L.podiumS} rx="12" />
             <Podium id={`${uid}t`} x={gx} y={gy} s={L.podiumS} label={cupText} />
-            {!estimate && !done && goalDate && <g transform={`translate(${Math.min(gx, W - tagW / 2 - 6)} ${gy + 22 * L.podiumS + f * .3})`}>
-              <rect x={-tagW / 2} y={-f * .2} width={tagW} height={f * 1.5} rx={f * .75} fill="#fff" stroke={late ? '#ffb3c6' : '#ffd766'} strokeWidth="2" />
+            {!estimate && !done && goalDate && <g transform={`translate(${gx} ${gy + 22 * L.podiumS + f * .3})`}>
+              <rect x={-tagW / 2} y={-f * .2} width={tagW} height={f * (pace ? 2.45 : 1.5)} rx={f * .75} fill="#fff" stroke={late ? '#ffb3c6' : '#ffd766'} strokeWidth="2" />
               <text x="0" y={f * .95} textAnchor="middle" fontWeight="900" fontSize={f * .85} fill={late ? '#d6416a' : '#b07a00'}>{tagText}</text>
+              {pace && <text x="0" y={f * 1.9} textAnchor="middle" fontWeight="800" fontSize={f * .7} fill={late ? '#d6416a' : '#8a7a45'}>{pace}</text>}
             </g>}
           </g>
           {stops}

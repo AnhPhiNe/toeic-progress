@@ -3,80 +3,67 @@ import type { StreakWeek } from '@/shared/domain/streakWeek';
 import { streakCake } from '../lib/streakCake';
 import { BROKE_LINE } from '../lib/socMood';
 
-const COLS = ['#ff7a9c', '#ffc83d', '#7ec8ff', '#7fd18c', '#a78bfa', '#ff9a4d', '#ff7a9c'];
-const TIER = ['#ffd1dc', '#fff1c9'], TIER_LINE = ['#ff9eb8', '#ffd766'];
-const H = 112;
-
-function BigFlame({ lit }: { lit: boolean }) {
+function Flame({ lit }: { lit: boolean }) {
   return (
-    <svg className="td-sc-fl" viewBox="0 0 44 52" aria-hidden="true">
-      <defs><linearGradient id="tdScFl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={lit ? '#ffb347' : '#f6e7d2'} /><stop offset="1" stopColor={lit ? '#ff6a1a' : '#ead6b9'} /></linearGradient></defs>
+    <svg className="td-sk-fl" viewBox="0 0 54 60" aria-hidden="true">
       <g className={lit ? 'td-sc-big' : undefined}>
-        <path d="M22 2 C26 14 40 19 40 32 a18 17 0 0 1 -36 0 C4 23 11 19 13 10 C16 14 18 16 22 2Z" fill="url(#tdScFl)" />
-        {lit && <path d="M22 24 c4 5 8 8 8 13 a8 8 0 0 1 -16 0 c0-5 4-7 8-13Z" fill="#ffe58f" />}
+        <path d="M27 2 C33 14 47 20 47 36 C47 50 38 58 27 58 C16 58 7 50 7 37 C7 27 13 21 17 15 C18 23 22 26 24 26 C22 17 23 9 27 2Z" fill={lit ? '#ff9600' : '#e3e6e1'} />
+        <path d="M27 30 C31 36 36 39 36 46 C36 52 32 56 27 56 C22 56 18 52 18 46 C18 41 21 38 23 35 C24 39 26 40 27 40 C26 36 26 33 27 30Z" fill={lit ? '#ffd23f' : '#f1f3ef'} />
       </g>
     </svg>
   );
 }
 
 /**
- * Compact streak card: big count with the one next step under it, a low cake whose seven candles are this week's
- * days, then `children` (the weekly-goal line) so the right column stays short even with three habits.
+ * Streak in Duolingo style (design/previews/streak-v1): flame and count, seven day circles (studied ✓, rest day ❄,
+ * today ringed, ahead grey), rest days and record, then `children` (the weekly-goal line).
+ * `full` (computers, option A): count with its next step, labelled day circles, chips. `row` (phone sheet, option B):
+ * one row, with a warning line only when the streak is about to break or just broke.
  */
-export function StreakCake({ week, now, broke, children }: { week: StreakWeek; now?: Date; broke?: boolean; children?: ReactNode }) {
+export function StreakCake({ week, now, broke, variant = 'full', children }: {
+  week: StreakWeek; now?: Date; broke?: boolean; variant?: 'full' | 'row'; children?: ReactNode;
+}) {
   const m = streakCake(week, now);
   const n = Math.max(0, week.current);
-  const act = (broke || m.recordAbove) && n === 0 ? <>{BROKE_LINE}</>
-    : n === 0 ? <>Xong 1 việc là <b>thắp nến đầu tiên</b></>
-    : m.danger ? <>⏰ Còn <b>{m.hoursLeft} tiếng</b> để giữ chuỗi</>
-    : !m.studiedToday ? <>Xong 1 việc là thắp nến hôm nay</>
-    : m.litThisWeek >= 7 ? <>Xong bánh tuần này rồi! 🎂</>
-    : <>Còn <b>{7 - m.litThisWeek} nến</b> là xong bánh tuần{m.cakes ? ` · 🎂 ${m.cakes}` : ''}</>;
-  let y = H - 26;
-  const tiers: JSX.Element[] = [];
-  for (let t = 0; t < m.tiers; t++) {
-    const w = 300 - t * 40, x = 165 - w / 2, gold = m.gold && t === 0;
-    y -= 24;
-    tiers.push(
-      <g key={t}>
-        <rect x={x} y={y} width={w} height="24" rx="9" fill={gold ? '#ffe9a3' : TIER[t]} />
-        <path d={`M${x} ${y + 8} ${Array.from({ length: Math.round(w / 26) }, () => 'q13 11 26 0').join(' ')}`} fill="none" stroke={gold ? '#ffc83d' : TIER_LINE[t]} strokeWidth="5" />
-      </g>
-    );
-  }
-  const topW = 300 - (m.tiers - 1) * 40;
-  const cx = (i: number) => 165 - topW / 2 + 22 + i * (topW - 44) / 6;
-
+  const broken = (broke || m.recordAbove) && n === 0;
+  const warn = broken ? <>{BROKE_LINE}</> : m.danger ? <>⏰ Còn <b>{m.hoursLeft} tiếng</b> để giữ chuỗi</> : null;
+  const line = warn ?? (n === 0 ? <>Xong 1 việc là bắt đầu chuỗi</>
+    : !m.studiedToday ? <>Học hôm nay để lên <b>{n + 1} ngày</b></>
+    : m.litThisWeek >= 7 ? <>Trọn tuần rồi! 🎉</> : <>Xong hôm nay rồi, mai gặp lại!</>);
+  const tip = (state: string, label: string, isToday: boolean) => state === 'lit' ? `${label}: đã học`
+    : state === 'freeze' ? `${label}: ngày nghỉ giữ chuỗi` : isToday ? 'Hôm nay: chưa học' : label;
+  const full = variant === 'full';
+  const days = (
+    <ol className={'td-sk-days' + (full ? ' is-full' : '')} aria-label={`Tuần này ${m.litThisWeek} trên 7 ngày đã học`}>
+      {m.candles.map((c, i) => (
+        <li key={i} className={`is-${c.state}${m.danger && c.state === 'today' ? ' is-danger' : ''}`} title={tip(c.state, c.label, c.isToday)}>
+          {full && <em className={'td-sk-lbl' + (c.isToday ? ' is-today' : '')} aria-hidden="true">{c.label}</em>}
+          <span className="td-sk-dot" aria-hidden="true">{c.state === 'lit' ? '✓' : c.state === 'freeze' ? '❄' : ''}</span>
+          <em className="td-sk-sr">{tip(c.state, c.label, c.isToday)}</em>
+        </li>
+      ))}
+    </ol>
+  );
+  const freezes = week.freezesLeft > 0, record = m.recordAbove;
   return (
-    <section className="td-skcard" aria-label={`Chuỗi ${n} ngày`}>
-      <div className="td-sc-top">
-        <BigFlame lit={n > 0} />
-        <div className="td-sc-n"><b>{n}<span>ngày liền</span></b><small className={m.danger ? 'is-warn' : undefined}>{act}</small></div>
-        <span className="td-sc-chips">
-          <span className="td-frz" title="Ngày nghỉ được giữ chuỗi">❄ {week.freezesLeft}</span>
-          {m.recordAbove && <span className="td-rec" title="Kỷ lục chuỗi của bạn">🏅 {week.longest}</span>}
-        </span>
+    <section className={'td-skcard td-sk' + (full ? ' is-full' : ' is-row') + (n > 0 ? ' is-on' : '')} aria-label={`Chuỗi ${n} ngày`}>
+      <div className="td-sk-row">
+        <Flame lit={n > 0} />
+        <div className="td-sk-mid">
+          {full ? <b className="td-sk-n">{n}<span>ngày liền</span></b> : <b>{n} ngày liền</b>}
+          {full ? <small className={m.danger ? 'is-warn' : undefined}>{line}</small> : days}
+        </div>
+        {!full && <span className="td-sk-side">
+          {freezes && <span title="Ngày nghỉ được giữ chuỗi">❄ {week.freezesLeft}</span>}
+          {record && <span title="Kỷ lục chuỗi của bạn">🏅 {week.longest}</span>}
+        </span>}
       </div>
-      <svg className="td-sc-cake" viewBox={`0 ${y - 52} 330 ${H - y + 52}`} role="img" aria-label={`Tuần này ${m.litThisWeek} trên 7 nến đã thắp`}>
-        <rect x="10" y={H - 26} width="310" height="8" rx="4.5" fill="#efeaf5" />
-        {tiers}
-        {m.candles.map((c, i) => (
-          <g key={i} transform={`translate(${cx(i)} ${y})`}>
-            <title>{c.state === 'lit' ? `${c.label}: đã học` : c.state === 'freeze' ? 'Ngày nghỉ giữ chuỗi' : c.isToday ? 'Hôm nay: chưa thắp' : c.label}</title>
-            <rect x="-5" y="-28" width="10" height="28" rx="3" fill={c.state === 'lit' ? COLS[i] : c.state === 'freeze' ? '#cfe8ff' : '#f3eef3'}
-              stroke={c.state === 'today' ? '#ff8a2a' : 'none'} strokeWidth="2.5" className={c.state === 'today' && m.danger ? 'td-sc-danger' : undefined} />
-            {c.state === 'lit' && <>
-              <circle cx="0" cy="-38" r="11" fill="#ffd38a" opacity=".35" />
-              <path className="td-sc-flame" style={{ animationDelay: `-${i * 0.21}s` }} d="M0 -48 C5 -41 6 -37 0 -29 C-6 -37 -5 -41 0 -48Z" fill="#ff9a2e" />
-              <path d="M0 -40 C2 -37 2 -34 0 -31 C-2 -34 -2 -37 0 -40Z" fill="#ffe58f" />
-            </>}
-            {c.state === 'freeze' && <text x="0" y="-34" textAnchor="middle" fontSize="14">❄</text>}
-          </g>
-        ))}
-        {m.candles.map((c, i) => (
-          <text key={'l' + i} x={cx(i)} y={H - 6} textAnchor="middle" fontWeight="900" fontSize="11.5" fill={c.isToday ? '#e8730c' : '#a3aba5'}>{c.label}</text>
-        ))}
-      </svg>
+      {full && days}
+      {full && (freezes || record) && <div className="td-sk-chips">
+        {freezes && <span className="is-ice" title="Ngày nghỉ được giữ chuỗi">❄ {week.freezesLeft} ngày nghỉ</span>}
+        {record && <span className="is-rec" title="Kỷ lục chuỗi của bạn">🏅 Kỷ lục {week.longest}</span>}
+      </div>}
+      {!full && warn && <p className={'td-sk-warn' + (m.danger ? ' is-warn' : '')}>{warn}</p>}
       {children}
     </section>
   );
