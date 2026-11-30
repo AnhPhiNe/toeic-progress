@@ -54,7 +54,8 @@ test('a waking server shows a calm connecting state, no warning, then syncs', as
   await setup(page, { mode: 'wake', failFirst: 2 });
   await page.goto('/');
   await expect(sidebarSync(page)).toContainText('Đang kết nối máy chủ…');
-  await expect(page.getByText('lần đầu có thể mất khoảng 30 giây')).toBeVisible();
+  // The sidebar says it; no box above the page pushes the content down.
+  await expect(page.getByText('lần đầu có thể mất khoảng 30 giây')).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.getByText('Chưa kết nối tài khoản nên thay đổi chưa được lưu')).toHaveCount(0);
   await expect(sidebarSync(page)).toContainText(/Đã đồng bộ · vừa xong/, { timeout: 30_000 });

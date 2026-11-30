@@ -588,8 +588,6 @@ export const App: React.FC = () => {
           status={account.status}
           error={account.error}
           writeNotice={writeNotice}
-          connecting={syncView.waiting}
-          waking={syncView.waking}
           savedFlash={savedFlash}
           onDismissNotice={() => setWriteNotice('')}
           onRetry={() => void account.retry()}
