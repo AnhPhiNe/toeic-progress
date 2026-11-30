@@ -40,3 +40,13 @@ test('privacy and terms pages render with the shared header and footer', async (
   await expect(page.getByRole('heading', { name: 'Phạm vi dịch vụ' })).toBeVisible();
   await expect(page.getByText(/không liên kết với ETS/)).toBeVisible();
 });
+
+test('the author page introduces A.Fee and offers the email, linked from every public footer', async ({ page }) => {
+  await page.goto('/gioi-thieu');
+  await page.getByRole('navigation', { name: 'Trang công khai' }).getByRole('link', { name: 'Tác giả' }).click();
+  await expect(page).toHaveURL(/\/tac-gia$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A.Fee');
+  await expect(page.getByRole('heading', { name: 'Vì sao có app này' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '✉ phina1011@gmail.com' })).toHaveAttribute('href', 'mailto:phina1011@gmail.com');
+  await expect(page.getByAltText('Ảnh đại diện của A.Fee')).toBeVisible();
+});

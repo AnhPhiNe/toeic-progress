@@ -173,3 +173,53 @@
   .pub-conv__wrap { padding: 0 0 20px; }
   .pub-conv__cta { margin: 16px 16px 0; }
 }
+
+/* /tac-gia (AuthorPage.tsx; mockup design/previews/extras-v1) */
+.au { width: min(1100px, 100%); margin: 0 auto; padding: 10px 24px 40px; display: flex; flex-direction: column; gap: 40px; }
+.au h2 { font-weight: 900; font-size: 24px; margin: 0 0 12px; letter-spacing: -.3px; }
+.au-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; padding-top: 20px; }
+.au-kick { font-weight: 900; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #ef9a10; }
+.au-hero h1 { font-weight: 900; font-size: 54px; line-height: 1.04; letter-spacing: -1.6px; margin: 8px 0 12px; }
+.au-hero h1 em { font-style: normal; color: var(--rd-green); display: block; }
+.au-hero p { font-weight: 700; font-size: 17px; line-height: 1.6; color: #4d5850; margin: 0; max-width: 520px; }
+.au-links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+.au-mail { text-decoration: none; background: var(--rd-ink); box-shadow: 0 4px 0 #000; }
+.au-photo { position: relative; justify-self: center; width: min(360px, 80vw); aspect-ratio: 1; margin: 0; }
+.au-blob { position: absolute; inset: 0; border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; background: linear-gradient(135deg, #ffd9a8, #ff9ab4); }
+.au-photo img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: cover; object-position: top; border-radius: 50%; background: #fff; box-shadow: 0 0 0 8px #fff; }
+.au-soc { position: absolute; right: -6%; bottom: -4%; line-height: 0; }
+.au-tag { position: absolute; left: -10%; top: 10%; background: #fff; border-radius: 16px; padding: 8px 12px; font-weight: 900; font-size: 13.5px; box-shadow: 0 8px 20px rgba(0,0,0,.1); white-space: nowrap; }
+.au-tag--2 { left: auto; right: -14%; top: 40%; }
+.au-photo figcaption { position: absolute; left: 0; right: 0; bottom: -28px; text-align: center; font-weight: 700; font-size: 11.5px; color: var(--rd-mut); }
+.au-perks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.au-perks li { background: #fff; border-radius: 22px; padding: 18px 20px; box-shadow: 0 0 0 1.5px var(--rd-line); display: flex; flex-direction: column; gap: 8px; }
+.au-perks b { font-size: 30px; line-height: 1; }
+.au-perks span { font-weight: 800; font-size: 14.5px; color: #4d5850; line-height: 1.45; }
+.au-story { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; }
+.au-story p { font-weight: 700; font-size: 16px; line-height: 1.7; color: #4d5850; margin: 0 0 12px; }
+.au-tl { list-style: none; margin: 0 0 0 8px; padding: 0; border-left: 3px solid #ffd9a8; }
+.au-tl li { position: relative; padding: 4px 0 16px 22px; display: flex; flex-direction: column; }
+.au-tl li::before { content: ""; position: absolute; left: -10px; top: 8px; width: 15px; height: 15px; border-radius: 50%; background: #ef9a10; box-shadow: 0 0 0 4px #fff8ee; }
+.au-tl small { font-weight: 900; font-size: 12.5px; color: #ef9a10; }
+.au-tl b { font-weight: 900; font-size: 15.5px; }
+.au-tl span { font-weight: 700; font-size: 13.5px; color: var(--rd-mut); }
+.au-ask ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.au-ask li { background: #fff; border-radius: 20px; padding: 16px 18px; box-shadow: 0 0 0 1.5px var(--rd-line); }
+.au-ask b { font-weight: 900; font-size: 15.5px; }
+.au-ask p { font-weight: 700; font-size: 14px; line-height: 1.55; color: #56615a; margin: 6px 0 0; }
+.au-cta { border-radius: 26px; background: var(--rd-ink); color: #fff; padding: 26px 30px; display: flex; align-items: center; gap: 20px; }
+.au-cta div { flex: 1; }
+.au-cta h2 { color: #fff; margin: 0 0 4px; }
+.au-cta p { margin: 0; font-weight: 700; font-size: 15px; color: #c9cfcb; }
+.au-cta .rd-btn { text-decoration: none; }
+@media (max-width: 860px) {
+  .au { gap: 28px; padding: 6px 18px 32px; }
+  .au-hero { grid-template-columns: 1fr; gap: 26px; padding-top: 4px; }
+  .au-photo { order: -1; width: min(260px, 70vw); margin-bottom: 18px; }
+  .au-tag--2 { display: none; }
+  .au-hero h1 { font-size: 38px; }
+  .au-hero p { font-size: 15.5px; }
+  .au-perks { grid-template-columns: 1fr 1fr; }
+  .au-story, .au-ask ul { grid-template-columns: 1fr; }
+  .au-cta { flex-direction: column; align-items: flex-start; }
+}

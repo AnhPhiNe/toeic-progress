@@ -17,5 +17,7 @@ export const LegalLinks: React.FC<{ className?: string }> = ({ className = '' })
     {supportEmail
       ? <a href={`mailto:${supportEmail}`}>Hỗ trợ ({supportEmail})</a>
       : <a href="/gioi-thieu" target="_blank" rel="noopener noreferrer">Giới thiệu</a>}
+    <span aria-hidden="true">·</span>
+    <a href="/tac-gia" target="_blank" rel="noopener noreferrer">Tác giả</a>
   </nav>
 );
