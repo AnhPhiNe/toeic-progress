@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Publish backend/ to the Hugging Face Space (Docker SDK). Replaces everything in the Space except .gitattributes.
-# Needs a Hugging Face write token in HF_TOKEN (never commit it). Usage: HF_TOKEN=... bash scripts/deploy-hf.sh
+# Uses the saved `hf auth login` token, or HF_TOKEN (never commit it). Usage: bash scripts/deploy-hf.sh
 set -euo pipefail
 SPACE="${HF_SPACE:-AnhFeee/toeictracker}"
-: "${HF_TOKEN:?Set HF_TOKEN to a Hugging Face write token first}"
+# Falls back to the token saved by `hf auth login` on this machine.
+HF_TOKEN="${HF_TOKEN:-$(cat "${HF_HOME:-$HOME/.cache/huggingface}/token" 2>/dev/null || true)}"
+: "${HF_TOKEN:?Log in with `hf auth login` or set HF_TOKEN to a Hugging Face write token}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
