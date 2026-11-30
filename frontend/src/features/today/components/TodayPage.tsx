@@ -15,7 +15,7 @@ import { PREVIEW_TARGET, hasChosenGoal, profileWithGoal, todayMode } from '../li
 import { buildRoadModel } from '../lib/roadModel';
 import { FirstDayPanel } from './FirstDayPanel';
 import { GoalCard } from './GoalCard';
-import { RoadScene, RoadSign } from './RoadScene';
+import { DropNote, RoadScene, RoadSign } from './RoadScene';
 import { TodayCard } from './TodayCard';
 import { Confetti, GreetSoc, SocBubble } from './welcome/Welcome';
 import { useWelcome } from './welcome/useWelcome';
@@ -37,11 +37,13 @@ interface Props {
   /** Unused since the goal and exam date are edited in place (kept so App's call site needs no change). */
   onOpenSettings?: () => void;
   onUpdateProfile: (update: (profile: UserProfile) => UserProfile) => void;
-  /** Opens a logged test's detail (Hành trình) from its flag on the road. */
+  /** Opens the test that reached a milestone (its coin's popover). */
   onOpenTest?: (id: string) => void;
+  /** Opens Hành trình (the current stop's popover, the drop note). */
+  onOpenJourney?: () => void;
 }
 
-export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onUpdateProfile, onOpenTest }: Props) {
+export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onUpdateProfile, onOpenTest, onOpenJourney }: Props) {
   const { profile, sessions, mistakes } = bundle;
   const target = profile.targetScore;
   const [skipped, skipTask] = useSkippedToday(today);
@@ -101,7 +103,6 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
         done={road.done}
         estimate={road.estimate}
         proj={road.proj}
-        tests={road.tests}
         walkFrom={road.walkFrom}
         target={chosen || climbing ? target : PREVIEW_TARGET}
         cupLabel={chosen || climbing ? undefined : '?'}
@@ -110,6 +111,7 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
         onWake={wake}
         onEditGoal={canEdit ? el => goalEdit.open(el as SVGElement) : undefined}
         onOpenTest={onOpenTest}
+        onOpenJourney={onOpenJourney}
         hidden={welcome.greeting}
       />
 
@@ -137,7 +139,7 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
           </div>
           {plan.status === 'done'
             ? <><h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1><p>Điểm cao nhất {climbing.best} ·<button type="button" className="td-edit" onClick={e => goalEdit.open(e.currentTarget)}>Đặt mục tiêu mới</button></p></>
-            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} /></>}
+            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} />{road.drop && <DropNote score={road.drop.score} best={road.drop.best} onOpen={onOpenJourney} />}</>}
         </> : <>
           <div className="td-row">
             <div className="td-dots" aria-hidden="true">{stairDots.map(i => <i key={i} />)}</div>

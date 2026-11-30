@@ -2,15 +2,15 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import { useScenePopover, type PopData } from '@/shared/illustrations/ScenePopover';
 import type { SocMood } from '@/shared/ui/soc/socSvg';
 import { Soc } from '@/shared/ui/soc/Soc';
-import { Balloon, Bush, Cloud, FlowerDots, House, Pine, Sun, Tree, Windmill } from '@/shared/illustrations/Scenery';
+import { Balloon, Bush, Butterfly, Cloud, Fence, FlowerDots, House, Mushroom, Pine, PineBand, SnowRange, Sun, Tree, Twinkle, Windmill } from '@/shared/illustrations/Scenery';
 import { Bridge, Coin, FlowerArch, Podium, SocSprite, Stone } from '@/shared/illustrations/Landmarks';
 import type { Pt } from '@/shared/illustrations/geometry';
-import { DESK_H, DESK_W, deskFit, deskRoad, flagSpots, phoneFit, phoneRoad, roadDate, roadRoute, walkFrames, type FlagTest, type RoadLayout, type RoadRoute } from '../lib/roadLayout';
+import { DESK_H, DESK_W, deskFit, deskRoad, phoneFit, phoneRoad, roadDate, roadRoute, walkFrames, type RoadLayout, type RoadRoute } from '../lib/roadLayout';
 import { reduceMotion } from '../lib/useStairTween';
 import type { RestMood } from '../lib/socMood';
 import './road.css';
 
-export interface RoadStep { value: number; reached: boolean; reachedDate?: string }
+export interface RoadStep { value: number; reached: boolean; reachedDate?: string; reachedBy?: { id: string; name: string } }
 
 export interface RoadSceneProps {
   variant: 'desk' | 'phone';
@@ -29,7 +29,6 @@ export interface RoadSceneProps {
   cupLabel?: string;
   /** Projected date (ISO) per step index for stops still ahead, the goal last; null when unknown. */
   proj: (string | null)[];
-  tests: FlagTest[];
   /** Stop Sóc walks from on arrival (the best before the latest test). */
   walkFrom: number;
   gear?: readonly string[];
@@ -38,6 +37,8 @@ export interface RoadSceneProps {
   /** Opens the goal editor (from the trophy's popover). */
   onEditGoal?: (anchor: Element) => void;
   onOpenTest?: (id: string) => void;
+  /** "Xem hành trình ›" on the stop Sóc stands on. */
+  onOpenJourney?: () => void;
   /** Phone: the band between the heading and the task panel (px). */
   top?: number;
   base?: number;
@@ -62,6 +63,32 @@ function chevrons(route: RoadRoute, stops: Pt[], r: number): string {
   return d;
 }
 
+/** Paving stones scattered along the road (skipping the stops), as one path of small ovals. */
+function cobbles(route: RoadRoute, stops: Pt[], r: number): string {
+  let d = '';
+  const step = r * .9;
+  let i = 0;
+  for (let len = step * .5; len < route.L - r; len += step, i++) {
+    const [x, y] = route.atLen(len);
+    if (stops.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < r * 1.3)) continue;
+    const [dx, dy] = route.dirAt(len);
+    const side = (i % 3 - 1) * r * .32;
+    const cx = x - dy * side, cy = y + dx * side, rx = r * .1, ry = r * .07;
+    d += `M${(cx - rx).toFixed(1)} ${cy.toFixed(1)} a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0 a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0Z`;
+  }
+  return d;
+}
+
+/** A spot beside the road halfway between two stops, on the lower side (for a fence). */
+function besideRoad(route: RoadRoute, a: number, b: number, r: number): Pt {
+  const len = (route.stopLen[a] + route.stopLen[b]) / 2;
+  const [x, y] = route.atLen(len);
+  const [dx, dy] = route.dirAt(len);
+  let nx = -dy, ny = dx;
+  if (ny < 0) { nx = -nx; ny = -ny; }
+  return [x + nx * r * 1.25, y + ny * r * 1.25];
+}
+
 function useBox<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -80,7 +107,7 @@ function useBox<T extends HTMLElement>() {
 
 /** Hôm nay hero: the road of eight milestones to the trophy (mockup design/previews/journey-v2/1b-today-road.html). */
 export function RoadScene(props: RoadSceneProps) {
-  const { variant, steps, cur, best, done, estimate, lit, target, cupLabel, proj, tests, walkFrom, gear, rest, onWake, onEditGoal, onOpenTest, hidden } = props;
+  const { variant, steps, cur, best, done, estimate, lit, target, cupLabel, proj, walkFrom, gear, rest, onWake, onEditGoal, onOpenTest, onOpenJourney, hidden } = props;
   const uid = useId().replace(/:/g, '');
   const phone = variant === 'phone';
   const [boxRef, box] = useBox<HTMLDivElement>();
@@ -95,8 +122,6 @@ export function RoadScene(props: RoadSceneProps) {
   const fit = useMemo(() => phoneFit(W, props.top ?? 200, props.base ?? H - 260), [W, H, props.top, props.base]);
   const L: RoadLayout = useMemo(() => (phone ? phoneRoad(fit) : deskRoad(dFit)), [phone, fit, dFit]);
   const route = useMemo(() => roadRoute(L), [L]);
-  const values = steps.map(s => s.value);
-  const flags = useMemo(() => (estimate ? [] : flagSpots(route, values, tests, L.r)), [route, values.join(','), tests, L.r, estimate]); // eslint-disable-line react-hooks/exhaustive-deps
   const { r, f } = L;
   const stopCount = L.stops.length;
   const socAt = estimate ? -1 : done ? stopCount : Math.max(0, cur);
@@ -135,7 +160,7 @@ export function RoadScene(props: RoadSceneProps) {
     return () => { anim.cancel(); window.clearTimeout(t); };
   }, [walkKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Popover on a coin, stone, flag or the trophy.
+  // Popover on a coin, stone or the trophy.
   const popover = useScenePopover();
   const tap = (key: string, label: string, title: string, sub: string, action?: PopData['action']) => popover.tapProps({ key, title, sub, action }, label, 'rr-tap');
 
@@ -161,17 +186,19 @@ export function RoadScene(props: RoadSceneProps) {
         {ring}<Stone x={x} y={y} r={r} f={f} text={String(step.value)} next={lit && i === 0} glowId={glow} /></g>;
     }
     if (done || i < socAt) {
-      const sub = step.reachedDate ? `Đạt ${roadDate(step.reachedDate)}` : 'Đã đạt';
+      const when = step.reachedDate ? `Đạt ${roadDate(step.reachedDate)}` : 'Đã đạt';
+      const by = step.reachedBy;
+      const sub = by ? `${when} với đề ${by.name}` : when;
       return <g key={i} className="rr-coin" style={{ '--d': `${.1 + i * .06}s` } as CSSProperties}>
-        <g {...tap(`m${i}`, `Bậc ${i + 1}: ${step.value} điểm, ${sub.toLowerCase()}`, label, sub)}>{ring}<Coin x={x} y={y} r={r} text={String(step.value)} /></g></g>;
+        <g {...tap(`m${i}`, `Bậc ${i + 1}: ${step.value} điểm, ${when.toLowerCase()}`, label, sub, by && onOpenTest ? { label: 'Xem đề này', run: () => onOpenTest(by.id) } : undefined)}>{ring}<Coin x={x} y={y} r={r} text={String(step.value)} /></g></g>;
     }
     if (i === socAt) {
-      const sub = `${step.reachedDate ? `Đạt ${roadDate(step.reachedDate)} · ` : ''}bạn đang ở đây`;
-      return <g key={i} {...tap(`m${i}`, `Bậc ${i + 1}: ${best} điểm, bạn đang ở đây`, `Bậc ${i + 1} · ${best}`, sub)}>
+      const sub = `Bạn đang ở đây${step.reachedDate ? ` · đạt ${roadDate(step.reachedDate)}` : ''}`;
+      return <g key={i} {...tap(`m${i}`, `Bậc ${i + 1}: ${best} điểm, bạn đang ở đây`, `Bậc ${i + 1} · ${best}`, sub, onOpenJourney ? { label: 'Xem hành trình ›', run: onOpenJourney } : undefined)}>
         {ring}<Coin x={x} y={y} r={r * 1.1} text={String(best)} today glowId={glow} /></g>;
     }
     const date = proj[i];
-    const sub = date ? `Dự báo ~${roadDate(date)}` : `Còn ${step.value - best} điểm`;
+    const sub = `Còn ${step.value - best} điểm${date ? ` · dự báo ~${roadDate(date)}` : ''}`;
     return <g key={i} {...tap(`m${i}`, `Bậc ${i + 1}: ${step.value} điểm, ${sub.toLowerCase()}`, label, sub)}>
       {ring}<Stone x={x} y={y} r={r} f={f} text={String(step.value)} date={date ? `~${roadDate(date)}` : undefined} next={i === socAt + 1} glowId={glow} /></g>;
   });
@@ -196,13 +223,16 @@ export function RoadScene(props: RoadSceneProps) {
           <path d={route.d} fill="none" stroke="#e2c287" strokeWidth={r * 1.5} strokeLinecap="round" strokeLinejoin="round" transform="translate(0 4)" />
           <path d={route.d} fill="none" stroke="#f8e6bf" strokeWidth={r * 1.4} strokeLinecap="round" strokeLinejoin="round" />
           {walkedTo > 0 && <path className="rr-walked" d={route.pathTo(walkedTo)} fill="none" stroke="#ffd766" strokeWidth={r * .5} strokeLinecap="round" opacity=".9" />}
+          <path d={cobbles(route, [...L.stops, L.goal], r)} fill="#ecd3a2" aria-hidden="true" />
           <path d={chevrons(route, [...L.stops, L.goal], r)} fill="none" stroke="#fff" strokeWidth={3.2 * r / 30} strokeLinecap="round" strokeLinejoin="round" opacity=".95" />
-          {phone
-            ? <Bridge x={fit.map([362, 574])[0]} y={fit.map([362, 574])[1]} angle={-90} s={.32 * fit.ky} />
-            : <Bridge x={dFit.bridgeX} y={733} angle={-84} s={.56} />}
+          {!phone && <>
+            <Bridge x={dFit.bridgeX} y={733} angle={-84} s={.56} />
+            {([[0, 1], [5, 6]] as const).map(([a, b]) => { const [fx, fy] = besideRoad(route, a, b, r); return <Fence key={a} x={fx - 30} y={fy} n={5} s={r / 30} />; })}
+          </>}
 
           <ellipse cx={gx} cy={gy - 40 * L.podiumS} rx={120 * L.podiumS} ry={120 * L.podiumS} fill={`url(#${uid}spot)`} />
           <FlowerArch x={archAt[0]} y={archAt[1]} s={L.archS} font={L.archFont} />
+          <g aria-hidden="true"><Twinkle x={gx - 70 * L.podiumS} y={gy - 150 * L.podiumS} r={9 * L.podiumS} delay={1.2} /><Twinkle x={gx + 66 * L.podiumS} y={gy - 170 * L.podiumS} r={7 * L.podiumS} delay={1.6} /><Twinkle x={gx + 40 * L.podiumS} y={gy - 210 * L.podiumS} r={6 * L.podiumS} delay={2} /></g>
           <g {...tap('goal', onEditGoal ? `Cúp mục tiêu ${target}, đổi mục tiêu` : `Cúp mục tiêu ${target}`, `Cúp ${target} · đích`, cupSub,
             onEditGoal ? { label: '✎ Đổi mục tiêu', run: onEditGoal } : undefined)}>
             <rect className="il-ring" x={gx - 70 * L.podiumS} y={gy - 190 * L.podiumS} width={140 * L.podiumS} height={200 * L.podiumS} rx="12" />
@@ -213,23 +243,6 @@ export function RoadScene(props: RoadSceneProps) {
             </g>}
           </g>
           {stops}
-
-          {flags.map((fl, i) => {
-            const h = r * 1.3, fw = f * 2.6;
-            return (
-              <g key={fl.id} className="rr-flag" style={{ '--d': `${.35 + i * .08}s` } as CSSProperties}>
-                <g {...tap(`t${fl.id}`, `Đề ${fl.name}, ${fl.score} điểm, ngày ${roadDate(fl.date)}`, `${fl.score} điểm · ${roadDate(fl.date)}`, fl.name,
-                  onOpenTest ? { label: 'Xem đề này', run: () => onOpenTest(fl.id) } : undefined)}>
-                  <rect className="il-ring" x={fl.x - 4} y={fl.y - h - 4} width={fw + 10} height={h + 8} rx="6" />
-                  <line x1={fl.x} y1={fl.y} x2={fl.x} y2={fl.y - h} stroke="#5c675f" strokeWidth="2.2" strokeLinecap="round" />
-                  <path className={fl.latest ? 'il-wave' : undefined} style={{ transformOrigin: `${fl.x}px ${fl.y - h}px` }}
-                    d={`M${fl.x + 1} ${fl.y - h} h${fw} l${-f * .45} ${f * .62} l${f * .45} ${f * .62} h${-fw}Z`} fill="#ff7a9c" />
-                  <text x={fl.x + fw * .44} y={fl.y - h + f * .9} textAnchor="middle" fontWeight="900" fontSize={f * .8} fill="#fff">{fl.score}</text>
-                  <circle cx={fl.x} cy={fl.y} r="2.5" fill="#5c675f" />
-                </g>
-              </g>
-            );
-          })}
 
           <g transform={`translate(${socSpot[0].toFixed(1)} ${socSpot[1].toFixed(1)})`}>
             <g ref={walkRef}>
@@ -264,6 +277,16 @@ export function RoadScene(props: RoadSceneProps) {
   );
 }
 
+/** Under the headline when the latest test is below the best: the road did not move, the score was still logged. */
+export function DropNote({ score, best, phone, onOpen }: { score: number; best: number; phone?: boolean; onOpen?: () => void }) {
+  return (
+    <p className="rr-drop">
+      <span>Đề mới nhất {score} · chưa vượt {phone ? '' : 'mốc '}{best}</span>
+      {onOpen && <button type="button" onClick={onOpen}>{phone ? 'Xem ›' : 'Xem trên Hành trình ›'}</button>}
+    </p>
+  );
+}
+
 /** Wooden sign in the sky under the headline: the projection ("Theo đà này: chạm 850 ~25/12 · dư 5 tuần"). */
 export function RoadSign({ text, late, className }: { text: string; late?: boolean; className?: string }) {
   return (
@@ -288,6 +311,8 @@ function DeskScenery({ W, mapX, bridgeX, availSceneW }: { W: number; mapX: (x: n
       <Sun x={Math.min(availSceneW - 90, mapX(610))} y={120} r={46} />
       <Cloud x={mapX(540)} y={295} s={.55} /><Cloud x={Math.min(availSceneW - 40, mapX(700))} y={248} s={.45} className="il-drift2" /><Cloud x={110} y={300} s={.5} />
       <Balloon x={balloonX} y={248} s={.66} />
+      <SnowRange x0={0} x1={W} top={190} base={340} fill="#c3cdec" />
+      <PineBand x0={-10} x1={W + 10} y={318} step={17} s={.5} seed={4} />
       <path d={`M0 345 C${mapX(140)} 300 ${mapX(300)} 330 ${mapX(420)} 312 C${mapX(560)} 292 ${mapX(680)} 330 ${Math.max(mapX(820), W - 360)} 300 C${W - 220} 276 ${W - 110} 296 ${W} 286 V${H} H0Z`} fill="#cfe8cf" />
       <path d={`M0 400 C${mapX(180)} 360 ${mapX(330)} 400 ${mapX(520)} 380 C${mapX(700)} 362 ${Math.max(mapX(860), W - 320)} 396 ${W - 160} 372 C${W - 90} 362 ${W - 40} 368 ${W} 366 V${H} H0Z`} fill="#b5dfb9" />
       <path d={`M0 452 C${mapX(200)} 430 ${mapX(420)} 460 ${mapX(620)} 446 C${Math.max(mapX(820), W - 360)} 432 ${W - 180} 452 ${W} 440 V${H} H0Z`} fill="#a4dbab" />
@@ -306,6 +331,8 @@ function DeskScenery({ W, mapX, bridgeX, availSceneW }: { W: number; mapX: (x: n
         <FlowerDots x={mapX(210)} y={705} n={10} spread={120} seed={5} /><FlowerDots x={mapX(470)} y={700} n={8} spread={80} seed={9} /><FlowerDots x={mapX(240)} y={560} n={8} spread={90} seed={13} />
         <FlowerDots x={Math.min(availSceneW - 30, mapX(740))} y={520} n={8} spread={70} seed={17} /><FlowerDots x={60} y={470} n={8} spread={60} seed={19} />
       </g>
+      <Mushroom x={mapX(470)} y={884} s={1.1} /><Mushroom x={mapX(490)} y={890} s={.8} /><Mushroom x={Math.min(availSceneW - 30, mapX(700))} y={700} s={.9} />
+      <Butterfly x={mapX(600)} y={650} s={1} /><Butterfly x={mapX(260)} y={470} s={.9} color="#c9b4ff" />
     </g>
   );
 }
@@ -328,8 +355,7 @@ function PhoneScenery({ fit, W, uid }: { fit: ReturnType<typeof phoneFit>; W: nu
           <FlowerDots x={120} y={650} n={8} spread={80} seed={7} /><FlowerDots x={280} y={650} n={6} spread={60} seed={9} />
           <FlowerDots x={60} y={470} n={6} spread={50} seed={5} /><FlowerDots x={320} y={470} n={6} spread={50} seed={3} />
         </g>
-        <path d={`M${PW + 10} 572 C300 566 200 580 100 574 C50 571 20 576 -10 578`} fill="none" stroke="#7cc6ef" strokeWidth="18" strokeLinecap="round" />
-        <path d={`M${PW + 10} 572 C300 566 200 580 100 574 C50 571 20 576 -10 578`} fill="none" stroke="#a9dcf7" strokeWidth="11" strokeLinecap="round" />
+        <Mushroom x={300} y={652} s={.7} /><Butterfly x={200} y={470} s={.6} />
       </g>
       <Balloon x={W - 34} y={128} s={.42} />
     </g>

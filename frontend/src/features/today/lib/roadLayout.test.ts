@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StudySession } from '@/shared/types';
-import { DESK_ROAD, FINISH_AT, flagSpots, lateForExam, phoneFit, phoneRoad, roadRoute, roadSign, scoreLen, walkFrames } from './roadLayout';
+import { DESK_ROAD, FINISH_AT, lateForExam, phoneFit, phoneRoad, roadRoute, roadSign, scoreLen, walkFrames } from './roadLayout';
 import { buildRoadModel, stopAtOrBelow } from './roadModel';
 
 const VALUES = [700, 720, 740, 760, 780, 790, 810, 830, 850];
@@ -34,18 +34,6 @@ describe('road layout', () => {
     const finish = route.stopLen[7] + FINISH_AT * (route.L - route.stopLen[7]);
     expect(scoreLen(route, VALUES, 900)).toBeCloseTo(finish, 5);
     expect(scoreLen(route, VALUES, 900)).toBeLessThan(route.L);
-  });
-
-  it('keeps flags off the stops and off each other, newest kept, at most six', () => {
-    const route = roadRoute(DESK_ROAD);
-    const tests = [745, 770, 790, 790].map((score, i) => ({ id: `t${i}`, score, date: `2026-11-2${i}`, name: `T${i}` }));
-    const flags = flagSpots(route, VALUES, tests, DESK_ROAD.r);
-    expect(flags.map(f => f.id)).toEqual(['t0', 't1', 't3']);
-    expect(flags[2].latest).toBe(true);
-    for (const f of flags) for (const [sx, sy] of DESK_ROAD.stops) expect(Math.hypot(f.x - sx, f.y - sy)).toBeGreaterThan(DESK_ROAD.r);
-    // the flag foot is above the road
-    const many = Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, score: 700 + i * 12, date: '2026-11-01', name: '' }));
-    expect(flagSpots(route, VALUES, many, DESK_ROAD.r).length).toBeLessThanOrEqual(6);
   });
 
   it('walks Sóc from one distance to another, ending at offset 0', () => {
@@ -105,6 +93,19 @@ describe('road model', () => {
     expect(m.walkFrom).toBe(3);
     expect(m.sign).toBe('Theo đà này: chạm 850 ~25/12 · dư 5 tuần');
     expect(m.tests.map(t => t.score)).toEqual([745, 770, 790]);
+  });
+
+  it('names the test that first reached each milestone, and notes a latest test below the best', () => {
+    const m = buildRoadModel(three, 850, '2027-02-01', '2026-12-05');
+    expect(m.steps[0].reachedBy?.name).toBe(three[0].testName);
+    expect(m.steps[3].reachedBy?.id).toBe(three[1].id);
+    expect(m.steps[4].reachedBy?.id).toBe(three[2].id);
+    expect(m.steps[5].reachedBy?.id).toBe(three[2].id);
+    expect(m.steps[6].reachedBy).toBeUndefined();
+    expect(m.drop).toBeNull();
+    const dropped = buildRoadModel([...three, mk(4, '2026-12-05', 765)], 850, '2027-02-01', '2026-12-06');
+    expect(dropped.drop).toEqual({ score: 765, best: 790 });
+    expect(dropped.cur).toBe(5);
   });
 
   it('one test: no projection yet; no test: estimated stones and Sóc before the start', () => {

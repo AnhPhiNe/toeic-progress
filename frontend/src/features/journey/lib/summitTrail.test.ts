@@ -36,7 +36,7 @@ describe('Mình có kịp không?', () => {
   it('without an exam date, without a pace, early, flat, reached and empty', () => {
     expect(verdict(3, rising({ daysLeft: null }), 850, null)).toMatchObject({ kind: 'rising', text: 'Theo đà này chạm 850 khoảng 25/12.' });
     expect(verdict(3, rising({ estDate: null, daysLeft: null }), 850, null).text).toBe('Theo đà này chạm 850 sau khoảng 3 đề nữa.');
-    expect(verdict(1, null, 850, '2027-02-01')).toMatchObject({ kind: 'early', title: null, text: 'Ghi thêm một đề để Sóc vẽ đường dự báo' });
+    expect(verdict(1, null, 850, '2027-02-01')).toMatchObject({ kind: 'early', title: null, text: 'Ghi thêm một đề để Sóc dự báo ngày chạm mục tiêu' });
     expect(verdict(3, null, 850, '2027-02-01').kind).toBe('flat');
     expect(verdict(3, { kind: 'reached', daysLeft: 10 }, 850, '2027-02-01').title).toBe('Chạm đỉnh!');
     expect(verdict(0, null, 850, null).kind).toBe('empty');

@@ -173,38 +173,8 @@ export function scoreLen(route: RoadRoute, values: readonly number[], score: num
   return lens[k] + t * (lens[k + 1] - lens[k]);
 }
 
+/** A logged full test on the road model (which test reached a milestone, the latest score). */
 export interface FlagTest { id: string; score: number; date: string; name: string }
-export interface FlagSpot extends FlagTest { x: number; y: number; latest: boolean }
-
-/** At most this many test flags beside the road (the latest ones). */
-export const MAX_FLAGS = 6;
-
-/**
- * Small flags beside the road for the logged tests, at their score. A flag never covers a stop (it moves just before
- * it) and two flags never overlap (the older one is left out). Tests are oldest first; the newest MAX_FLAGS are kept.
- */
-export function flagSpots(route: RoadRoute, values: readonly number[], tests: readonly FlagTest[], r: number): FlagSpot[] {
-  const out: FlagSpot[] = [];
-  const used: number[] = [];
-  const midX = route.dense.reduce((a, p) => a + p[0], 0) / Math.max(1, route.dense.length);
-  for (let i = tests.length - 1; i >= 0 && out.length < MAX_FLAGS; i--) {
-    const t = tests[i];
-    let len = scoreLen(route, values, t.score);
-    const near = route.stopLen.find(s => Math.abs(len - s) < r * 1.3);
-    if (near !== undefined) len = Math.max(0, near - r * 1.5);
-    if (used.some(u => Math.abs(u - len) < r * 1.7)) continue;
-    used.push(len);
-    const [px, py] = route.atLen(len);
-    const [dx, dy] = route.dirAt(len);
-    // The side of the road that faces up; on a steep bend, the side facing the middle of the map (never off its edge).
-    let nx = dy, ny = -dx;
-    if (Math.abs(ny) < .5) { if ((px - midX) * nx > 0) { nx = -nx; ny = -ny; } }
-    else if (ny > 0) { nx = -nx; ny = -ny; }
-    out.push({ ...t, x: px + nx * r * 1.2, y: py + ny * r * 1.2, latest: i === tests.length - 1 });
-  }
-  return out.reverse();
-}
-
 /** Sóc's walk on arrival: points along the road from distance `from` to `to` (offsets from the end), about `n` of them. */
 export function walkFrames(route: RoadRoute, from: number, to: number, n = 9): Pt[] {
   const end = route.atLen(to);

@@ -610,6 +610,8 @@ export const App: React.FC = () => {
                 onOpenSessionLogger={() => openSessionLogger()}
                 onAddSuggestion={addSuggestedTask}
                 openRequest={journeyRequest}
+                onReviewCards={cards => { if (cards.length) setReviewCards(cards); }}
+                onReviewWords={openWordReview}
                 bundle={bundle}
                 activeTab={activeTab}
                 onNavigate={setActiveTab}
@@ -664,6 +666,7 @@ export const App: React.FC = () => {
             onOpenSettings={() => setIsSettingsModalOpen(true)}
             onUpdateProfile={updateProfile}
             onOpenTest={openTestDetail}
+            onOpenJourney={() => setActiveTab('history')}
           />
         ) : showGuide ? guidePage : showConvert ? (
           <ConvertPage key={activeOwner ?? 'guest'} sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} />
@@ -699,6 +702,8 @@ export const App: React.FC = () => {
             onOpenSessionLogger={() => openSessionLogger()}
             onAddSuggestion={addSuggestedTask}
             openRequest={journeyRequest}
+            onReviewCards={cards => { if (cards.length) setReviewCards(cards); }}
+            onReviewWords={openWordReview}
             gear={soc.worn}
           />
         ) : showNotebook ? (

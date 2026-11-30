@@ -5,7 +5,7 @@
 
 .jp-head { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px; padding: calc(14px + env(safe-area-inset-top)) 18px 0; }
 .jp-head h1 { flex: 1; font-weight: 900; font-size: 24px; letter-spacing: -.5px; line-height: 1.1; margin: 0; }
-.jp-seg { position: relative; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 16px 0; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.55); }
+.jp-seg { position: relative; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); margin: 10px 16px 0; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.55); }
 .jp-seg button { border: 0; background: none; font: inherit; font-weight: 900; font-size: 14px; color: #5e6962; padding: 0; min-height: 40px; border-radius: 11px; cursor: pointer; }
 .jp-seg button[aria-selected="true"] { background: #fff; color: var(--rd-ink); box-shadow: 0 2px 0 rgba(0,0,0,.06); }
 .jp-seg button:focus-visible, .jp-chips button:focus-visible, .jp-sign:focus-visible, .jp-isl:focus-visible, .jp-row:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }

@@ -64,8 +64,8 @@ const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /** "MÌNH CÓ KỊP KHÔNG?": the answer for the card, from the same forecast() as Hôm nay. */
 export function verdict(tests: number, fc: Forecast | null, target: number, examDate: string | null | undefined): Verdict {
-  if (tests === 0) return { kind: 'empty', title: null, text: 'Ghi đề đầu tiên để cắm cờ đầu tiên trên núi' };
-  if (fc?.kind === 'reached') return { kind: 'reached', title: 'Chạm đỉnh!', text: `Bạn đã cắm cờ ${target}, giữ phong độ nhé.` };
+  if (tests === 0) return { kind: 'empty', title: null, text: 'Ghi đề đầu tiên để Sóc đặt đồng xu đầu tiên lên đồi' };
+  if (fc?.kind === 'reached') return { kind: 'reached', title: 'Chạm đỉnh!', text: `Bạn đã chạm ${target}, giữ phong độ nhé.` };
   if (fc?.kind === 'rising') {
     const when = fc.estDate ? `khoảng ${ddmm(fc.estDate)}` : `sau khoảng ${fc.testsAhead} đề nữa`;
     if (fc.estDate && examDate && fc.daysLeft !== null) {
@@ -75,6 +75,6 @@ export function verdict(tests: number, fc: Forecast | null, target: number, exam
     }
     return { kind: 'rising', title: 'Đang lên!', text: `Theo đà này chạm ${target} ${when}.`, bold: [String(target)] };
   }
-  if (tests < 2) return { kind: 'early', title: null, text: 'Ghi thêm một đề để Sóc vẽ đường dự báo' };
+  if (tests < 2) return { kind: 'early', title: null, text: 'Ghi thêm một đề để Sóc dự báo ngày chạm mục tiêu' };
   return { kind: 'flat', title: 'Đang chững', text: 'Điểm đang chững, xem Part nào kéo điểm lại nhé.' };
 }

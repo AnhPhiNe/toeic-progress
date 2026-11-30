@@ -14,7 +14,7 @@ import { clampWeeklyGoal, extraStudyDates } from '../lib/habits';
 import { PREVIEW_TARGET, TARGET_PRESETS, hasChosenGoal, profileWithGoal, todayMode } from '../lib/goalSetup';
 import { buildPhoneItems } from '../lib/phoneToday';
 import { useSkippedToday } from '../lib/useSkippedToday';
-import { RoadScene, RoadSign } from './RoadScene';
+import { DropNote, RoadScene, RoadSign } from './RoadScene';
 import { buildRoadModel } from '../lib/roadModel';
 import { TaskPanel } from './phone/TaskPanel';
 import { StreakSheet } from './phone/StreakSheet';
@@ -48,15 +48,15 @@ export interface TodayPhoneProps {
   /** Mistake cards due today. */
   dueMistakesCount: number;
   soc: SocLook;
-  /** Unused since the trophy opens the goal editor instead of Hành trình (kept so App's call site needs no change). */
+  /** Opens Hành trình from the current stop's popover and the drop note. */
   onNavigate?: (tab: NavTabId) => void;
-  /** Opens a logged test's detail (Hành trình) from its flag on the road. */
+  /** Opens the test that reached a milestone (its coin's popover). */
   onOpenTest?: (id: string) => void;
 }
 
 interface Size { w: number; h: number; head: number; panel: number }
 
-export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onOpenSettings, onUpdateProfile, streak, soc, onOpenTest }: TodayPhoneProps) {
+export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onOpenSettings, onUpdateProfile, streak, soc, onNavigate, onOpenTest }: TodayPhoneProps) {
   const { profile, sessions, mistakes } = bundle;
   const shell = usePhoneShell();
   const target = profile.targetScore;
@@ -121,11 +121,12 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
       <RoadScene
         variant="phone"
         steps={road.steps} cur={road.cur} best={road.best} done={road.done} estimate={road.estimate} lit={welcome.lit}
-        proj={road.proj} tests={road.tests} walkFrom={road.walkFrom}
+        proj={road.proj} walkFrom={road.walkFrom}
         target={shownTarget} cupLabel={chosen || climbing ? undefined : '?'} gear={soc.worn} rest={rest} onWake={wake}
         top={size.head + 10} base={base}
         onEditGoal={canEdit ? el => goalEdit.open(el as SVGElement) : undefined}
         onOpenTest={onOpenTest}
+        onOpenJourney={onNavigate ? () => onNavigate('history') : undefined}
         hidden={welcome.greeting || coatStep}
       />
 
@@ -163,7 +164,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         {welcome.greeting ? <h1>Chào bạn!<br /><em>Mình là Sóc</em></h1> : coatStep ? <h1>Sóc của bạn<br /><em>trông thế nào?</em></h1> : climbing
           ? (finished
             ? <h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1>
-            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} className="tp-sign" /></>)
+            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} className="tp-sign" />{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}</>)
           : mode === 'choose'
             ? <h1>Bạn muốn lên<br /><em>cúp bao nhiêu?</em></h1>
             : <h1>Đường tới<br /><em>cúp {target}</em> đã sẵn sàng</h1>}
