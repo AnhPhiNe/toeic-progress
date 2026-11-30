@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     client_ip_header: str = Field(default="", max_length=64, pattern=r"^[A-Za-z0-9-]*$")
     # Only set true in production when traffic connects directly to the app without a reverse proxy.
     trust_socket_ip: bool = False
+    # Hugging Face Spaces: the edge appends the visitor's IP as the LAST X-Forwarded-For entry and keeps
+    # whatever the client sent in front of it, so only that last entry is trusted (verified 2026-11-30).
+    client_ip_forwarded_last: bool = False
     # Temporarily exposes /debug/client-ip so the operator can verify the header above.
     client_ip_debug: bool = False
     max_concurrent_requests: int = Field(default=24, ge=1, le=256)
@@ -220,7 +223,8 @@ class Settings(BaseSettings):
             missing.append("CORS_ORIGINS")
         if self.environment == "production" and self.client_ip_debug:
             missing.append("CLIENT_IP_DEBUG=false in production")
-        if self.environment == "production" and not self.trust_socket_ip and not self.client_ip_header:
+        if (self.environment == "production" and not self.trust_socket_ip and not self.client_ip_header
+                and not self.client_ip_forwarded_last):
             missing.append("CLIENT_IP_HEADER (required behind hosting proxy in production)")
         if self.ai_enabled and (
             not self.ai_ready

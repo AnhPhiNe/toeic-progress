@@ -72,10 +72,17 @@ def client_address(scope, settings: Settings) -> str:
     """Client IP for per-IP limits.
 
     Only the configured edge header is trusted, and only when it appears once with one valid IP;
-    otherwise the socket peer is used. X-Forwarded-For is never read because the hosting
-    proxy appends to a client-supplied value instead of replacing it.
+    otherwise the socket peer is used. X-Forwarded-For is read only with CLIENT_IP_FORWARDED_LAST, and
+    then only its last entry: the hosting proxy appends to a client-supplied value instead of replacing it.
     """
     socket_ip = (scope.get("client") or ("unknown", 0))[0]
+    if settings.client_ip_forwarded_last:
+        forwarded = header_values(scope, "x-forwarded-for")
+        if len(forwarded) == 1 and forwarded[0]:
+            try:
+                return _normalize_ip_bucket(forwarded[0].rsplit(",", 1)[-1].strip())
+            except ValueError:
+                pass
     if settings.client_ip_header:
         candidates = header_values(scope, settings.client_ip_header)
         if len(candidates) == 1 and candidates[0]:

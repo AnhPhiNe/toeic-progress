@@ -52,11 +52,10 @@ vẫn xem lại được trong lịch sử git của Space). Mỗi lần sửa b
 
 **c. Kiểm tra:** `https://anhfeee-toeictracker.hf.space/ready` trả 200 (lần build đầu mất vài phút, xem tab Logs).
 
-**d. IP thật của người dùng** (cần để `ENVIRONMENT=production` khởi động được): làm theo mục "IP thật" trong
-`docs/DEPLOYMENT.md` với `https://anhfeee-toeictracker.hf.space/debug/client-ip`: so IP hiện ra với IP của bạn, gửi lại
-với header giả, chọn header vẫn đúng IP thật, đặt `CLIENT_IP_HEADER` = tên header đó, rồi `CLIENT_IP_DEBUG=false`,
-`ENVIRONMENT=production`. Nếu không header nào đáng tin thì đừng đoán: đặt `TRUST_SOCKET_IP=true` để backend khởi động
-được, khi đó mọi người dùng chung hạn mức IP của proxy, nên nâng `INGRESS_IP_MINUTE_LIMIT` và `AI_IP_DAILY_LIMIT` cho đủ rộng.
+**d. IP thật của người dùng** (đã kiểm tra 30/11/2026): Space nối IP thật vào **cuối** `X-Forwarded-For` và giữ
+nguyên phần khách tự gửi phía trước; `CF-Connecting-IP`/`True-Client-IP` thì để lọt giá trị giả. Vì vậy đặt
+`CLIENT_IP_FORWARDED_LAST=true` (chỉ tin mục cuối), không đặt `CLIENT_IP_HEADER`, rồi `CLIENT_IP_DEBUG=false`,
+`ENVIRONMENT=production`.
 
 **e. Render:** để chạy song song tới khi Vercel đã trỏ sang HF và kiểm tra xong mục 5, rồi tạm dừng service trên Render.
 

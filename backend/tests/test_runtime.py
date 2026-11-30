@@ -365,3 +365,19 @@ def test_client_ip_debug_route_is_off_by_default():
     with TestClient(create_app(Settings(_env_file=None, client_ip_debug=True, client_ip_header="cf-connecting-ip"))) as client:
         body = client.get("/debug/client-ip", headers={"CF-Connecting-IP": "203.0.113.7"}).json()
         assert body["used_for_limits"] == "203.0.113.7" and body["configured_header"] == "cf-connecting-ip"
+
+
+def test_hugging_face_forwarded_last_trusts_only_the_appended_entry():
+    settings = Settings(_env_file=None, client_ip_forwarded_last=True)
+    # What the Space edge sends: anything the client forged, then the real IP it appends.
+    assert client_address(_with_header("x-forwarded-for", "1.2.3.4, 27.3.11.197"), settings) == "27.3.11.197"
+    assert client_address(_with_header("x-forwarded-for", "27.3.11.197"), settings) == "27.3.11.197"
+    assert client_address(_with_header("x-forwarded-for", "1.2.3.4, not-an-ip"), settings) == "10.0.0.1"
+    assert client_address(_with_header("cf-connecting-ip", "1.2.3.4"), settings) == "10.0.0.1"
+    twice = {**scope(), "client": ("10.0.0.1", 0), "headers": [(b"x-forwarded-for", b"1.1.1.1"), (b"x-forwarded-for", b"2.2.2.2")]}
+    assert client_address(twice, settings) == "10.0.0.1"
+    assert client_address(_with_header("x-forwarded-for", "9.9.9.9, 2001:db8:abcd:1::1"), settings) == "2001:db8:abcd:1::/64"
+
+
+def test_production_accepts_forwarded_last_instead_of_a_header():
+    deployed_settings(client_ip_header="", client_ip_forwarded_last=True).validate_deployment()
