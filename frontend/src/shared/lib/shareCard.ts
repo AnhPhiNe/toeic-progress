@@ -151,7 +151,7 @@ export async function shareOrDownloadScoreCard(data: ShareCardData): Promise<'sh
 
   if (file && typeof navigator !== 'undefined' && navigator.share && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: `TOEIC ${data.total}/990 · TOEIC Progress` });
+      await navigator.share({ files: [file], title: `TOEIC ${data.total}/990 · toeic progress` });
       return 'shared';
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return 'shared';

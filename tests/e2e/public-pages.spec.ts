@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('landing shows the hero and its primary button opens the app', async ({ page }) => {
   await page.goto('/gioi-thieu');
-  await expect(page).toHaveTitle('Giới thiệu · TOEIC Progress');
+  await expect(page).toHaveTitle('Giới thiệu · toeic progress');
   await expect(page.getByRole('heading', { level: 1, name: /Chụp câu sai/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sóc giúp bạn thế nào' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Ghi điểm & chụp câu sai/ })).toBeVisible();

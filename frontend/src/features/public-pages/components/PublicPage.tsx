@@ -60,7 +60,7 @@ export const PublicFooter: React.FC = () => (
 export const PublicPage: React.FC<{ kind: PublicPageKind }> = ({ kind }) => {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const title = kind === 'about' ? 'Giới thiệu' : kind === 'convert' ? 'Quy đổi điểm TOEIC ↔ CEFR, IELTS, VSTEP' : kind === 'privacy' ? 'Chính sách quyền riêng tư' : kind === 'author' ? 'Về tác giả' : 'Điều khoản sử dụng';
-  useEffect(() => { document.title = `${title} · TOEIC Progress`; }, [title]);
+  useEffect(() => { document.title = `${title} · toeic progress`; }, [title]);
   if (kind === 'about') return <div className="rd pub"><Landing brand={<PublicBrand />} /><PublicFooter /></div>;
   if (kind === 'author') {
     return (
