@@ -8,7 +8,7 @@ import { goalLabel, shownGoal } from '@/features/today/lib/goalSetup';
 import { examDateLabel, examState } from '@/features/today/lib/goalEdit';
 import { localDate } from '@/features/pacing/lib/pacingModel';
 import { PencilIcon } from '@/features/today/components/goal/GoalEditor';
-import { LegalLinks } from '@/features/public-pages/components/LegalLinks';
+import { EtsNote, LegalLinks } from '@/features/public-pages/components/LegalLinks';
 import { DateField } from '@/shared/components/DateField';
 import { SettingsGoalEditor, SETTINGS_GOAL_POPOVER_ID } from './SettingsGoalEditor';
 
@@ -320,6 +320,7 @@ export function SettingsDesktop(props: Props) {
           </button>
         </>}
         <LegalLinks className="stb-foot__legal" />
+        <EtsNote className="stb-foot__legal" />
       </footer>
 
       {editing === 'targetScore' && <SettingsGoalEditor phone={false} anchor={buttons.current.targetScore ?? null} beside={tiles.current.targetScore ?? dialog} profile={profile} onSaveField={onSaveGoal} onClose={stableClose} />}

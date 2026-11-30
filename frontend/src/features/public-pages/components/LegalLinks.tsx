@@ -2,6 +2,11 @@ import React from 'react';
 
 const supportEmail = (import.meta.env.VITE_SUPPORT_EMAIL || '').trim();
 
+/** TOEIC is ETS's trademark; the app is not affiliated with ETS (Settings, under the legal links). */
+export const EtsNote: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <p className={`st-ets ${className}`.trim()}>TOEIC® là thương hiệu đã đăng ký của ETS. TOEIC Progress là công cụ tự theo dõi, không liên kết với ETS.</p>
+);
+
 /** Consistent links to public legal and support pages from sign-in prompts and Settings. */
 export const LegalLinks: React.FC<{ className?: string }> = ({ className = '' }) => (
   <nav aria-label="Pháp lý và hỗ trợ" className={`st-legal ${className}`.trim()}>

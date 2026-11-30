@@ -49,7 +49,7 @@ export const PublicFooter: React.FC = () => (
         <a href="/chinh-sach-quyen-rieng-tu">Chính sách quyền riêng tư</a><span aria-hidden="true">·</span>
         <a href="/dieu-khoan">Điều khoản</a>
       </nav>
-      <p className="pub-foot__note">TOEIC Progress là công cụ theo dõi cá nhân, không liên kết với ETS và không cung cấp đề thi hoặc điểm TOEIC chính thức.</p>
+      <p className="pub-foot__note">TOEIC® là thương hiệu đã đăng ký của ETS. TOEIC Progress là công cụ theo dõi cá nhân, không liên kết với ETS và không cung cấp đề thi hoặc điểm TOEIC chính thức.</p>
     </div>
   </footer>
 );
