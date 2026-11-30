@@ -4,9 +4,12 @@ import { openFeedback } from '@/shared/feedback/feedback';
 import { requestAISignIn } from '@/shared/lib/aiSignIn';
 import { canRetry, type AIFailureKind } from '@/features/mistakes/lib/aiFailure';
 import type { CaptureFailure } from '@/features/mistakes/services/captureSession';
+import { nextMonthStart, openPlanContact, openPlans } from '@/features/plans/lib/plans';
 
 /** Failures of one kind, shown together with one action (design/previews/capture-flow-v4 D6, P3–P5). */
-export interface FailureGroup { kind: AIFailureKind; message: string; ids: string[]; images: number; retryAfter?: number }
+export interface FailureGroup { kind: AIFailureKind; message: string; ids: string[]; images: number; retryAfter?: number;
+  /** At least one of these readings had its use given back. */
+  refunded?: boolean }
 
 export function groupFailures(failures: readonly CaptureFailure[]): FailureGroup[] {
   const groups = new Map<string, FailureGroup>();
@@ -18,6 +21,7 @@ export function groupFailures(failures: readonly CaptureFailure[]): FailureGroup
     group.ids.push(failure.id);
     group.images += failure.imageCount || failure.imageIds.length;
     group.retryAfter = Math.max(group.retryAfter ?? 0, failure.retryAfter ?? 0) || undefined;
+    if (failure.refunded) group.refunded = true;
     groups.set(key, group);
   }
   // The one the learner must act on first leads: sign-in, then quota, then the rest.
@@ -34,8 +38,19 @@ const COPY: Record<AIFailureKind, { title: string; mood: 'hi' | 'zzz' | 'sad' | 
   other: { title: 'Chưa đọc được ảnh', mood: 'sad' }
 };
 
+/** The account's own monthly uses ran out (not the shared daily cap): Gói & lượt Sóc can help. */
+const monthOut = (group: FailureGroup) => group.kind === 'quota' && !group.retryAfter && /trong tháng/.test(group.message);
+
+function title(group: FailureGroup): string {
+  if (monthOut(group)) return 'Hết lượt Sóc tháng này';
+  if (group.refunded && (group.kind === 'server' || group.kind === 'other' || group.kind === 'network')) return 'Sóc chưa đọc được lần này';
+  return COPY[group.kind].title;
+}
+
 function body(group: FailureGroup): string {
   const kept = `${group.images} ảnh vẫn được giữ.`;
+  if (monthOut(group)) return `Lượt miễn phí mới có vào ${nextMonthStart()}. ${kept} Có lượt là gửi được ngay.`;
+  if (group.refunded && group.kind !== 'quota') return `Do trục trặc phía Sóc, không phải do ảnh của bạn. ${kept} Bấm Thử lại là được.`;
   switch (group.kind) {
     case 'signin': return `Đọc ảnh bằng AI cần tài khoản Google (miễn phí). ${kept}`;
     case 'quota': return `${group.retryAfter ? retryHint(group.retryAfter) + ' ' : ''}${kept} Khi có lượt, mở lại đây và bấm “Thử lại”.`;
@@ -50,15 +65,20 @@ interface Actions { onRetry: (ids: string[]) => void; onManual: () => void; onKe
 /** The whole review step when nothing was read: Sóc, one sentence, the one action that helps. */
 export function CaptureFailureScreen({ group, thumbs, onRetry, onManual, onKeep }: { group: FailureGroup; thumbs: string[] } & Actions) {
   const copy = COPY[group.kind];
+  const month = monthOut(group);
   return (
     <div className="cf-screen" role="alert">
-      <Soc state={copy.mood} size={132} />
-      <h3>{copy.title}</h3>
+      <Soc state={month ? 'think' : copy.mood} size={132} />
+      <h3>{title(group)}</h3>
       <p>{body(group)}</p>
+      {group.refunded && <p className="cf-refund"><span aria-hidden="true">↩</span><b>Đã trả lại 1 lượt</b></p>}
       {thumbs.length > 0 && <ul className="cf-thumbs" aria-label="Ảnh đã chụp">{thumbs.slice(0, 6).map((url, index) => <li key={index}><img src={url} alt="" /></li>)}</ul>}
       <div className="cf-acts">
         {group.kind === 'signin' ? <>
           <button type="button" className="rd-btn rd-btn--pink" onClick={requestAISignIn}>Đăng nhập Google</button>
+          <button type="button" className="rd-btn rd-btn--white" onClick={onManual}>Nhập tay câu sai</button>
+        </> : month ? <>
+          <button type="button" className="rd-btn rd-btn--violet" onClick={openPlans}>Xem gói</button>
           <button type="button" className="rd-btn rd-btn--white" onClick={onManual}>Nhập tay câu sai</button>
         </> : group.kind === 'quota' ? <>
           <button type="button" className="rd-btn rd-btn--pink" onClick={onManual}>Nhập tay câu sai</button>
@@ -69,6 +89,7 @@ export function CaptureFailureScreen({ group, thumbs, onRetry, onManual, onKeep 
           <button type="button" className="rd-btn rd-btn--white" onClick={onManual}>Nhập tay câu sai</button>
         </>}
       </div>
+      {month && <p className="cf-more">Chỉ muốn thử thêm? <button type="button" onClick={() => openPlanContact('trial')}>Nhắn mình để thêm lượt dùng thử</button> · <button type="button" onClick={() => onRetry(group.ids)}>Đã có lượt? Thử lại</button></p>}
       {(group.kind === 'server' || group.kind === 'other' || group.kind === 'busy') && <button type="button" className="fbk-report" onClick={() => openFeedback({ kind: 'bug' })}>Vẫn lỗi? Báo cho mình</button>}
     </div>
   );
@@ -83,7 +104,7 @@ export function CaptureFailureRow({ group, onRetry, onManual }: { group: Failure
       : <button type="button" className="rd-btn rd-btn--white cap-sm" onClick={onManual}>Nhập tay</button>;
   return (
     <div className="cap-fail" role="alert">
-      <span><b>Chưa đọc được {group.images} ảnh.</b> {body(group)}</span>
+      <span><b>Chưa đọc được {group.images} ảnh.</b> {body(group)}{group.refunded ? ' Đã trả lại 1 lượt.' : ''}</span>
       {action}
     </div>
   );

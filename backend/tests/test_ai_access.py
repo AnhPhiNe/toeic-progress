@@ -108,7 +108,7 @@ def test_readiness_requires_the_v2_schema_when_managed_mode_is_enabled(api):
 
 @pytest.mark.parametrize("grant,expected", [({"status": "active", "plan": "plus", "monthly_limit": None}, 100),
                                             ({"status": "active", "plan": "plus", "monthly_limit": 250}, 250),
-                                            (None, 10)])
+                                            (None, 5)])
 def test_plan_caps_come_from_user_plans_with_backend_defaults(api, grant, expected):
     with api(ai_grant=grant, settings_overrides=MANAGED) as (client, calls):
         assert client.post("/api/v1/ai/extract", json=extraction()).status_code == 200

@@ -35,7 +35,7 @@ export function openFeedback(prefill: FeedbackPrefill = {}) {
 
 const PAGE_NAMES: Record<NavTabId, string> = {
   dashboard: 'Hôm nay', 'exam-mode': 'Luyện tập', history: 'Hành trình điểm', analytics: 'Hành trình điểm › Từng Part',
-  mistakes: 'Sổ tay', resources: 'Quy đổi điểm', awards: 'Hồ sơ của Sóc', league: 'Xếp hạng', guide: 'Cách dùng app'
+  mistakes: 'Sổ tay', resources: 'Quy đổi điểm', awards: 'Hồ sơ của Sóc', league: 'Xếp hạng', guide: 'Cách dùng app', plans: 'Gói & lượt Sóc'
 };
 
 /** Readable name of the page the learner is on, from the address bar. */

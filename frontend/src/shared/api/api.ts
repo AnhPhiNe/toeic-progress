@@ -10,7 +10,9 @@ export class NetworkError extends Error {
 
 export class ApiRequestError extends Error {
   constructor(message: string, public readonly status: number, public readonly requestId?: string, public readonly retryAfter?: number,
-    public readonly code?: string) {
+    public readonly code?: string,
+    /** The server gave the AI use back because the failure was on its side (X-AI-Refunded). */
+    public readonly refunded = false) {
     super(message);
     this.name = 'ApiRequestError';
   }
@@ -76,7 +78,7 @@ export async function backendRequest<T>(path: string, method = 'GET', body?: unk
     const errorCode = response.headers.get('X-Error-Code') || value?.code;
     const code = typeof errorCode === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(errorCode) ? errorCode : undefined;
     if (code === 'AI_LOGIN_REQUIRED') requestAISignIn();
-    throw new ApiRequestError(message, response.status, requestId, retryAfter, code);
+    throw new ApiRequestError(message, response.status, requestId, retryAfter, code, response.headers.get('X-AI-Refunded') === '1');
   }
   return value as T;
 }

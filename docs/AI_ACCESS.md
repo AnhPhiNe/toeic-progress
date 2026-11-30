@@ -3,11 +3,38 @@
 > **Từ 20/11/2026 schema là một baseline duy nhất** `supabase/migrations/20261120000000_baseline_v2.sql`; các migration v1 nhắc dưới đây đã chuyển vào `supabase/migrations/archive/` (chỉ để tra cứu, không chạy). Cách dựng lại project đang dùng: [DB_REBUILD_2026-11.md](DB_REBUILD_2026-11.md).
 > Hạn mức riêng từng tài khoản nay nằm ở `public.user_plans` (`plan = admin` = không giới hạn, `ai_monthly_limit` = hạn mức tháng riêng; hết hạn thì về `free`). `ai_access_grants` chỉ còn `status` để tạm khóa. Backend đọc cả hai qua RPC `get_ai_access`. Đặt plan cho chủ dự án: `supabase/rebuild/set_plan.sql`.
 
+## Gói & lượt Sóc (từ 01/12/2026)
+
+Migration `supabase/migrations/20261201000000_ai_use_packs.sql`. **1 lượt = 1 yêu cầu AI** app vẫn đếm từ trước: một lần
+"Gửi Sóc đọc" (tới 4 nhóm ảnh, 16 câu), một lần đọc ảnh kết quả đề, một lần nhận xét đề. "Xem thêm" của từ không trừ lượt.
+
+- **Miễn phí:** `AI_ACCOUNT_MONTHLY_LIMIT` (mặc định 5) lượt mỗi tháng, cộng **5 lượt chào mừng** (gói `welcome`, 60 ngày)
+  tự tạo một lần cho mỗi tài khoản Google.
+- **Gói** nằm ở `private.ai_use_packs`: dùng lượt miễn phí của tháng trước, hết thì lấy từ gói sắp hết hạn nhất.
+  `month` = Gói Tháng 30 lượt/30 ngày, `exam` = Gói Ôn thi 75 lượt/90 ngày, `trial` = lượt thử cậu tặng tay.
+- **Trả lượt:** AI hoặc máy chủ lỗi (5xx, mất kết nối, trần ngân sách chặn giữa chừng) thì backend gọi
+  `refund_ai_request`; lỗi do ảnh hay dữ liệu người học (4xx) không trả. Một lần gửi nhiều nhóm chỉ được trả khi mọi nhóm
+  đều lỗi; lần thử lại sau đó tính lại 1 lượt. Trả trong vòng 30 phút, mỗi yêu cầu một lần. Phản hồi lỗi có
+  `X-AI-Refunded: 1` để app báo "Đã trả lại 1 lượt".
+
+**Cấp gói khi có người nhắn** (qua Threads @a.fee_1011, kèm mã `SOC-XXXXXXXX` = 8 ký tự đầu của id tài khoản). Trong SQL Editor:
+
+```sql
+select private.grant_ai_pack('SOC-3F9A21C4', 'exam');                    -- Gói Ôn thi: 75 lượt, 90 ngày
+select private.grant_ai_pack('SOC-3F9A21C4', 'month');                   -- Gói Tháng: 30 lượt, 30 ngày
+select private.grant_ai_pack('SOC-3F9A21C4', 'trial', 10, 30, 'Threads'); -- tặng 10 lượt thử, 30 ngày
+select kind, uses_total, uses_used, expires_at from private.ai_use_packs
+ where user_id::text like '3f9a21c4%' order by id;                         -- xem lượt còn lại
+```
+
+Mã khớp hơn một tài khoản thì hàm báo lỗi và không cấp gì. App chưa có thanh toán: trang "Gói & lượt Sóc" (`/goi`)
+chỉ mở bảng liên hệ.
+
 Tài khoản học và quyền AI là hai phần riêng. Không dùng được AI vẫn nhập điểm, ghi sổ tay và lưu thủ công như bình thường. Chế độ này không cấp quyền quản trị ứng dụng hay quyền đọc dữ liệu của người khác.
 
 ## Mở AI khi đăng nhập (từ 05/11/2026)
 
-Không còn bước chờ duyệt. Đăng nhập Google là dùng AI ngay, trong hạn mức tháng mặc định (`AI_ACCOUNT_MONTHLY_LIMIT`, mặc định 10). Khách chưa đăng nhập bấm vào tính năng AI sẽ thấy lời mời đăng nhập Google, kèm lựa chọn nhập tay. Admin vẫn đặt `blocked` để khóa một tài khoản, hoặc sửa `monthly_limit`.
+Không còn bước chờ duyệt. Đăng nhập Google là dùng AI ngay, trong hạn mức tháng mặc định (`AI_ACCOUNT_MONTHLY_LIMIT`, mặc định 5, cộng gói nếu có). Khách chưa đăng nhập bấm vào tính năng AI sẽ thấy lời mời đăng nhập Google, kèm lựa chọn nhập tay. Admin vẫn đặt `blocked` để khóa một tài khoản, hoặc sửa `monthly_limit`.
 
 Triển khai:
 

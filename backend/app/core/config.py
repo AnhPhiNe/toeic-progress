@@ -70,7 +70,7 @@ class Settings(BaseSettings):
     turnstile_hostnames: list[str] = ["localhost", "127.0.0.1"]
     rate_limit_secret: str = Field(default="", repr=False)
     ai_guest_limit: int = Field(default=3, ge=0, le=100)
-    ai_account_monthly_limit: int = Field(default=10, ge=0, le=1000)
+    ai_account_monthly_limit: int = Field(default=5, ge=0, le=1000)
     # Monthly cap for an active 'plus' plan (user_plans) without its own ai_monthly_limit.
     ai_plus_monthly_limit: int = Field(default=100, ge=0, le=10000)
     ai_global_daily_limit: int = Field(default=20, ge=0, le=10000)

@@ -12,12 +12,12 @@ const RPCS = [
   'list_pending_account_deletions(integer,integer)', 'mark_account_deletion_pending(uuid)', 'note_account_deletion_attempt(uuid,text)',
   'prepare_account_deletion(uuid,text)', 'rank_state(uuid)',
   'record_ai_usage(uuid,text,text,text,integer,integer,integer,integer,text)',
-  'redeem_code(uuid,text)', 'reserve_ai_batch_request(uuid,boolean,uuid,uuid,text,text,integer,integer,integer,integer,integer,integer)',
+  'redeem_code(uuid,text)', 'refund_ai_request(uuid,uuid)', 'reserve_ai_batch_request(uuid,boolean,uuid,uuid,text,text,integer,integer,integer,integer,integer,integer)',
   'reserve_ai_request(uuid,boolean,uuid,text,text,integer,integer,integer,integer)', 'reserve_api_request(uuid,text,integer,integer)',
   'reserve_batch_explain_quota(uuid,uuid,integer,integer)',
   'reserve_provider_budget(uuid,integer,integer,integer,integer)',
   'reset_learning_data(uuid)', 'run_maintenance(integer,integer)', 'schema_ready()', 'sync_account_records(uuid,jsonb,bigint,boolean)',
-  'sync_page(uuid,bigint)'
+  'submit_feedback(uuid,text,text,text,text,text)', 'sync_page(uuid,bigint)'
 ].sort();
 const TABLES = ['ai_access_grants', 'ai_batches', 'ai_cost_ledger', 'ai_explanation_questions', 'ai_explanation_requests', 'ai_provider_budget_counters', 'ai_requests', 'ai_usage_counters',
   'api_rate_limits', 'learning_data_resets', 'league_groups', 'league_members', 'league_standings', 'league_weeks', 'mistakes',

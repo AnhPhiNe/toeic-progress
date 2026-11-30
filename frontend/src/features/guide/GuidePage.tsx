@@ -23,7 +23,7 @@ interface Task { id: FirstStepId; color: string; title: string; sub: string; ste
 const FAQ: Array<[string, string]> = [
   ['Vì sao phải đăng nhập Google?', 'Để mỗi người có lượt AI riêng và dữ liệu đồng bộ giữa máy tính và điện thoại. Không đăng nhập vẫn dùng được phần còn lại.'],
   ['Dữ liệu của mình lưu ở đâu?', 'Trên máy bạn. Đăng nhập thì có thêm bản sao trên máy chủ để dùng ở máy khác. Ảnh chụp không được lưu lại.'],
-  ['Hết lượt AI thì sao?', 'Vẫn nhập tay câu sai được. Lượt mới có vào đầu tháng.'],
+  ['Hết lượt AI thì sao?', 'Vẫn nhập tay câu sai được. Lượt miễn phí mới có vào đầu tháng; muốn thêm lượt thì xem Gói & lượt Sóc.'],
   ['Làm đề ở đâu?', 'Ở đâu cũng được: sách ETS, Study4 hay web khác. App ghi điểm và câu sai của bạn.']
 ];
 

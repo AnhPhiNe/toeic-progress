@@ -6,7 +6,8 @@ và "Xem thêm". Thứ tự deploy: **Supabase → Render (backend) → Vercel (
 
 ## 1. Supabase (SQL Editor)
 
-- [ ] Chạy migration mới `supabase/migrations/20261130000000_feedback.sql` (bảng `private.feedback` cho Góp ý & báo lỗi).
+- [ ] Chạy migration mới `supabase/migrations/20261130000000_feedback.sql` (bảng `private.feedback` cho Góp ý & báo lỗi),
+  rồi `20261201000000_ai_use_packs.sql` (Gói & lượt Sóc, lượt chào mừng, trả lượt khi Sóc lỗi). Cấp gói: `docs/AI_ACCESS.md`.
   Các migration trước đó (`20261121…` → `20261126…`) cũng phải đã chạy. Mọi file đều chạy lại được an toàn, nên nếu
   không chắc thì chạy lần lượt theo tên.
 - [ ] Đọc góp ý: Table Editor → schema `private` → bảng `feedback`.
@@ -29,7 +30,7 @@ Nên chỉnh cho beta:
 
 | Biến | Mặc định | Gợi ý |
 |---|---|---|
-| `AI_ACCOUNT_MONTHLY_LIMIT` | 10 | 30–60 lượt chụp mỗi tháng cho tài khoản Google |
+| `AI_ACCOUNT_MONTHLY_LIMIT` | 5 | giữ 5 (khoảng 1 đề/tháng); thêm lượt qua gói, xem `docs/AI_ACCESS.md` |
 | `AI_GUEST_LIMIT` | 3 | giữ 3 |
 | `API_AI_MINUTE_LIMIT` | 25 | giữ (cũng chặn "Xem thêm" thẻ từ bị gọi dồn) |
 

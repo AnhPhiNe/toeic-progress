@@ -1,7 +1,9 @@
 import asyncio
 import hashlib
 import json
+from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.dependencies import ai_authorized, identity
@@ -16,6 +18,47 @@ from app.services.attempt_analysis import generate_analysis, load_snapshot, snap
 router = APIRouter()
 
 
+def usage_payload(user: dict, reservation: dict, unlimited: bool, access, settings) -> dict:
+    """The learner's uses after a charged request: free uses this month plus packs (Gói & lượt Sóc)."""
+    packs = {} if unlimited else {key: reservation[key] for key in ("monthRemaining", "packRemaining", "packExpiresAt")
+                                  if key in reservation}
+    return {
+        "remaining": None if unlimited else reservation["remaining"],
+        "limit": None if unlimited else reservation["limit"],
+        **packs,
+        "guest": user["is_anonymous"],
+        "unlimited": unlimited,
+        **(access.usage_fields() if settings.ai_access_managed else {}),
+    }
+
+
+def _refundable(error: HTTPException) -> bool:
+    """The app's fault, not the learner's: a server or AI failure, or the shared budget refusing mid-request."""
+    code = (error.headers or {}).get("X-Error-Code")
+    return error.status_code >= 500 or (error.status_code == 429 and code == "AI_PROVIDER_BUDGET")
+
+
+@asynccontextmanager
+async def refund_on_failure(request: Request, user: dict, request_id, unlimited: bool):
+    """Give the use back when generation fails on our side; the error then carries X-AI-Refunded: 1."""
+    async def refunded() -> bool:
+        return not unlimited and await request.app.state.gateway.refund_ai(user["id"], request_id)
+
+    try:
+        yield
+    except HTTPException as error:
+        if not _refundable(error) or not await refunded():
+            raise
+        raise HTTPException(error.status_code, error.detail,
+                            headers={**(error.headers or {}), "X-AI-Refunded": "1"}) from error
+    except httpx.HTTPError as error:
+        headers = {"X-AI-Refunded": "1"} if await refunded() else None
+        raise HTTPException(503, "Kết nối dịch vụ bị gián đoạn. Vui lòng thử lại sau.", headers=headers) from error
+    except Exception as error:  # noqa: BLE001 - any other failure after the charge is ours
+        headers = {"X-AI-Refunded": "1"} if await refunded() else None
+        raise HTTPException(500, "Sóc gặp trục trặc. Vui lòng thử lại.", headers=headers) from error
+
+
 @router.post("/api/v1/ai/analyze-attempt")
 async def analyze_attempt(body: AnalyzeAttemptRequest, request: Request, user=Depends(ai_authorized)):
     settings = request.app.state.settings
@@ -27,10 +70,9 @@ async def analyze_attempt(body: AnalyzeAttemptRequest, request: Request, user=De
         provider_cost=model_cost(settings.openai_advice_model, settings.openai_advice_reasoning_effort, 0),
     )
     # Reservation is committed before generation; OpenAI gets exactly one request.
-    report = await generate_analysis(gateway, snapshot, user["id"], plan=access.plan)
-    return {"report": report, "usage": {"remaining": None if unlimited else reservation["remaining"],
-            "limit": None if unlimited else reservation["limit"], "guest": False, "unlimited": unlimited,
-            **(access.usage_fields() if settings.ai_access_managed else {})}}
+    async with refund_on_failure(request, user, body.request_id, unlimited):
+        report = await generate_analysis(gateway, snapshot, user["id"], plan=access.plan)
+    return {"report": report, "usage": usage_payload(user, reservation, unlimited, access, settings)}
 
 
 @router.get("/api/v1/ai/usage")
@@ -76,16 +118,17 @@ async def extract(body: ExtractRequest, request: Request, user=Depends(ai_author
         request, user, access, body.request_id, body.captcha_token, input_hash.hexdigest(),
         provider_cost=explanation_cost(source_part(extraction_text), bool(source_images)),
     )
-    # Reservation is committed before generation, including failed attempts.
+    # Reservation is committed before generation; a failure on our side gives the use back.
     # OpenAI posts one request and does not retry ambiguous billed generations.
-    if body.input is not None:
-        result = await gateway.generate(extraction_text, user["id"],
-                                        source_options=body.input.options or None, source_answer=body.input.sourceAnswer,
-                                        images=source_images, persistent_images=bool(body.sourceImageIds),
-                                        pin_question=bool(body.input.savedCard),
-                                        plan=access.plan)
-    else:
-        result = await gateway.generate(extraction_text, user["id"], plan=access.plan)
+    async with refund_on_failure(request, user, body.request_id, unlimited):
+        if body.input is not None:
+            result = await gateway.generate(extraction_text, user["id"],
+                                            source_options=body.input.options or None, source_answer=body.input.sourceAnswer,
+                                            images=source_images, persistent_images=bool(body.sourceImageIds),
+                                            pin_question=bool(body.input.savedCard),
+                                            plan=access.plan)
+        else:
+            result = await gateway.generate(extraction_text, user["id"], plan=access.plan)
     draft = result.model_dump()
     if body.input is not None:
         learner = body.input
@@ -99,13 +142,7 @@ async def extract(body: ExtractRequest, request: Request, user=Depends(ai_author
             draft["category"] = learner.errorCategory
     return {
         "draft": draft,
-        "usage": {
-            "remaining": None if unlimited else reservation["remaining"],
-            "limit": None if unlimited else reservation["limit"],
-            "guest": user["is_anonymous"],
-            "unlimited": unlimited,
-            **(access.usage_fields() if settings.ai_access_managed else {}),
-        },
+        "usage": usage_payload(user, reservation, unlimited, access, settings),
     }
 
 
@@ -235,15 +272,16 @@ async def extract_page(body: PageExtractRequest, request: Request, user=Depends(
         request, user, access, body.request_id, body.captcha_token, input_hash.hexdigest(), body.batch_id,
         provider_cost=request.app.state.gateway.openai.page_cost(body.photoMode, len(body.images) + len(body.context_images)),
     )
-    found, missing, rejection_reasons = await request.app.state.gateway.generate_page(
-        questions,
-        [image.dataUrl for image in body.images],
-        user["id"],
-        [image.dataUrl for image in body.context_images],
-        body.slices,
-        photo_mode=body.photoMode,
-        plan=access.plan,
-    )
+    async with refund_on_failure(request, user, body.request_id, unlimited):
+        found, missing, rejection_reasons = await request.app.state.gateway.generate_page(
+            questions,
+            [image.dataUrl for image in body.images],
+            user["id"],
+            [image.dataUrl for image in body.context_images],
+            body.slices,
+            photo_mode=body.photoMode,
+            plan=access.plan,
+        )
     # The explanations for these questions are written next, without counting another use,
     # bounded across all chunks of a batch_id to prevent cost amplification.
     ticket = None
@@ -283,13 +321,7 @@ async def extract_page(body: PageExtractRequest, request: Request, user=Depends(
         # AI_BATCH_MAX_EXPLAIN_QUESTIONS per capture); the rest keep their cards unexplained.
         "explainNumbers": explain_numbers,
         "explainLimit": AI_BATCH_MAX_EXPLAIN_QUESTIONS,
-        "usage": {
-            "remaining": None if unlimited else reservation["remaining"],
-            "limit": None if unlimited else reservation["limit"],
-            "guest": user["is_anonymous"],
-            "unlimited": unlimited,
-            **(access.usage_fields() if settings.ai_access_managed else {}),
-        },
+        "usage": usage_payload(user, reservation, unlimited, access, settings),
     }
 
 
@@ -309,24 +341,19 @@ async def read_results(body: ResultsReadRequest, request: Request, user=Depends(
         request, user, access, body.request_id, body.captcha_token, input_hash.hexdigest(),
         provider_cost=request.app.state.gateway.openai.results_cost(body.photoMode, len(body.images)),
     )
-    wrong, skipped, scores, timing = await request.app.state.gateway.read_results(
-        [image.dataUrl for image in body.images],
-        user["id"],
-        photo_mode=body.photoMode,
-        plan=access.plan,
-    )
+    async with refund_on_failure(request, user, body.request_id, unlimited):
+        wrong, skipped, scores, timing = await request.app.state.gateway.read_results(
+            [image.dataUrl for image in body.images],
+            user["id"],
+            photo_mode=body.photoMode,
+            plan=access.plan,
+        )
     return {
         "wrong": wrong,
         "skipped": skipped,
         "scores": scores,
         "timing": timing,
-        "usage": {
-            "remaining": None if unlimited else reservation["remaining"],
-            "limit": None if unlimited else reservation["limit"],
-            "guest": user["is_anonymous"],
-            "unlimited": unlimited,
-            **(access.usage_fields() if settings.ai_access_managed else {}),
-        },
+        "usage": usage_payload(user, reservation, unlimited, access, settings),
     }
 
 

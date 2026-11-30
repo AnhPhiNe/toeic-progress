@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FeedbackHost } from '@/features/feedback/FeedbackDialog';
+import { PlansPage } from '@/features/plans/PlansPage';
+import { PlanContactHost } from '@/features/plans/PlanContact';
+import { onOpenPlans } from '@/features/plans/lib/plans';
 import { askConfirm, ConfirmHost } from '@/shared/components/ConfirmDialog';
 import { PREVIEW_TARGET, shownGoal } from '@/features/today/lib/goalSetup';
 import { generateUUID } from '@/shared/domain/uuid';
@@ -158,6 +161,8 @@ export const App: React.FC = () => {
   }, [refreshFromStorage]);
 
   const [activeTab, setActiveTab, goBack] = useRouteTab();
+  // "Xem gói" on the out-of-uses screen inside a capture opens Gói & lượt Sóc.
+  useEffect(() => onOpenPlans(() => setActiveTab('plans')), [setActiveTab]);
   const [notebookSourceFilter, setNotebookSourceFilter] = useState<{ owner: string | null; names?: string[]; part?: number } | null>(null);
   const [sessionMistakeRequest, setSessionMistakeRequest] = useState<{ id: string; owner: string | null; sourceName?: string; sessionId?: string; detailSessionId?: string } | null>(null);
   useEffect(() => { if (activeTab !== 'mistakes') { setNotebookSourceFilter(null); setSessionMistakeRequest(null); } }, [activeTab]);
@@ -513,8 +518,9 @@ export const App: React.FC = () => {
   const showLeague = activeTab === 'league';
   const showConvert = activeTab === 'resources' && !isPhone;
   const showGuide = activeTab === 'guide' && !isPhone;
+  const showPlans = activeTab === 'plans' && !isPhone;
   // Phones: each tab with a redesigned phone page owns the whole screen.
-  const phonePageTab = isPhone && ['dashboard', 'history', 'analytics', 'exam-mode', 'mistakes', 'resources', 'guide'].includes(activeTab);
+  const phonePageTab = isPhone && ['dashboard', 'history', 'analytics', 'exam-mode', 'mistakes', 'resources', 'guide', 'plans'].includes(activeTab);
   const soc = useMemo(() => socLook(bundle, today), [bundle, today]);
   const socCoat = socIdentity(bundle.profile).coat;
   const newBadges = useMemo(() => activeTab === 'awards' ? 0 : unseenTiers(computeTierBadges(badgeValues(bundle, today), loadBest(activeOwner ?? null), computeBadges(bundle, today)), activeOwner ?? null), [bundle, today, activeOwner, activeTab]);
@@ -667,6 +673,7 @@ export const App: React.FC = () => {
               <ConvertPhone sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} onBack={goBack} />
             )}
             {activeTab === 'guide' && guidePage}
+            {activeTab === 'plans' && <PlansPage onBack={goBack} />}
           </div>
         ) : showToday ? (
           <TodayPage
@@ -682,7 +689,7 @@ export const App: React.FC = () => {
             onOpenJourney={() => setActiveTab('history')}
             onOpenGuide={() => setActiveTab('guide')}
           />
-        ) : showGuide ? guidePage : showConvert ? (
+        ) : showGuide ? guidePage : showPlans ? <PlansPage onBack={goBack} /> : showConvert ? (
           <ConvertPage key={activeOwner ?? 'guest'} sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} />
         ) : showLeague ? (
           <RankPage league={league} signedIn={signedIn} gear={soc.worn} coat={socCoat}
@@ -747,6 +754,7 @@ export const App: React.FC = () => {
       </div>
 
       <FeedbackHost />
+      <PlanContactHost />
       <StreakCelebration streak={profile.currentStreak} studiedToday={hasStudiedToday} today={today} held={savedTest !== null || isSessionModalOpen || reviewCards !== null} />
       {/* Redesigned phone pages (and Hồ sơ của Sóc) have their own bottom nav; the old floating cue would cover it. */}
       {!(isPhone && (phonePageTab || activeTab === 'awards' || activeTab === 'league')) && <PageScrollCue activeTab={activeTab} />}

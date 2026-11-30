@@ -12,6 +12,8 @@ import type { PreparedImage } from '@/features/mistakes/lib/imageInput';
 
 export type AIMistakeParseResult = z.infer<typeof draftSchema>;
 export interface AIUsage { remaining: number | null; limit: number | null; guest: boolean; unlimited?: boolean;
+  /** Free uses left this month, and uses left in packs (Gói & lượt Sóc); remaining is their sum. */
+  monthRemaining?: number; packRemaining?: number; packExpiresAt?: string | null;
   enabled?: boolean; accessStatus?: 'active' | 'pending' | 'blocked' | 'login_required'; accessMessage?: string }
 export interface AIConfiguration {
   provider: 'openai';

@@ -32,6 +32,8 @@ export interface CaptureFailure {
   kind?: AIFailureKind;
   /** Seconds until AI reopens, when the server said so. */
   retryAfter?: number;
+  /** The server gave the use back (a failure on its side). */
+  refunded?: boolean;
 }
 export type CapturePhase = 'input' | 'reading' | 'review';
 export type CapturePart = PartNumber;
@@ -405,7 +407,8 @@ async function readOnce(
     const message = reason instanceof Error ? reason.message : 'Chưa đọc được ảnh. Hãy thử lại.';
     const imageCount = imageIds.length || (request.images.length + request.contextImages.length);
     const failure: CaptureFailure = { id: generateUUID(), imageIds, imageCount, questions: request.questions, message,
-      kind: aiFailureKind(reason), retryAfter: reason instanceof ApiRequestError ? reason.retryAfter : undefined };
+      kind: aiFailureKind(reason), retryAfter: reason instanceof ApiRequestError ? reason.retryAfter : undefined,
+      refunded: reason instanceof ApiRequestError && reason.refunded ? true : undefined };
     failed.set(failure.id, request);
     set({ failures: [...state.failures, failure] });
   }

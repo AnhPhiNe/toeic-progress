@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
-        expose_headers=["X-Request-ID", "Retry-After", "X-Error-Code"],
+        expose_headers=["X-Request-ID", "Retry-After", "X-Error-Code", "X-AI-Refunded"],
     )
 
     @app.exception_handler(RequestValidationError)

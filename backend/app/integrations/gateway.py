@@ -283,6 +283,16 @@ class Gateway:
                 headers["Retry-After"] = str(retry_after)
             raise HTTPException(429, message, headers=headers)
 
+    async def refund_ai(self, user_id: str, request_id) -> bool:
+        """Give back the use of a request that failed on our side; best effort, never raises."""
+        if not self.settings.database_ready:
+            return False
+        try:
+            result = await self.rpc("refund_ai_request", {"p_user_id": user_id, "p_request_id": str(request_id)}, timeout=5)
+        except Exception:  # noqa: BLE001 - the original failure is what the learner must see
+            return False
+        return isinstance(result, dict) and result.get("refunded") is True
+
     async def record_ai_usage(self, *, owner_id: str | None, endpoint: str, model: str, effort: str,
                               input_tokens: int, cached_tokens: int, output_tokens: int,
                               duration_ms: int, status: str) -> None:

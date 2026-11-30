@@ -72,6 +72,7 @@ def api():
         provider_budget=None,
         drafts=None,
         admin_statuses=None,
+        refund_reply=None,
     ):
         calls = []
         batches = batch_mock or BatchReservationMock()
@@ -143,6 +144,8 @@ def api():
             if request.url.path.endswith("/reserve_provider_budget"):
                 budget = provider_budget(body) if callable(provider_budget) else provider_budget
                 return httpx.Response(200, json=budget or {"allowed": True})
+            if request.url.path.endswith("/refund_ai_request"):
+                return httpx.Response(200, json=refund_reply if refund_reply is not None else {"refunded": True})
             if request.url.path.endswith("/record_ai_usage"):
                 return httpx.Response(200, json=None)
             if request.url.path.endswith("/get_ai_usage"):
@@ -681,7 +684,7 @@ def test_rejected_reservation_never_calls_openai(api, code, status):
 
 
 @pytest.mark.parametrize("guest,counters,text,delay", [
-    (False, {"user:": 10}, "10 lượt phân tích AI trong tháng", False),
+    (False, {"user:": 5}, "5 lượt phân tích AI trong tháng", False),
     (True, {"user:": 3}, "Phiên khách đã dùng hết 3", False),
     (False, {"day:": 20}, "Hệ thống đã dùng hết 20", False),
     (False, {"minute:": 20}, "20 lượt phân tích AI/phút", True),
@@ -865,7 +868,7 @@ def test_email_metadata_or_unverified_identity_cannot_bypass_ai_limits(api, auth
         extra = {"captcha_token": "token"} if auth_user.get("is_anonymous") else {}
         assert client.post("/api/v1/ai/extract", json=extraction(**extra)).status_code == 200
         quota = next(call[2] for call in calls if call[1].endswith("/reserve_ai_request"))
-        assert quota["p_user_limit"] in (3, 10) and quota["p_day_limit"] == 20 and quota["p_ip_limit"] == 5
+        assert quota["p_user_limit"] in (3, 5) and quota["p_day_limit"] == 20 and quota["p_ip_limit"] == 5
 
 
 @pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
@@ -1174,3 +1177,54 @@ def test_inconsistent_question_numbers_are_rejected(api, record):
     with api() as (client, calls):
         assert client.post("/api/v1/sync", json={"records": [record]}).status_code == 422
         assert not any(call[1].endswith("/sync_account_records") for call in calls)
+
+
+# Gói & lượt Sóc: a failure on our side gives the use back (20261201000000_ai_use_packs).
+def refunds(calls):
+    return [call[2] for call in calls if call[1].endswith("/refund_ai_request")]
+
+
+@pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
+def test_a_provider_failure_refunds_the_use_and_says_so(api, error_type):
+    with api(provider_error=error_type) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code == 503
+        assert response.headers["X-AI-Refunded"] == "1"
+        assert refunds(calls) == [{"p_user_id": refunds(calls)[0]["p_user_id"], "p_request_id": extraction()["request_id"]}]
+
+
+def test_a_malformed_ai_reply_refunds_the_use(api):
+    with api(draft={"nonsense": True}) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code == 502
+        assert response.headers.get("X-AI-Refunded") == "1"
+        assert len(refunds(calls)) == 1
+
+
+def test_no_refund_header_when_the_database_did_not_refund(api):
+    with api(provider_error=httpx.ReadTimeout, refund_reply={"refunded": False}) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code == 503 and "X-AI-Refunded" not in response.headers
+        assert len(refunds(calls)) == 1
+
+
+def test_success_bad_input_and_unlimited_accounts_never_refund(api):
+    with api() as (client, calls):
+        assert client.post("/api/v1/ai/extract", json=extraction()).status_code == 200
+        assert client.post("/api/v1/ai/extract", json={**extraction(), "text": ""}).status_code == 422
+        assert refunds(calls) == []
+    with api(auth_user=trusted_user(), provider_error=httpx.ReadTimeout,
+             settings_overrides={"ai_unlimited_emails": ["owner@gmail.com"]}) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code == 503 and "X-AI-Refunded" not in response.headers
+        assert refunds(calls) == []
+
+
+def test_usage_after_a_reading_reports_free_and_pack_uses(api):
+    reply = {"allowed": True, "remaining": 32, "limit": 5, "monthRemaining": 2, "packRemaining": 30,
+             "packExpiresAt": "2027-01-01T00:00:00+00:00"}
+    with api(reservation=reply) as (client, calls):
+        usage = client.post("/api/v1/ai/extract", json=extraction()).json()["usage"]
+        assert usage["remaining"] == 32 and usage["limit"] == 5
+        assert usage["monthRemaining"] == 2 and usage["packRemaining"] == 30
+        assert usage["packExpiresAt"] == "2027-01-01T00:00:00+00:00"
