@@ -119,22 +119,6 @@ export function ScoreChart({ variant, points, latestId, target, metric, onMetric
   });
 
   const lastY = lastShown ? y(lastShown.p.score) : (yt + H - pad.b) / 2;
-
-  // One pill on the line: the change into the selected test from the counted test before it (same window).
-  const li = line.findIndex(({ p }) => p.id === selId);
-  const seg = li > 0 ? { a: line[li - 1], b: line[li] } : null;
-  const segD = seg ? seg.b.p.score - seg.a.p.score : 0;
-  let pill: ReactNode = null;
-  if (seg && segD !== 0) {
-    const mx = (x(seg.a.i) + x(seg.b.i)) / 2, my = (y(seg.a.p.score) + y(seg.b.p.score)) / 2;
-    const txt = signed(segD), pw = txt.length * (phone ? 8 : 7.6) + 16, ph = phone ? 22 : 22;
-    pill = (
-      <g className={'sc-pill' + (segD < 0 ? ' is-dn' : '')} transform={`translate(${mx.toFixed(1)} ${my.toFixed(1)})`}>
-        <rect x={-pw / 2} y={-ph / 2} width={pw} height={ph} rx={ph / 2} />
-        <text y={phone ? 5 : 4.5} textAnchor="middle">{txt}</text>
-      </g>
-    );
-  }
   const ghostSlot = shown.length;
   const projSlot = shown.length + ghost;
 
@@ -191,7 +175,6 @@ export function ScoreChart({ variant, points, latestId, target, metric, onMetric
             <rect width={phone ? 64 : 84} height={phone ? 22 : 28} rx={phone ? 11 : 14} fill="#ffc83d" />
             <text x={phone ? 32 : 42} y={phone ? 15.5 : 19} textAnchor="middle" className="sc-goal">🏆 {target}</text>
           </g>
-          <g aria-hidden="true" className="sc-deco">{pill}</g>
           {coins}
         </svg>
       </div>
@@ -234,7 +217,8 @@ function Detail({ p, f, phone, onOpen, onForce }: { p: JourneyPoint; f: ChartFac
       <span className={'sc-dot' + (down ? ' is-dn' : '')} aria-hidden="true" />
       <div className="sc-name">
         <b>{p.testName} · {p.score}</b>{p.retake && <span className="sc-tag">làm lại</span>}
-        <small>{ddmm(p.date)}{f.record && <> · <span className="sc-rec">⭐ Kỷ lục mới</span></>}</small>
+        <small>{ddmm(p.date)}{f.delta !== null && f.delta !== 0 && <> · <span className={down ? 'is-dn' : 'is-up'}>{down ? '▼' : '▲'} {Math.abs(f.delta)} so với đề trước</span></>}
+          {f.record && <> · <span className="sc-rec">⭐ Kỷ lục mới</span></>}</small>
       </div>
       {parts}
       <button type="button" className="sc-open" onClick={onOpen}>Xem đề ›</button>
