@@ -67,6 +67,7 @@ function PracticePhoneWorkspace({ owner, resultDialogBlocked = false, onEditSess
     <PageTip id="practice" />
     <PhoneBakeryChoose
       mode={b.mode} label={b.label} choices={b.choices} part7Options={b.part7Options}
+      reason={b.suggested === b.mode && b.suggestion ? b.suggestion.reason : ''} weekCount={b.weekCount}
       lastTime={b.lastTime} minutes={b.plannedMinutes} canMinus={b.canMinus}
       recent={b.rows} error={b.error}
       onPick={b.pick} onStart={b.start} onMinutes={b.setMinutes}

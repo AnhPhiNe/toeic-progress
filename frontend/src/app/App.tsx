@@ -167,8 +167,8 @@ export const App: React.FC = () => {
   const [sessionMistakeRequest, setSessionMistakeRequest] = useState<{ id: string; owner: string | null; sourceName?: string; sessionId?: string; detailSessionId?: string } | null>(null);
   useEffect(() => { if (activeTab !== 'mistakes') { setNotebookSourceFilter(null); setSessionMistakeRequest(null); } }, [activeTab]);
 
-  // POMODORO opens the bakery on Mẻ tự do (the old Pomodoro); the old /phong-thi link lands there too.
-  const [pacingInitialPart, setPacingInitialPart] = useState<ReadingPartType>(() => window.location.pathname.replace(/\/+$/, '') === '/phong-thi' ? 'POMODORO' : 'PART_5');
+  // Mẻ tự do (the old Pomodoro, the old /phong-thi link) is no longer offered: those links open Part 5.
+  const [pacingInitialPart, setPacingInitialPart] = useState<ReadingPartType>('PART_5');
   const [practiceFocus, setPracticeFocus] = useState(false);
   useEffect(() => { if (activeTab !== 'exam-mode') setPacingInitialPart(part => part === 'POMODORO' ? 'PART_5' : part); }, [activeTab]);
   const navigateToPacing = async (part: ReadingPartType) => {

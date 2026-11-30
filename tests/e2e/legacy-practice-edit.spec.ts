@@ -1,8 +1,8 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { openPracticeEdit } from './helpers/sessionForm';
 
-// A Part practice is edited from its row under "Mẻ bánh gần đây" on Luyện tập (a sheet behind the clock button on phones).
-async function editPractice(page: Page, rowTitle: string) {
+// A Part practice is edited from its row under "Lần luyện gần đây" on Luyện tập (a sheet behind the clock button on phones).
+async function editPractice(page: Page, rowTitle: string | RegExp) {
   await openPracticeEdit(page, rowTitle);
   return page.getByRole('dialog', { name: 'Sửa kết quả', exact: true });
 }
@@ -21,7 +21,7 @@ for (const width of [1280, 375]) {
       localStorage.setItem('toeic_progress_bundle_v3', JSON.stringify(bundle));
     });
     await page.goto('/luyen-toc-do');
-    let editor = await editPractice(page, 'Part 7 · 1 sai');
+    let editor = await editPractice(page, /^Part 7 · .*sai 1/);
     // Computers count wrong answers (4 of 5 correct reads as 1 wrong); the phone edit form still counts correct ones.
     const phone = width < 768;
     const count = (current: Locator) => current.getByLabel(phone ? 'Số câu đúng Part 7' : 'Số câu sai Part 7', { exact: true });
@@ -33,7 +33,7 @@ for (const width of [1280, 375]) {
     expect(await stored()).toMatchObject({ testName: 'Renamed mini practice', practiceParts: [{ part: 7, correct: 4, total: 5 }], notes: 'Original notes', durationMinutes: 8 });
     // Reopen the persisted row, then change only the numerator.
     await page.reload();
-    editor = await editPractice(page, 'Part 7 · 1 sai');
+    editor = await editPractice(page, /^Part 7 · .*sai 1/);
     await count(editor).fill(phone ? '5' : '0');
     await editor.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
     await expect(editor).toHaveCount(0);

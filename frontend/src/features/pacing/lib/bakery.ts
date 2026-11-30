@@ -95,6 +95,20 @@ export function recipeSteps(questions: number, at: number, mode?: PacingMode, pl
   });
 }
 
+/** "Nhịp làm bài": by this time (seconds from the start) you should be done with question `to`. */
+export interface PaceMark { to: number; at: number }
+export function paceMarks(questions: number, mode: PacingMode, plannedSeconds: number): PaceMark[] {
+  const total = Math.max(1, Math.floor(questions));
+  const steps = recipeSteps(total, 0, mode, plannedSeconds);
+  let at = 0;
+  return steps.map(step => {
+    at += step.durationSeconds ?? (step.to - step.from + 1) * plannedSeconds / total;
+    // Easy numbers to glance at: 5-second steps on short drills, half minutes on long ones; the last mark is the set time.
+    const unit = plannedSeconds > 15 * 60 ? 30 : 5;
+    return { to: step.to, at: step.to === total ? Math.round(plannedSeconds) : Math.round(at / unit) * unit };
+  });
+}
+
 /** "24 giây" under a minute per question, else "1 phút" / "1,5 phút". */
 export function paceWords(perQuestion: number): string {
   return perQuestion >= 60 ? `${Math.round(perQuestion / 6) / 10} phút`.replace('.', ',') : `${Math.round(perQuestion)} giây`;
@@ -130,6 +144,17 @@ export function paceTag(plannedMinutes: number, actualSeconds: number): PaceTag 
   if (delta >= 1) return { kind: 'early', text: `sớm ${formatSpan(delta)}` };
   if (delta <= -1) return { kind: 'late', text: `trễ ${formatSpan(-delta)}` };
   return { kind: 'even', text: 'đúng giờ' };
+}
+
+/** A pace mark's time, always with seconds so whole minutes do not read as seconds: 3′00, 1′30, 55′00. */
+export const markTime = (seconds: number) => { const s = Math.max(0, Math.round(seconds)); return `${Math.floor(s / 60)}′${String(s % 60).padStart(2, '0')}`; };
+
+/** History tag: the Part record, else in time or how far over the set time. */
+export interface TimeTag { kind: 'record' | 'early' | 'late'; text: string }
+export function timeTag(plannedMinutes: number, actualSeconds: number, record: boolean): TimeTag {
+  if (record) return { kind: 'record', text: '🏆 Kỷ lục' };
+  const over = Math.round(actualSeconds - plannedMinutes * 60);
+  return over >= 1 ? { kind: 'late', text: `Quá giờ ${formatSpan(over)}` } : { kind: 'early', text: 'Kịp giờ' };
 }
 
 const WEEKDAYS = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];

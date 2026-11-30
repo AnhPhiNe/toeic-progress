@@ -118,3 +118,48 @@
 .pp-btns .pp-skip { flex: 1; }
 .pp-head h1.is-long { font-size: 18px; letter-spacing: -.6px; white-space: normal; line-height: 1.15; }
 .pp-btns .pp-again { width: 146px; white-space: nowrap; font-size: 15.5px; }
+
+/* ---------- Chọn mẻ v2 (design/previews/practice-v1/phone.html) ---------- */
+.pp-choose.pp2 { background: #fff8f5; }
+.pp2-head { display: flex; align-items: center; gap: 8px; padding: calc(16px + env(safe-area-inset-top)) 16px 0; }
+.pp2-head h1 { flex: 1; min-width: 0; margin: 0; font-weight: 900; font-size: 22px; line-height: 1.15; letter-spacing: -.5px; }
+.pp2-head h1 em { font-style: normal; color: var(--rd-violet-d); }
+.pp2 .pp-recent { box-shadow: 0 0 0 1.5px #eceee9, 0 3px 0 #ecebe6; }
+.pp2-sub { margin: 4px 16px 0; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
+.pp2-body { padding: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.pp2-card { background: #fff; border-radius: 24px; box-shadow: 0 0 0 1.5px #f3e6ea, 0 5px 0 #f1e2e6; overflow: hidden; }
+.pp2-awn { display: block; width: 100%; height: 24px; }
+.pp2-hero { display: flex; align-items: center; gap: 10px; padding: 2px 12px 10px; }
+.pp2-dish .bk-dish-icon { width: 62px; height: 58px; display: block; }
+.pp2-hero-t { flex: 1; min-width: 0; }
+.pp2-hero-t b { display: block; font-weight: 900; font-size: 18px; letter-spacing: -.3px; }
+.pp2-hero-t small { font-weight: 800; font-size: 12.5px; color: var(--rd-mut); }
+.pp2-soc { flex: none; }
+.pp2-soc.is-going { animation: bk-run-in .38s ease-in forwards; }
+.pp2-bub { margin: 0 12px 12px; border-radius: 14px; padding: 9px 12px; background: #fff6f8; box-shadow: 0 0 0 1.5px #ffe1e9; font-weight: 700; font-size: 13px; color: #56615a; }
+.pp2-bub b { color: var(--rd-violet-d); font-weight: 900; }
+.pp2-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pp2-chip { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px #eceee9, 0 3px 0 #ecebe6; font: inherit; color: var(--rd-ink); text-align: center; cursor: pointer; }
+.pp2-chip .bk-dish-icon { width: 30px; height: 30px; }
+.pp2-chip b { font-weight: 900; font-size: 13.5px; white-space: nowrap; }
+.pp2-chip span { font-weight: 800; font-size: 11.5px; color: var(--rd-mut); }
+.pp2-chip em { font-style: normal; font-weight: 800; font-size: 11px; color: #b8beb9; }
+.pp2-chip em.has-rec { color: #b07a00; font-weight: 900; }
+.pp2-chip.is-on { background: #fffbea; box-shadow: 0 0 0 2.5px #ffc83d, 0 3px 0 #f1c450; }
+.pp2 .pp-submodes { margin-bottom: 0; }
+.pp2-pace { padding: 11px 12px 10px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px #eceee9; }
+.pp2-pace-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.pp2-pace-h b { font-weight: 900; font-size: 13.5px; }
+.pp2-pace-h span { font-weight: 700; font-size: 12px; color: var(--rd-mut); }
+.pp2-marks { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; position: relative; }
+.pp2-marks::before { content: ''; position: absolute; left: 22px; right: 22px; top: 8px; height: 3px; border-radius: 2px; background: #ffe1e9; }
+.pp2-marks li { position: relative; display: flex; flex-direction: column; align-items: center; width: 56px; font-weight: 800; font-size: 11.5px; color: var(--rd-mut); }
+.pp2-marks li::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #ff8fab; margin: 3px 0 6px; }
+.pp2-marks li:last-child::before { background: #ffc83d; box-shadow: 0 0 0 3px #d99a00; }
+.pp2-marks li b { font-weight: 900; font-size: 12.5px; color: var(--rd-ink); }
+.pp2-dock { margin-top: auto; padding: 14px 14px 8px; }
+.pp2-links { margin: 8px 0 0; text-align: center; font-weight: 800; font-size: 13px; color: var(--rd-mut); }
+.pp2-seg { display: flex; gap: 6px; overflow-x: auto; margin: 2px 0 6px; padding-bottom: 2px; }
+.pp2-seg button { flex: none; border: 0; border-radius: 12px; padding: 7px 11px; background: #f1f3ef; font: inherit; font-weight: 900; font-size: 12.5px; color: var(--rd-mut); cursor: pointer; }
+.pp2-seg button[aria-pressed='true'] { background: var(--rd-ink); color: #fff; }
+.pp2-group h3 { margin: 10px 0 0; font-weight: 900; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: #a3aba5; }
