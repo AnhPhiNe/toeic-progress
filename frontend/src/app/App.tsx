@@ -530,7 +530,7 @@ export const App: React.FC = () => {
   };
   // First-visit page tips wait while anything else holds the screen.
   const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
-  const guidePage = <GuidePage onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
+  const guidePage = <GuidePage profile={profile} sessions={sessions} mistakes={mistakes} onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
   const updateProfile = (update: (current: UserProfile) => UserProfile) => {
     saveUserProfile(update(loadUserProfile()));
     setProfile(loadUserProfile());
@@ -680,6 +680,7 @@ export const App: React.FC = () => {
             onUpdateProfile={updateProfile}
             onOpenTest={openTestDetail}
             onOpenJourney={() => setActiveTab('history')}
+            onOpenGuide={() => setActiveTab('guide')}
           />
         ) : showGuide ? guidePage : showConvert ? (
           <ConvertPage key={activeOwner ?? 'guest'} sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} />

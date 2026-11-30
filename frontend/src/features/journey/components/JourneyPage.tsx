@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { markJourneyVisited } from '@/features/guide/lib/firstSteps';
+import { getActiveAccountId } from '@/shared/data/dataBundle';
 import type { MistakeEntry, StudySession, SuggestedTask, UserProfile } from '@/shared/types';
 import type { AdviceAction } from '../lib/attemptAdvice';
 import { fullTests } from '../lib/journeyData';
@@ -48,6 +50,7 @@ export function JourneyPage({ sessions, mistakes, profile, today, initialTab = '
     else onOpenNotebook(name, action.part ?? undefined);
   };
   const tests = useMemo(() => fullTests(sessions), [sessions]);
+  useEffect(() => { markJourneyVisited(getActiveAccountId()); }, []);
   const open = tests.find(s => s.id === openId) ?? null;
   const tabs: Array<[Tab, string]> = [['score', 'Điểm số'], ['progress', 'Tiến bộ'], ['parts', 'Từng Part'], ['tests', 'Các đề']];
 
@@ -57,7 +60,7 @@ export function JourneyPage({ sessions, mistakes, profile, today, initialTab = '
         <h1>Hành trình điểm</h1>
         <div className="jr-tabs" role="tablist" aria-label="Hành trình điểm">
           {tabs.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+            <button key={id} type="button" role="tab" aria-selected={tab === id} data-guide={id === 'progress' ? 'journey-progress' : undefined} onClick={() => setTab(id)}>
               {label}{id === 'tests' && tests.length > 0 && <em>{tests.length}</em>}
             </button>
           ))}

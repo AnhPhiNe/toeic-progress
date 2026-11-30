@@ -194,7 +194,7 @@ export function RoadScene(props: RoadSceneProps) {
     }
     if (i === socAt) {
       const sub = `Bạn đang ở đây${step.reachedDate ? ` · đạt ${roadDate(step.reachedDate)}` : ''}`;
-      return <g key={i} {...tap(`m${i}`, `Bậc ${i + 1}: ${best} điểm, bạn đang ở đây`, `Bậc ${i + 1} · ${best}`, sub, onOpenJourney ? { label: 'Xem hành trình ›', run: onOpenJourney } : undefined)}>
+      return <g key={i} data-guide="today" {...tap(`m${i}`, `Bậc ${i + 1}: ${best} điểm, bạn đang ở đây`, `Bậc ${i + 1} · ${best}`, sub, onOpenJourney ? { label: 'Xem hành trình ›', run: onOpenJourney } : undefined)}>
         {ring}<Coin x={x} y={y} r={r * 1.1} text={String(best)} today glowId={glow} /></g>;
     }
     const date = proj[i];

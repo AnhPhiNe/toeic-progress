@@ -381,7 +381,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
               {reviewCount > 0 ? <>
                 <h2>{reviewCount} câu đến hạn<br />ôn hôm nay</h2>
                 <p>{summary.topPart ? `Nhiều nhất Part ${summary.topPart} · ` : ''}khoảng {Math.max(1, Math.round(batch.count * 0.8))} phút</p>
-                <button type="button" className="pn-go" onClick={() => onStartReview(filtered ? due.map(m => m.id) : undefined, batch.count)}>
+                <button type="button" className="pn-go" data-guide="notebook-review" onClick={() => onStartReview(filtered ? due.map(m => m.id) : undefined, batch.count)}>
                   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 12 7 3 12.5z" fill="currentColor" /></svg> Ôn {batch.count} câu{batch.rest ? ` · còn ${batch.rest}` : ''}</button>
               </> : <>
                 <h2>Hôm nay chưa có câu nào đến hạn</h2>

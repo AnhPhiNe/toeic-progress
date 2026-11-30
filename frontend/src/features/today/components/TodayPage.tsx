@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { NewcomerChip } from '@/features/guide/NewcomerChip';
+import { PageTip } from '@/features/guide/PageTip';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import type { DataBundle } from '@/shared/data/dataBundle';
 import type { SuggestedTask, UserProfile } from '@/shared/types';
@@ -41,9 +43,11 @@ interface Props {
   onOpenTest?: (id: string) => void;
   /** Opens Hành trình (the current stop's popover, the drop note). */
   onOpenJourney?: () => void;
+  /** Opens "Cách dùng app" (the newcomer chip). */
+  onOpenGuide?: () => void;
 }
 
-export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onUpdateProfile, onOpenTest, onOpenJourney }: Props) {
+export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onUpdateProfile, onOpenTest, onOpenJourney, onOpenGuide }: Props) {
   const { profile, sessions, mistakes } = bundle;
   const target = profile.targetScore;
   const [skipped, skipTask] = useSkippedToday(today);
@@ -148,6 +152,7 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
           <h1>Đường tới <em>cúp {target}</em><br />đã sẵn sàng</h1>
           <p>Ghi đề đầu tiên để Sóc đặt bạn lên đúng chặng.<button type="button" className="td-edit" onClick={e => goalEdit.open(e.currentTarget)}>Sửa mục tiêu</button></p>
         </>}
+        {!welcome.fresh && onOpenGuide && <NewcomerChip profile={profile} sessions={sessions} mistakes={mistakes} onOpen={onOpenGuide} />}
       </header>}
 
       <aside className="td-panel">
@@ -214,6 +219,7 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
           </div>
         </div>
       )}
+      <PageTip id="today" ready={climbing !== null && mode !== 'choose' && !welcome.fresh && !welcome.greeting} />
     </div>
   );
 }

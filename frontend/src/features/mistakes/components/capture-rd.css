@@ -1,7 +1,7 @@
 /* Chụp câu sai / Tự gõ một câu (design/previews/mock-notebook-capture.html) */
 .cap-dim { position: fixed; inset: 0; z-index: 60; background: rgba(47, 58, 51, .45); display: flex; align-items: center; justify-content: center; padding: 24px; font-family: var(--rd-font); color: var(--rd-ink); animation: cap-fade .15s ease-out; }
 .cap-dim button, .cap-dim input, .cap-dim select, .cap-dim textarea { font-family: var(--rd-font); }
-.cap-mod { width: 760px; max-width: 100%; max-height: calc(100dvh - 48px); display: flex; flex-direction: column; background: #fff; border-radius: 30px; box-shadow: 0 30px 80px rgba(0, 0, 0, .25); overflow: hidden; animation: cap-pop .18s ease-out; }
+.cap-mod { position: relative; width: 760px; max-width: 100%; max-height: calc(100dvh - 48px); display: flex; flex-direction: column; background: #fff; border-radius: 30px; box-shadow: 0 30px 80px rgba(0, 0, 0, .25); overflow: hidden; animation: cap-pop .18s ease-out; }
 .cap-mod.is-wide { width: 800px; }
 .cap-mod.is-manual { width: 720px; }
 .cap-mod.is-manual.is-wide { width: 800px; }

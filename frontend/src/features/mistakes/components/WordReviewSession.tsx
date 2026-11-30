@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WordInfo } from '@/shared/types';
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
+import { getActiveAccountId } from '@/shared/data/dataBundle';
+import { hasSeenTip, markTipSeen, tipsDisabled } from '@/features/guide/lib/guideTips';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { nextIntervalDays, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
@@ -63,6 +65,9 @@ export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }
   const phone = useMediaQuery(PHONE_QUERY);
   const [infos, setInfos] = useState<Record<string, WordInfo | 'loading' | 'none'>>({});
   const [moreOpen, setMoreOpen] = useState(!phone);
+  // The first "Xem thêm" ever shown gets one small hint (design/previews/guide-v2), no dimming so the review goes on.
+  const [hint, setHint] = useState(() => !tipsDisabled() && !hasSeenTip(getActiveAccountId(), 'words'));
+  const dismissHint = () => { markTipSeen(getActiveAccountId(), 'words'); setHint(false); };
   const current = queue[index];
   const done = !current;
   const total = words.length;
@@ -140,9 +145,12 @@ export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }
               {current.sentence && <p className="wr-sent" lang="en"><Sentence text={current.sentence} word={current.word} /></p>}
               {flipped && current.questionNumber && <small className="wr-src">Câu {current.questionNumber} trong đề của bạn</small>}
               {flipped && info === 'loading' && <p className="wr-more-wait">Sóc đang soạn phần “Xem thêm”…</p>}
+              {flipped && ready && hint && (ready.synonyms.length + ready.family.length + ready.collocations.length > 0) && (
+                <div className="wr-hint-bub" role="note"><span><b>Mới:</b> {moreOpen ? 'đây là' : 'bấm để xem'} từ đề hay dùng để thay thế, họ từ và cụm hay đi kèm.</span>
+                  <button type="button" onClick={dismissHint}>Hiểu rồi</button></div>)}
               {flipped && ready && (ready.synonyms.length + ready.family.length + ready.collocations.length > 0) && (moreOpen
                 ? <MoreBlock info={ready} word={current.word} />
-                : <button type="button" className="wr-more-btn" aria-expanded="false" onClick={() => setMoreOpen(true)}>Xem thêm <small>đồng nghĩa · họ từ · cụm từ ▾</small></button>)}
+                : <button type="button" className="wr-more-btn" aria-expanded="false" onClick={() => { setMoreOpen(true); if (hint) dismissHint(); }}>Xem thêm <small>đồng nghĩa · họ từ · cụm từ ▾</small></button>)}
               {!flipped && <p className="wr-hint">Nghĩ nghĩa trong đầu rồi lật thẻ</p>}
             </div>
             <div className="wr-foot">

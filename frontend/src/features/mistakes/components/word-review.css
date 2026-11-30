@@ -74,3 +74,9 @@
   .wr-more > div { grid-template-columns: 1fr; gap: 4px; }
 }
 .wr-ipa em { font-style: normal; font: 800 12.5px var(--rd-font); color: var(--rd-mut); }
+.wr-hint-bub { align-self: stretch; position: relative; display: flex; align-items: center; gap: 10px; background: var(--rd-ink); color: #fff; border-radius: 14px; padding: 10px 12px;
+  font-weight: 800; font-size: 13.5px; line-height: 1.4; }
+.wr-hint-bub::after { content: ""; position: absolute; left: 32px; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--rd-ink); }
+.wr-hint-bub b { font-weight: 900; color: #ffd766; }
+.wr-hint-bub button { flex: none; border: 0; border-radius: 10px; background: #fff; color: var(--rd-ink); padding: 6px 10px; font: 900 12.5px var(--rd-font); cursor: pointer; }
+.wr-hint-bub button:focus-visible { outline: 3px solid #ffd766; outline-offset: 2px; }

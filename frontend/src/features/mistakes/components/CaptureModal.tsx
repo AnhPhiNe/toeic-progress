@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { CaptureTip } from '@/features/guide/CaptureTip';
 import { ArrowRight, FileText, Layers, Loader2, Plus, X } from 'lucide-react';
 import type { MistakeEntry, StudySession } from '@/shared/types';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
@@ -227,6 +228,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
           <h2 id="cap-title">{step === 3 ? state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Chụp câu sai' : 'Chụp câu sai'}</h2>
           <button type="button" className="cap-x" aria-label="Đóng" onClick={close}>×</button>
         </div>
+        <CaptureTip active={step === 1} />
         <div className="cap-prog" role="progressbar" aria-label="Các bước" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
           {[1, 2, 3].map(index => <i key={index} className={index <= step ? 'on' : ''} />)}
         </div>

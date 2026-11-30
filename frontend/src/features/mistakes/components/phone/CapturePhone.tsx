@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { ShotDoDont } from '@/features/guide/CaptureTip';
+import { markTipSeen } from '@/features/guide/lib/guideTips';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Camera, Layers, Loader2, MoreHorizontal } from 'lucide-react';
 import type { MistakeEntry, StudySession } from '@/shared/types';
@@ -42,12 +44,10 @@ interface Props {
 
 const TIPS_KEY = 'toeic.capture.tipsSeen';
 const tipsSeen = () => { try { return localStorage.getItem(TIPS_KEY) === '1'; } catch { return false; } };
-const markTipsSeen = () => { try { localStorage.setItem(TIPS_KEY, '1'); } catch { /* the tips just show again next time */ } };
-
-const PAGE_LINES = [80, 70, 85, 60, 78, 72, 66, 82];
-const SamplePage = ({ bad }: { bad?: boolean }) => (
-  <div className={'pc-sample' + (bad ? ' is-bad' : '')} aria-hidden="true">{PAGE_LINES.map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}</div>
-);
+const markTipsSeen = () => {
+  markTipSeen(getActiveAccountId(), 'capture');
+  try { localStorage.setItem(TIPS_KEY, '1'); } catch { /* the tips just show again next time */ }
+};
 
 /** "Chụp câu sai" on phones: straight to Auto-Part burst camera/gallery, on-device clarity check, continuous batch queue. */
 export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTestName = '', getToken, onClose, onManual, onAddBatch, onUpdate, onSaved }: Props) {
@@ -353,14 +353,11 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
       {tips && (
         <PhoneSheet title="Chụp sao cho Sóc đọc rõ" hideTitle onClose={() => { markTipsSeen(); setTips(false); }}>
           <div className="pc-tiphd"><Soc state="idle" size={54} /><div><b>Chụp sao cho Sóc đọc rõ</b><small>Chỉ hiện lần đầu · xem lại ở nút i</small></div></div>
-          <div className="pc-tipcards">
-            <div className="is-good"><SamplePage />Thẳng, đủ trang</div>
-            <div className="is-bad"><SamplePage bad />Nghiêng, mờ</div>
-          </div>
+          <ShotDoDont compact />
           <ul className="pc-tiplist">
             <li><em style={{ background: '#fff4d1' }}>1</em>Đủ sáng, không bị bóng hay loá màn hình</li>
             <li><em style={{ background: '#e6f1ff' }}>2</em>Cầm thẳng, trang nằm gọn trong khung</li>
-            <li><em style={{ background: '#ffe9ee' }}>3</em>Thấy rõ số câu và đáp án đúng/sai</li>
+            <li><em style={{ background: '#ffe9ee' }}>3</em>Thấy rõ số câu và đủ đáp án A–D</li>
           </ul>
           <button type="button" className="pc-send is-sheet" onClick={closeTips}>Hiểu rồi</button>
         </PhoneSheet>

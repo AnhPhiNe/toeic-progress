@@ -459,7 +459,7 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
               {reviewCount > 0 ? <>
                 <h2>{reviewCount} câu đến hạn ôn hôm nay</h2>
                 <p>{topPart ? `Nhiều nhất Part ${topPart} · ` : ''}~{Math.max(1, Math.round(batch.count * 0.8))} phút · Đã thuộc {stats.mastered}/{stats.total} câu</p>
-                <button type="button" className="rd-btn" onClick={() => onStartReview(activeFilterCount ? dueList.map(m => m.id) : undefined, batch.count)}>Ôn {batch.count} câu{batch.rest ? ` · còn ${batch.rest}` : ''}</button>
+                <button type="button" className="rd-btn" data-guide="notebook-review" onClick={() => onStartReview(activeFilterCount ? dueList.map(m => m.id) : undefined, batch.count)}>Ôn {batch.count} câu{batch.rest ? ` · còn ${batch.rest}` : ''}</button>
               </> : <>
                 <h2>Hôm nay không có câu nào đến hạn</h2>
                 <p>Đã thuộc {stats.mastered}/{stats.total} câu. Sóc sẽ nhắc khi tới lúc ôn lại — có trang chữa bài mới thì chụp vào đây nhé.</p>

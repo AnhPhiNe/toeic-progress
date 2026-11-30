@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { markJourneyVisited } from '@/features/guide/lib/firstSteps';
+import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { PhoneAvatarButton } from '@/app/components/phone';
 import type { DataBundle } from '@/shared/data/dataBundle';
 import type { MistakeEntry, NavTabId, StudySession, SuggestedTask, UserProfile } from '@/shared/types';
@@ -59,6 +61,7 @@ export function JourneyPhone({ sessions, mistakes, profile, today, initialTab, o
     else onOpenNotebook(name, action.part ?? undefined);
   };
   const tests = useMemo(() => fullTests(sessions), [sessions]);
+  useEffect(() => { markJourneyVisited(getActiveAccountId()); }, []);
   const open = tests.find(s => s.id === openId) ?? null;
   const tabs: Array<[Tab, string]> = [['score', 'Điểm số'], ['progress', 'Tiến bộ'], ['parts', 'Từng Part'], ['tests', tests.length ? `Các đề ${tests.length}` : 'Các đề']];
 
@@ -70,7 +73,7 @@ export function JourneyPhone({ sessions, mistakes, profile, today, initialTab, o
       </header>
       <div className="jp-seg" role="tablist" aria-label="Hành trình điểm">
         {tabs.map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
+          <button key={id} type="button" role="tab" aria-selected={tab === id} data-guide={id === 'progress' ? 'journey-progress' : undefined} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
       {tab === 'score' && <JourneyScore sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onLog={onOpenSessionLogger} gear={gear} />}

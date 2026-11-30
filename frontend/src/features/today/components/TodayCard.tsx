@@ -73,7 +73,7 @@ export function TodayCard({ tasks, today, week, goal, onStartTask, onSkipTask, o
   return (
     <>
     <section className="td-card" aria-label="Việc hôm nay">
-      <div className={'td-hero' + (allDone ? ' is-done' : '')}>
+      <div className={'td-hero' + (allDone ? ' is-done' : '')} data-guide="today-next">
         <span className="td-ring" aria-hidden="true" />
         {hero ? <>
           <small>{hero.kicker}</small>

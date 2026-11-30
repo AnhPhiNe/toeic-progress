@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { NewcomerChip } from '@/features/guide/NewcomerChip';
+import { PageTip } from '@/features/guide/PageTip';
 import { CalendarDays } from 'lucide-react';
 import { PhoneAvatarButton, usePhoneShell } from '@/app/components/phone';
 import type { DataBundle } from '@/shared/data/dataBundle';
@@ -164,7 +166,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         {welcome.greeting ? <h1>Chào bạn!<br /><em>Mình là Sóc</em></h1> : coatStep ? <h1>Sóc của bạn<br /><em>trông thế nào?</em></h1> : climbing
           ? (finished
             ? <h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1>
-            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} className="tp-sign" />{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}</>)
+            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} className="tp-sign" />{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}{onNavigate && !road.drop && <NewcomerChip className="tp-chip-new" profile={profile} sessions={sessions} mistakes={mistakes} onOpen={() => onNavigate('guide')} />}</>)
           : mode === 'choose'
             ? <h1>Bạn muốn lên<br /><em>cúp bao nhiêu?</em></h1>
             : <h1>Đường tới<br /><em>cúp {target}</em> đã sẵn sàng</h1>}
@@ -215,6 +217,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
       {sheet === 'streak' && (
         <StreakSheet week={week} goal={goal} broke={rest === 'sad'} onClose={() => setSheet(null)} />
       )}
+      <PageTip id="today" ready={climbing !== null && mode !== 'choose' && !welcome.fresh && !welcome.greeting} />
     </div>
   );
 }

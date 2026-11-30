@@ -37,7 +37,7 @@ describe('seen tips', () => {
     values.set('rd_guide_tips_seen_v1:a', '["journey","other"]');
     expect(readSeenTips('a')).toEqual(['journey']);
     values.set('rd_guide_tips_seen_v1:a', '{broken');
-    expect(readSeenTips('a')).toEqual(['journey', 'practice', 'notebook']);
+    expect(readSeenTips('a')).toEqual(['today', 'journey', 'practice', 'notebook', 'capture', 'words']);
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); }, removeItem: () => { throw new Error('blocked'); } });
     expect(hasSeenTip('a', 'practice')).toBe(true);
     expect(() => markTipSeen('a', 'practice')).not.toThrow();
