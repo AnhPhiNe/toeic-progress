@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { CaptureTip } from '@/features/guide/CaptureTip';
 import { ArrowRight, FileText, Layers, Loader2, Plus, X } from 'lucide-react';
 import type { MistakeEntry, StudySession } from '@/shared/types';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
@@ -21,6 +22,8 @@ import { addFiles, backToInput, cancelReading, captureState, clearSavedItems, cl
   setActiveZone, setAllChecked, setGroup, setPart, setPhotoMode, setTestName, startReading, subscribeCapture, toggleItem } from '@/features/mistakes/services/captureSession';
 import { hasZones, zoneForKey } from '@/features/mistakes/lib/captureZones';
 import { saveCaptureItems } from '@/features/mistakes/services/saveCapture';
+import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/features/mistakes/components/wrong-detail/CaptureFailure';
+import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingStatus';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import './capture-rd.css';
@@ -40,11 +43,10 @@ interface Props {
   onSaved: (message: string) => void;
 }
 
-const partsText = (parts: number[]) => parts.length > 1 ? `Part ${parts.slice(0, -1).join(', ')} và Part ${parts[parts.length - 1]}` : `Part ${parts[0]}`;
 const isEditableTarget = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
-/** "Chụp trang chữa bài": drop screenshots, Sóc reads them, the learner reviews and saves. */
+/** "Chụp câu sai": drop screenshots, Sóc reads them, the learner reviews and saves. */
 export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTestName = '', getToken, onClose, onManual, onAddBatch, onUpdate, onSaved }: Props) {
   const state = useSyncExternalStore(subscribeCapture, captureState);
   const [error, setError] = useState('');
@@ -153,6 +155,9 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const sendReady = state.part === 7 ? state.images.some(image => image.zone === 'questions') : state.images.length > 0;
   const sendHint = !testName ? 'Chọn đề để gửi' : !state.images.length ? (state.part === 7 ? 'Thêm ảnh câu hỏi để gửi' : 'Thêm ảnh để gửi') : !sendReady ? 'Cần ảnh câu hỏi để gửi' : '';
   const step = state.phase === 'input' ? 1 : state.phase === 'reading' ? 2 : 3;
+  const readingSeconds = useElapsedSeconds(state.phase === 'reading');
+  const reading = readingView({ seconds: readingSeconds, images: state.images.length, items: state.items.length, solving: state.solving, requestsDone: state.requestsDone });
+  const readyCount = state.solving ? 0 : state.items.length;
   const checked = state.items.filter(item => item.checked);
   const hasQueueStatus = state.activeJobs > 0 || state.items.length > 0 || state.failures.length > 0;
   const problemIndex = state.images.findIndex(image => clarity[image.id]?.problem);
@@ -203,16 +208,10 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   };
 
   // Readings that failed for the same reason are one line with one "Thử lại".
-  const failureGroups = useMemo(() => {
-    const groups = new Map<string, { message: string; ids: string[]; images: number }>();
-    for (const failure of state.failures) {
-      const group = groups.get(failure.message) ?? { message: failure.message, ids: [], images: 0 };
-      group.ids.push(failure.id); group.images += failure.imageCount || failure.imageIds.length; groups.set(failure.message, group);
-    }
-    return [...groups.values()];
-  }, [state.failures]);
+  const failureGroups = useMemo(() => groupFailures(state.failures), [state.failures]);
+  const imageUrls = (ids: string[]) => state.failures.filter(f => ids.includes(f.id)).flatMap(f => f.imageIds).map(id => state.images.find(image => image.id === id)?.url).filter((url): url is string => Boolean(url));
+  const onlyFailures = state.items.length === 0 && state.activeJobs === 0 && failureGroups.length > 0;
   const retryAll = async (ids: string[]) => { for (const id of ids) await retryFailure(id); };
-  const foundParts = [...new Set(state.items.map(item => item.part))].sort();
 
   const hintText = useMemo(() => {
     const hasLoggedInPart = plan.logged && plan.questions.some(number => partOfQuestion(number) === state.part);
@@ -224,11 +223,12 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
 
   return (
     <div className="cap-dim" onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp trang chữa bài" className={'cap-mod' + (step === 3 ? ' is-wide' : '')}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp câu sai" className={'cap-mod' + (step === 3 ? ' is-wide' : '')}>
         <div className="cap-head">
-          <h2 id="cap-title">{step === 3 ? state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Kết quả đọc ảnh' : 'Chụp trang chữa bài'}</h2>
+          <h2 id="cap-title">{step === 3 ? state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Chụp câu sai' : 'Chụp câu sai'}</h2>
           <button type="button" className="cap-x" aria-label="Đóng" onClick={close}>×</button>
         </div>
+        <CaptureTip active={step === 1} />
         <div className="cap-prog" role="progressbar" aria-label="Các bước" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
           {[1, 2, 3].map(index => <i key={index} className={index <= step ? 'on' : ''} />)}
         </div>
@@ -291,26 +291,28 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
           <div className="cap-foot">
             <MoreMenu items={[
               { key: 'manual', icon: <span>✎</span>, title: 'Tự gõ một câu', sub: 'Gõ câu hỏi và đáp án thay vì chụp', run: () => onManual() },
-              ...(sendReady && Boolean(testName) ? [{ key: 'continue', icon: <span>›</span>, title: 'Gửi & chụp tiếp', sub: 'Gửi mẻ này, Sóc đọc nền, chụp nhóm tiếp theo', run: sendAndContinue }] : [])
+              ...(sendReady && Boolean(testName) && nextGroup === null ? [{ key: 'continue', icon: <span>›</span>, title: 'Gửi & chụp tiếp', sub: 'Gửi mẻ này, Sóc đọc nền, chụp trang khác', run: sendAndContinue }] : [])
             ]} />
             <div className="cap-foot-acts">
               {sendHint && <span className="cv-ahint">{sendHint}</span>}
-              <button type="button" className="rd-btn rd-btn--pink" disabled={!sendReady || !testName} onClick={next}>Gửi Sóc đọc</button>
+              {nextGroup !== null && sendReady && testName
+                // A Part 6/7 set with groups left: the main step reads this group in the background and opens the next one.
+                ? <>
+                    <button type="button" className="rd-btn rd-btn--white" onClick={next}>Gửi &amp; xem kết quả</button>
+                    <button type="button" className="rd-btn rd-btn--pink" onClick={sendAndContinue}>Gửi Sóc đọc · nhóm tiếp ›</button>
+                  </>
+                : <button type="button" className="rd-btn rd-btn--pink" disabled={!sendReady || !testName} onClick={next}>Gửi Sóc đọc</button>}
             </div>
           </div>
         </>}
 
         {step === 2 && <>
           <div className="cap-body cap-read">
-            <Soc state="think" size={150} />
+            <Soc state={reading.mood} size={150} gear={reading.mood === 'focus' ? ['glasses'] : undefined} />
             <div>
-              <h3>{state.solving ? 'Sóc đang tự giải & đối chiếu đáp án…' : state.images.length ? `Sóc đang đọc ${state.images.length} ảnh…` : 'Sóc đang đọc lại ảnh…'}</h3>
+              <h3>{reading.title}</h3>
               {state.note && <p className="cap-note">{state.note}</p>}
-              <p role="status">{state.solving && state.items.length
-                ? `Đã đọc ${state.items.length} câu ở ${partsText(foundParts)}, Sóc đang giải và kiểm tra lại đáp án. `
-                : state.items.length
-                  ? `Đã thấy ${state.items.length} câu ở ${partsText(foundParts)}. `
-                  : 'Đang quét câu hỏi trên ảnh. '}Thường mất khoảng {Math.max(20, state.requestsTotal * 20)} giây.</p>
+              <p role="status">{reading.line}</p>
               <ul className="cap-thumbs is-read" aria-label="Ảnh đang đọc">
                 {state.images.map((image, index) => (
                   <li key={image.id} className={'cap-th is-' + image.status}>
@@ -321,6 +323,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
                   </li>
                 ))}
               </ul>
+              {readyCount > 0 && <button type="button" className="cap-ready" onClick={openReview}><b>{readyCount} câu đã sẵn sàng</b><span>Soát ngay ›</span></button>}
             </div>
           </div>
           <div className="cap-foot">
@@ -342,12 +345,9 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
             )}
             {state.restored && <p className="cap-note" role="status">Đã khôi phục các câu bạn chưa lưu lần trước.</p>}
             {state.note && <p className="cap-note">{state.note}</p>}
-            {failureGroups.map(group => (
-              <div key={group.message} className="cap-fail" role="alert">
-                <span><b>Chưa đọc được {group.images} ảnh.</b> {group.message}</span>
-                <button type="button" className="rd-btn rd-btn--white cap-sm" onClick={() => void retryAll(group.ids)}>Thử lại</button>
-              </div>
-            ))}
+            {onlyFailures
+              ? <CaptureFailureScreen group={failureGroups[0]} thumbs={imageUrls(failureGroups[0].ids)} onRetry={ids => void retryAll(ids)} onManual={() => onManual()} onKeep={close} />
+              : failureGroups.map(group => <CaptureFailureRow key={group.kind + group.message} group={group} onRetry={ids => void retryAll(ids)} onManual={() => onManual()} />)}
             {state.unsent > 0 && <p className="cap-note is-warn" role="status">{state.unsent} ảnh chưa được gửi, gửi ở lần chụp sau.</p>}
             {state.items.length > 0 ? (
               <ReviewList items={state.items} onToggle={toggleItem} onPatch={patchItem} onRemove={removeItem} />
@@ -366,6 +366,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
             )}
             {error && <p role="alert" className="cap-error">{error}</p>}
           </div>
+          {!onlyFailures && (
           <div className="cap-foot">
             <span className="cap-foot-note">Bỏ tick câu nào không muốn lưu.
               {state.items.length > 1 && <> <button type="button" className="cap-link is-quiet" onClick={() => setAllChecked(checked.length < state.items.length)}>{checked.length < state.items.length ? 'Tick tất cả' : 'Bỏ tick tất cả'}</button></>}
@@ -387,6 +388,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
                   </>}
             </div>
           </div>
+          )}
         </>}
         {editingId && editingFile && (
           <PhotoReview

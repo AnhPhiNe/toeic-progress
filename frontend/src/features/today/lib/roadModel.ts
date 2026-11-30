@@ -6,7 +6,8 @@ import { lateForExam, roadSign, type FlagTest } from './roadLayout';
 
 export interface RoadModel {
   plan: MilestonePlan;
-  steps: { value: number; reached: boolean; reachedDate?: string }[];
+  /** reachedBy: the first test at or above the milestone ("Xem đề này" on the coin). */
+  steps: { value: number; reached: boolean; reachedDate?: string; reachedBy?: { id: string; name: string } }[];
   cur: number;
   best: number;
   done: boolean;
@@ -20,6 +21,8 @@ export interface RoadModel {
   late: boolean;
   /** Tests still needed on the trend, null without a rising trend. */
   testsAhead: number | null;
+  /** The latest test scored below the best: the road does not move, so the heading says so. */
+  drop: { score: number; best: number } | null;
 }
 
 /** Highest stop whose value is at or below the score (0 when none). */
@@ -37,7 +40,7 @@ export function buildRoadModel(sessions: StudySession[], target: number, examDat
     const est = estimateMilestones(previewTarget);
     return {
       plan, steps: est.values.map(value => ({ value, reached: false })), cur: -1, best: 0, done: false, estimate: true,
-      proj: est.values.map(() => null), tests, walkFrom: 0, late: false, testsAhead: null,
+      proj: est.values.map(() => null), tests, walkFrom: 0, late: false, testsAhead: null, drop: null,
       sign: roadSign({ target: previewTarget, tests: 0, reached: false, goalDate: null, testsAhead: null, examDate, today })
     };
   }
@@ -55,8 +58,14 @@ export function buildRoadModel(sessions: StudySession[], target: number, examDat
   const prevBest = tests.length > 1 ? Math.max(...tests.slice(0, -1).map(t => t.score)) : null;
   const walkFrom = prevBest === null ? 0 : stopAtOrBelow(values, prevBest);
   const goalDate = rising?.estDate ?? null;
+  const steps = plan.steps.map(step => {
+    const by = step.reached ? tests.find(t => t.score >= step.value) : undefined;
+    return by ? { ...step, reachedBy: { id: by.id, name: by.name } } : { ...step };
+  });
+  const latest = tests[tests.length - 1];
+  const drop = !done && latest && latest.score < plan.best ? { score: latest.score, best: plan.best } : null;
   return {
-    plan, steps: plan.steps, cur: plan.currentIndex, best: plan.best, done, estimate: false, proj, tests, walkFrom,
+    plan, steps, drop, cur: plan.currentIndex, best: plan.best, done, estimate: false, proj, tests, walkFrom,
     testsAhead: rising?.testsAhead ?? null, late: lateForExam(goalDate, examDate, today),
     sign: roadSign({ target, tests: tests.length, reached: done, goalDate, testsAhead: rising?.testsAhead ?? null, examDate, today })
   };

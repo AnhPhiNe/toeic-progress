@@ -109,7 +109,7 @@ export function AttemptTrayView(props: Props) {
           </button>
         )}
         <div className="attempt-head-title">
-          <h2 id="wd-title">Chụp trang chữa bài</h2>
+          <h2 id="wd-title">Chụp câu sai</h2>
           <p className="attempt-sub">
             <strong>{session.testName}</strong>
             <span>{/^\d{4}-\d{2}-\d{2}$/.test(session.date) ? session.date.split('-').reverse().join('/') : session.date} · {unread.length > 0 ? `Còn ${unread.length} câu Đọc` : readyCount > 0 ? `${readyCount} câu chờ lưu` : `Còn ${remaining.length} câu Đọc`}</span>
@@ -413,7 +413,7 @@ export function AttemptTrayView(props: Props) {
       {burstOpen && (
         <BurstCameraModal
           maxPhotos={Math.max(1, MAX_CAPTURE_IMAGES - staged.length)}
-          title="Chụp trang chữa bài"
+          title="Chụp câu sai"
           onClose={() => setBurstOpen(false)}
           onComplete={files => {
             setBurstOpen(false);

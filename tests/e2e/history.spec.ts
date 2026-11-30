@@ -40,7 +40,7 @@ test('a test opens in a keyboard-reachable drawer and leads to the source-based 
   await page.keyboard.press('Escape');
   await expect(drawer).toHaveCount(0);
   await row.click();
-  await drawer.getByRole('button', { name: /^(Chụp trang chữa bài Part \d|Mở Sổ tay đề này)$/ }).click();
+  await drawer.getByRole('button', { name: /^(Chụp câu sai Part \d|Mở Sổ tay đề này)$/ }).click();
   await expect(page).toHaveURL(/\/so-tay$/);
   await expect(page.getByRole('button', { name: /^Part 5 History note/ })).toHaveCount(2);
 });

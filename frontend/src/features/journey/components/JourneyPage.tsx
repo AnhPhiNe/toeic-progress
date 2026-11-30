@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
+import { markJourneyVisited } from '@/features/guide/lib/firstSteps';
+import { getActiveAccountId } from '@/shared/data/dataBundle';
 import type { MistakeEntry, StudySession, SuggestedTask, UserProfile } from '@/shared/types';
 import type { AdviceAction } from '../lib/attemptAdvice';
 import { fullTests } from '../lib/journeyData';
 import { ScoreTab } from './ScoreTab';
 import { PartsTab } from './PartsTab';
 import { TestsTab } from './TestsTab';
+import { ProgressTab } from './ProgressTab';
 import { TestDrawer } from './TestDrawer';
 import { PageTip } from '@/features/guide/PageTip';
 import './journey.css';
 
-type Tab = 'score' | 'parts' | 'tests';
+type Tab = 'score' | 'progress' | 'parts' | 'tests';
 
 interface Props {
   sessions: StudySession[];
@@ -26,11 +29,15 @@ interface Props {
   onAddSuggestion: (task: Omit<SuggestedTask, 'addedDate' | 'doneDate'>) => void;
   /** Open this test's detail with the advice block in view (from the result screen). */
   openRequest?: { id: string; nonce: number; advice?: boolean } | null;
+  /** Tiến bộ: review these cards now. */
+  onReviewCards: (cards: MistakeEntry[]) => void;
+  /** Tiến bộ: "Ôn từ hôm nay". */
+  onReviewWords: () => void;
   gear?: readonly string[];
 }
 
 /** Hành trình điểm (design/previews/mock-journey-score3.html J1, mock-journey-parts4.html, mock-journey-tabs.html). */
-export function JourneyPage({ sessions, mistakes, profile, today, initialTab = 'score', onOpenNotebook, onPractice, onEditSession, onDeleteSession, onOpenSessionLogger, onAddSuggestion, openRequest, gear }: Props) {
+export function JourneyPage({ sessions, mistakes, profile, today, initialTab = 'score', onOpenNotebook, onPractice, onEditSession, onDeleteSession, onOpenSessionLogger, onAddSuggestion, openRequest, onReviewCards, onReviewWords, gear }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab);
   useEffect(() => { setTab(initialTab); }, [initialTab]);
   const [openId, setOpenId] = useState<string | null>(openRequest?.id ?? null);
@@ -43,8 +50,9 @@ export function JourneyPage({ sessions, mistakes, profile, today, initialTab = '
     else onOpenNotebook(name, action.part ?? undefined);
   };
   const tests = useMemo(() => fullTests(sessions), [sessions]);
+  useEffect(() => { markJourneyVisited(getActiveAccountId()); }, []);
   const open = tests.find(s => s.id === openId) ?? null;
-  const tabs: Array<[Tab, string]> = [['score', 'Điểm số'], ['parts', 'Từng Part'], ['tests', 'Các đề']];
+  const tabs: Array<[Tab, string]> = [['score', 'Điểm số'], ['progress', 'Tiến bộ'], ['parts', 'Từng Part'], ['tests', 'Các đề']];
 
   return (
     <div className="rd jr-page">
@@ -52,13 +60,14 @@ export function JourneyPage({ sessions, mistakes, profile, today, initialTab = '
         <h1>Hành trình điểm</h1>
         <div className="jr-tabs" role="tablist" aria-label="Hành trình điểm">
           {tabs.map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+            <button key={id} type="button" role="tab" aria-selected={tab === id} data-guide={id === 'progress' ? 'journey-progress' : undefined} onClick={() => setTab(id)}>
               {label}{id === 'tests' && tests.length > 0 && <em>{tests.length}</em>}
             </button>
           ))}
         </div>
       </div>
-      {tab === 'score' && <ScoreTab sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onShowTests={() => setTab('tests')} onLog={onOpenSessionLogger} gear={gear} />}
+      {tab === 'score' && <ScoreTab sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onLog={onOpenSessionLogger} gear={gear} />}
+      {tab === 'progress' && <ProgressTab sessions={sessions} mistakes={mistakes} today={today} onReviewCards={onReviewCards} onReviewWords={onReviewWords} onOpenSessionLogger={onOpenSessionLogger} />}
       {tab === 'parts' && <PartsTab sessions={sessions} mistakes={mistakes} onOpenNotebook={onOpenNotebook} onPractice={onPractice} onOpenSessionLogger={onOpenSessionLogger} gear={gear} />}
       {tab === 'tests' && <TestsTab sessions={sessions} onOpenTest={openTest} onOpenSessionLogger={onOpenSessionLogger} />}
       <PageTip id="journey" ready={tests.length > 0} />

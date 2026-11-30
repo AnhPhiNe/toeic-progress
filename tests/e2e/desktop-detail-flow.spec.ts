@@ -12,16 +12,16 @@ test('a computer works through a test: Listening first, then the shot list; Part
   await expect(flow.getByRole('button', { name: 'Câu 3', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await skipListening(flow);
 
-  // The shot list comes from the wrong list: one Part 5 Tấm and one Part 6 group.
+  // The shot list comes from the wrong list: one Part 5 item and one Part 6 group.
   await expect(flow.getByRole('heading', { name: 'Chụp câu sai', exact: true })).toBeVisible();
-  await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 104–112', exact: true })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Part 5 · 2 câu', exact: true })).toBeVisible();
   await expect(flow.getByRole('button', { name: 'Nhóm 131–134', exact: true })).toBeVisible();
   await page.evaluate(() => { (window as Window & { __explainDelay?: number }).__explainDelay = 1500; });
   await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles([screenshot, screenshot]);
   await flow.getByRole('button', { name: /^Gửi Sóc đọc · Nhóm tiếp/ }).click();
   // The next item opens while Sóc reads; the screenshots go together, as they are, in one request.
   await expect(flow.getByRole('heading', { name: /^Nhóm 131–134/ })).toBeVisible();
-  await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 104–112, xong', exact: true })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Part 5 · 2 câu, xong', exact: true })).toBeVisible();
   const sent = await calls(page) as { questions: number[]; images: number; context: number; types: string[] }[];
   expect(sent.map(call => [call.questions, call.images, call.context, call.types])).toEqual([[[104, 112], 2, 0, ['image/png', 'image/png']]]);
 
@@ -39,9 +39,9 @@ test('a computer works through a test: Listening first, then the shot list; Part
   await flow.getByRole('group', { name: 'Đáp án', exact: true }).getByRole('button', { name: 'D', exact: true }).click();
 
   await flow.getByRole('button', { name: 'Lưu tất cả (2)', exact: true }).click();
-  // Back on the list: a toast and the ticked Tấm.
+  // Back on the list: a toast and the ticked Part 5 item.
   await expect(flow.getByText('Đã lưu 2 thẻ vào Sổ tay')).toBeVisible();
-  await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 104–112, xong', exact: true })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Part 5 · 2 câu, xong', exact: true })).toBeVisible();
   expect(await storedCard(page, 104)).toMatchObject({ userChoice: 'C', correctAnswer: '(A) accommodates', category: 'VOCABULARY_TRAP', explanation: { quickTip: TIP } });
   // Changing a key also invalidates the earlier rationale and its inferred reason.
   const q112 = await storedCard(page, 112);

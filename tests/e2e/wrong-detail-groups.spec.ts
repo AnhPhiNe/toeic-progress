@@ -90,7 +90,7 @@ test('screenshots too heavy for one request are made smaller on the device, and 
   const flow = await open(page);
   // Three ~3 MB PNGs: 9 MB is over the 8 MB a request takes.
   await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles([noisyPng(1000), noisyPng(1000), noisyPng(1000)]);
-  await flow.getByRole('button', { name: /^Gửi Sóc đọc · Tấm tiếp/ }).click();
+  await flow.getByRole('button', { name: /^Gửi Sóc đọc · (Nhóm|Mục) tiếp/ }).click();
   await flow.getByRole('button', { name: /^Soát 2 câu/ }).click({ timeout: 20000 });
   await expect(flow.getByText('Ảnh nặng nên Sóc đã thu nhỏ hoặc cắt ảnh trên máy trước khi gửi.')).toBeVisible();
   if (process.env.WD_SHOTS) await page.screenshot({ path: 'design/previews/img/build-wrong-detail-8-compressed-note-desktop.png' });

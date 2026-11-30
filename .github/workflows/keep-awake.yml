@@ -1,9 +1,9 @@
 name: keep-awake
 
-# Pings the backend /health so the Render free instance is less likely to sleep.
+# Pings the backend /health so the free host does not sleep (a Hugging Face Space sleeps after 48 h without visits).
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: GET /health
         env:
-          URL: ${{ vars.BACKEND_URL || 'https://toeic-progress-api.onrender.com' }}
+          URL: ${{ vars.BACKEND_URL || 'https://anhfeee-toeictracker.hf.space' }}
         run: |
           if curl -fsS --max-time 60 --retry 2 "${URL%/}/health"; then
             echo "backend is awake"

@@ -583,7 +583,7 @@ export function ResultImageButton({
             <div className="rdl-drop-t">
               <b>Chụp trang kết quả</b>
               <span>Sóc đọc điểm và các câu bạn sai, bạn khỏi gõ tay.</span>
-              <p className="rdl-drop-hint">{dragOver ? 'Thả ảnh vào đây để Sóc đọc ngay!' : 'Kéo thả ảnh vào đây, dán Ctrl+V hoặc dùng nút bên dưới'}</p>
+              <p className="rdl-drop-hint">{dragOver ? 'Thả ảnh vào đây để Sóc đọc ngay!' : 'Kéo thả ảnh vào đây, dán Ctrl+V hoặc bấm để chọn'}</p>
             </div>
           </div>
         </div>
@@ -759,7 +759,7 @@ export function ResultImageButton({
             <div className="rdl-toggles mt-2.5" role="group" aria-label="Tùy chọn đọc ảnh">
               <button type="button" disabled={busy} onClick={() => input.current?.click()} className="rdl-pill-sw">
                 <ImagePlus className="h-3.5 w-3.5 text-[var(--rd-pink-d)]" aria-hidden="true" />
-                <span>Chọn ảnh khác</span>
+                <span>Đổi ảnh</span>
               </button>
             </div>
           )}
@@ -772,6 +772,10 @@ export function ResultImageButton({
             maxAdd={stagingActive ? Math.max(0, MAX_RESULT_IMAGES - staged.length) : MAX_RESULT_IMAGES}
             onAddFiles={picked => handleIncomingFiles(picked)}
           />
+        </>
+      )}
+      {/* The manual path never depends on sign-in: guests can always type their score. */}
+      {desktop && !isTyping && dropzone && (<>
           {extraMenu && extraMenu.length > 0 && (
             extraMenu.length === 1 ? (
               <div className="rdl-alt-bar">
@@ -794,8 +798,7 @@ export function ResultImageButton({
               </div>
             )
           )}
-        </>
-      )}
+      </>)}
       {desktop && !isTyping && !needsSignIn && !dropzone && (
         <div className="rdg-more-wrap">
           <button

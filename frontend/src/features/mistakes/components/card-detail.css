@@ -74,6 +74,30 @@
 .cd-tip > :first-child { flex: none; }
 .cd-tip p { font-weight: 700; font-size: 15.5px; line-height: 1.45; color: #3d3a2e; white-space: pre-line; }
 .cd-tip b { font-weight: 900; color: #9a6200; }
+.cd-verdict { display: flex; gap: 12px; align-items: flex-start; border-radius: 20px; padding: 12px 16px 14px 10px; flex: none;
+  background: linear-gradient(180deg, #fff6dc, #fff); box-shadow: 0 0 0 2px #ffe39a; }
+.cd-verdict > :first-child { flex: none; }
+.cd-verdict > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 4px; }
+.cd-verdict p { font-weight: 800; font-size: 16px; line-height: 1.45; color: #3d3a2e; }
+.cd-verdict p b { font-weight: 900; background: #ffe08a; border-radius: 6px; padding: 0 4px; }
+.cd-trap { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 2px #ffd36b;
+  padding: 0 4px 0 11px; min-height: 34px; font-weight: 900; font-size: 13px; color: #8a5f00; align-self: flex-start; width: auto; max-width: 100%; }
+span.cd-trap { padding-right: 12px; }
+.cd-trap select { appearance: none; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a5f00' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+  font: inherit; color: inherit; padding: 6px 26px 6px 0; cursor: pointer; width: auto; min-width: 0; max-width: 100%; field-sizing: content; }
+.cd-trap:focus-within { box-shadow: 0 0 0 2px #d99a00; }
+.cd-full { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--rd-soft, #f6f8f6); border-radius: 14px;
+  padding: 10px 14px; min-height: 44px; font-weight: 900; font-size: 14.5px; color: #4d5850; cursor: pointer; }
+.cd-full svg { transition: transform .15s; }
+.cd-full[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cd-fullbody { display: flex; flex-direction: column; gap: 12px; }
+.cdp-allopts { align-self: flex-start; border: 0; background: none; padding: 2px 4px; min-height: 40px; font-weight: 900; font-size: 14px; color: #136fb3; cursor: pointer; }
+.cdp-ev { background: #fff; border-radius: 18px; box-shadow: 0 0 0 2px #efeae4; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.cdp-ev small { display: block; font-weight: 900; font-size: 12px; color: var(--rd-mut, #6f7a73); margin-bottom: 4px; }
+.cdp-ev-en { font-weight: 700; font-size: 15.5px; line-height: 1.55; }
+.cdp-ev-en mark { background: #fff3c4; box-shadow: 0 2px 0 #f2c84b; border-radius: 6px; padding: 1px 3px; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cdp-ev-vi { font-weight: 700; font-size: 14px; line-height: 1.45; color: var(--rd-mut, #6f7a73); margin-top: 6px; }
+.cdp-ev-open { align-self: flex-start; border: 0; background: none; padding: 4px 0; min-height: 36px; font-weight: 900; font-size: 13.5px; color: #136fb3; cursor: pointer; }
 .cd-sign { padding: 0 4px; }
 .cd-sign small, .cd-cap { display: block; font-weight: 900; font-size: 12.5px; letter-spacing: .3px; color: var(--rd-mut); margin-bottom: 4px; }
 .cd-sign p { font-weight: 700; font-size: 15px; line-height: 1.45; white-space: pre-line; }
@@ -195,3 +219,130 @@
 .cdp-foot .cd-link { align-self: center; font-size: 15px; color: #5c675f; }
 
 .cd-tip-bulb { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: #fff4d1; color: #c78600; flex: none; }
+
+/* Phone card · one scroll, no tabs (design/previews/phone-onescreen/clean.html).
+   Colour only on the picked/correct options and Sóc's verdict; reading parts sit on the page without frames. */
+.cd-blank.is-focus { color: var(--rd-pink-d); background: #fff0f3; border-color: var(--rd-pink); }
+.cdp.is-one { --cdp-link: #136fb3; background: #fbfaf7; }
+.cdp.is-one .cdp-head { gap: 4px; padding: 10px 6px 4px 4px; }
+.cdp.is-one .cdp-title { flex: 1; min-width: 0; }
+.cdp.is-one .cdp-head h2 { font-size: 17.5px; }
+.cdp-nav { display: flex; align-items: center; flex: none; }
+.cdp-nav button { width: 34px; height: 44px; border: 0; background: none; font-weight: 900; font-size: 20px; }
+.cdp-nav button:disabled { opacity: .3; cursor: default; }
+.cdp-nav span { font-weight: 900; font-size: 13px; color: var(--rd-mut); min-width: 26px; text-align: center; }
+.cdp.is-one .cdp-body { padding: 6px 20px 16px; gap: 16px; }
+.cdp.is-one .cdp-body .cd-q { font-size: 17px; line-height: 1.4; }
+.cdp .cdp-link, .cdp button.cdp-link { border: 0; background: none; padding: 0; min-height: 32px; font-weight: 800; font-size: 13.5px; color: var(--cdp-link); text-align: left; }
+.cdp.is-one button.cd-full { background: none; padding: 0; min-height: 32px; font-weight: 800; font-size: 13.5px; color: var(--cdp-link); }
+.cdp-cap { font-weight: 900; font-size: 13px; color: var(--rd-mut); margin-bottom: 6px; }
+.cdp-cap.is-ink { font-size: 14.5px; color: var(--rd-ink); }
+/* options: fill only */
+.cdp-opts { display: flex; flex-direction: column; gap: 8px; }
+.cdp-opts .cdp-link { padding-left: 4px; }
+.cdp.is-one .cd-opt { box-shadow: none; background: transparent; }
+.cdp.is-one .cd-opt.is-ans { background: #e9f7ec; box-shadow: none; }
+.cdp.is-one .cd-opt.is-pick { background: #fff0f3; box-shadow: none; }
+.cdp.is-one .cd-opt:not(.is-ans):not(.is-pick) { box-shadow: inset 0 0 0 1.5px var(--rd-line); }
+.cdp.is-one .cd-ot { font-size: 16px; min-height: 48px; }
+/* verdict: the one warm block, no frame */
+.cdp.is-one .cd-verdict { box-shadow: none; background: #fff4d6; }
+.cdp.is-one .cd-verdict p { font-size: 15px; }
+.cdp.is-one .cd-trap { box-shadow: none; background: none; padding: 0; min-height: 32px; }
+.cdp.is-one .cd-trap select { padding-left: 0; }
+/* reading parts: no frames */
+.cdp.is-one .cd-sign { background: none; box-shadow: none; padding: 0; }
+.cdp.is-one .cd-tip { background: none; padding: 0; }
+.cdp-evl { display: flex; flex-direction: column; gap: 12px; }
+.cdp-evl .cdp-cap { margin-bottom: -6px; }
+.cdp-evi p { font-weight: 700; font-size: 14.5px; line-height: 1.55; }
+.cdp-u { text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.cdp-vi { color: var(--rd-mut); font-size: 13.5px !important; line-height: 1.45 !important; margin-top: 3px; }
+.cdp-src { font-size: 12.5px !important; font-weight: 900 !important; color: var(--rd-mut); }
+.cdp-src .cdp-link { font-size: 12.5px !important; min-height: 28px; }
+.cdp-psg6 .cd-psg .psg-label { margin-top: 0; }
+.cdp-psg6 .cd-psg .psg-text, .cdp-whole .cd-psg .psg-text { font-size: 15px; line-height: 1.62; font-weight: 600; margin-bottom: 8px; }
+.cdp.is-one .cd-ev { background: none; box-shadow: none; border-bottom: 0; padding: 0; border-radius: 0;
+  text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.cdp.is-one .cd-ev-vi { border-left-width: 3px; background: none; padding: 2px 0 2px 10px; font-size: 13.5px; color: var(--rd-mut); }
+.cdp-whole { border-top: 2px solid var(--rd-line); padding-top: 14px; }
+/* words: chips */
+.cdp.is-one .cd-block .cd-cap { display: block; }
+.cdp.is-one .cd-words { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.cdp.is-one .cd-words li { min-height: 0; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); border-radius: 99px; padding: 3px 4px 3px 12px; gap: 6px; }
+.cdp.is-one .cd-wm { padding: 0; display: flex; align-items: baseline; gap: 6px; }
+.cdp.is-one .cd-wm b { display: inline; font-size: 14px; }
+.cdp.is-one .cd-wm em { display: inline; font-size: 13px; }
+.cdp.is-one .cd-words button { min-height: 32px; padding: 0 10px; border-radius: 99px; box-shadow: none; background: #f1f3ef; font-size: 12.5px; }
+.cdp.is-one .cd-words button.is-saved { background: var(--rd-green-l); box-shadow: none; }
+.cdp-blind { font-weight: 800; font-size: 13.5px; color: var(--rd-mut); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cdp-up { position: absolute; right: 18px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 2; border: 0; border-radius: 99px; background: #fff;
+  box-shadow: 0 0 0 1.5px var(--rd-line), 0 6px 16px rgba(0,0,0,.12); font-weight: 900; font-size: 13.5px; padding: 0 15px; min-height: 44px; }
+.cdp.is-one .cdp-foot { padding-top: 8px; }
+
+/* Desktop card · clean (design/previews/desktop-clean). Same language as the phone card: colour only on the
+   picked/correct options and Sóc's verdict; reading parts unframed; one link colour; one green action. */
+.cd.is-clean { --cd-link: #136fb3; }
+.cd.is-clean .cd-nav { background: none; box-shadow: none; }
+.cd.is-clean .cd-qcard, .cd.is-clean .cd-panel, .cd.is-clean .cd-pcard { background: none; box-shadow: none; border-radius: 0; }
+.cd.is-clean .cd-qcard { padding: 6px 4px 0 0; }
+.cd.is-clean .cd-cols { gap: 36px; }
+.cd.is-clean.is-reading .cd-pcard { border-right: 2px solid var(--rd-line); }
+.cd.is-clean .cd-phd { padding-left: 0; }
+.cd.is-clean .cd-pscroll { padding-left: 0; padding-right: 28px; }
+.cd.is-clean .cd-jump { background: none; padding: 0 4px; color: var(--cd-link); font-weight: 800; font-size: 14px; }
+.cd.is-clean .cd-jump:hover { background: none; transform: none; text-decoration: underline; }
+.cd.is-clean .cd-phd-count { background: none; padding: 0; color: var(--rd-mut); font-weight: 800; }
+/* options */
+.cd.is-clean .cd-opt { box-shadow: inset 0 0 0 1.5px var(--rd-line); background: transparent; }
+.cd.is-clean .cd-opt.is-ans { background: #e9f7ec; box-shadow: none; }
+.cd.is-clean .cd-opt.is-pick { background: #fff0f3; box-shadow: none; }
+/* question clues and evidence: a yellow underline instead of a filled box */
+.cd.is-clean .cd-qclue, .cd.is-clean .cd-sign p b { background: none; border-bottom: 0; padding: 0; color: inherit;
+  text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+.cd.is-clean .cd-ev { background: none; box-shadow: none; border-bottom: 0; padding: 0; border-radius: 0;
+  text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+.cd.is-clean .cd-ev.is-at { background: #fff4d6; box-shadow: none; border-radius: 4px; }
+.cd.is-clean .cd-ev-vi { background: none; border-left-width: 3px; padding: 2px 0 2px 10px; font-size: 14px; color: var(--rd-mut); }
+.cd.is-clean .cd-psg .cd-ev-row td, .cd.is-clean .cd-psg .cd-ev-row th { background: #fff8e6; }
+/* verdict: the one warm block, no frame */
+.cd.is-clean .cd-verdict { box-shadow: none; background: #fff4d6; }
+.cd.is-clean .cd-trap { box-shadow: none; background: none; padding: 0; min-height: 32px; }
+.cd.is-clean .cd-sign { padding: 0; }
+/* words: chips */
+.cd.is-clean .cd-words { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.cd.is-clean .cd-words li { min-height: 0; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); border-radius: 99px; padding: 3px 4px 3px 13px; gap: 6px; }
+.cd.is-clean .cd-wm { padding: 0; display: flex; align-items: baseline; gap: 6px; }
+.cd.is-clean .cd-wm b { display: inline; font-size: 14px; }
+.cd.is-clean .cd-wm em { display: inline; font-size: 13px; }
+.cd.is-clean .cd-words button { min-height: 32px; padding: 0 10px; border-radius: 99px; box-shadow: none; background: #f1f3ef; font-size: 12.5px; }
+.cd.is-clean .cd-words button.is-saved { background: var(--rd-green-l); box-shadow: none; }
+/* links */
+.cd.is-clean .cd-full { background: none; padding: 0; min-height: 32px; font-weight: 800; font-size: 14px; color: var(--cd-link); }
+/* action bar: the green button across the panel, small links under it */
+.cd.is-clean .cd-acts { flex-direction: column; align-items: stretch; gap: 6px; border-top-width: 2px; }
+.cd.is-clean .cd-done { width: 100%; min-height: 50px; white-space: nowrap; }
+.cd-acts-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.cd.is-clean .cd-acts-links .cd-link { min-height: 36px; padding: 0; font-weight: 800; font-size: 14px; }
+.cd.is-clean .cd-acts-links .cd-link[aria-pressed='true'] { color: var(--cd-link); }
+
+/* Trap chip reads as an editable pill ("🪤 Bẫy: … ✎"); the explain button leads on a card without a solution. */
+.cd.is-clean .cd-trap, .cdp.is-one .cd-trap { background: #fff; box-shadow: 0 0 0 1.5px #ffd36b; border-radius: 99px; padding: 0 4px 0 11px; min-height: 34px; }
+.cd-trap select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4z' fill='none' stroke='%238a5f00' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.rd-btn.cd-explain.is-main { border: 0; background: var(--rd-btn, var(--rd-green)); color: #fff; box-shadow: 0 4px 0 var(--rd-green-d); min-height: 50px; align-self: stretch; }
+
+/* Vocabulary loop on a card (design/previews/vocab-loop ①). Purple belongs to vocabulary only. */
+.cd-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cd-pick li { display: flex; align-items: center; gap: 8px; padding: 7px 7px 7px 14px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); min-height: 52px; }
+.cd-pick-w { flex: 1; min-width: 0; line-height: 1.25; }
+.cd-pick-w b { display: block; font-weight: 900; font-size: 15px; }
+.cd-pick-w em { display: block; font-style: normal; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
+.cd-pick-b { border: 0; border-radius: 12px; min-height: 38px; padding: 0 12px; font-weight: 900; font-size: 13px; background: #f1f3ef; color: #4d5850; white-space: nowrap; cursor: pointer; }
+.cd-pick-b.is-new { background: #f1ecff; color: #6a4fd0; }
+.cd-pick-b:hover { filter: brightness(.97); }
+.cd-pick li.is-learning { background: #f1ecff; box-shadow: none; }
+.cd-pick li.is-learning .cd-pick-w em { color: #6a5aa8; }
+.cd-pick li.is-known { opacity: .6; }
+.cd-pick-s { font-weight: 900; font-size: 12.5px; color: #6a4fd0; white-space: nowrap; }
+.cd-pick li.is-known .cd-pick-s { color: var(--rd-mut); }
+.cd-pick-undo { border: 0; background: none; font-weight: 800; font-size: 12.5px; color: #136fb3; min-height: 36px; padding: 0 6px; cursor: pointer; }

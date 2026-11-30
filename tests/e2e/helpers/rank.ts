@@ -68,6 +68,8 @@ export async function signIn(page: Page, initial: State, patch: Partial<DataBund
     contentType: 'application/javascript', body: `
       export const apiAvailable = true;
       export class ApiRequestError extends Error {}
+      export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
+      export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }
       export async function backendRequest(path, method = 'GET', body) {
         const response = await fetch('/__test/api' + path, { method, headers: { 'Content-Type': 'application/json' },
           body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) });

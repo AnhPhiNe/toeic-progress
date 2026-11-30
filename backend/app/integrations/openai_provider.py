@@ -46,7 +46,7 @@ def schema_issues(error: ValidationError) -> list[dict]:
     """Log only known field names/error codes, never source values or raw messages."""
     fields = set(OpenAIPasteOutput.model_fields) | {"label", "pos", "meaning", "quickTip", "translation",
         "questionType", "evidence", "paraphrase", "analysis", "keyVocabulary", "reason", "evidences", "passageLabel",
-        "text", "words", "word"}
+        "text", "words", "word", "verdict", "trap"}
     rules = {
         "Value error, AI options must have an A-D label and nonempty text": "option_labels",
         "Value error, AI option labels must be unique": "duplicate_option_labels",

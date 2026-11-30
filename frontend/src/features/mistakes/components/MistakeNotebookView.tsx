@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useCallback, useEffect, useId, useSyncExternalStore } from 'react';
+import { codeInMessage, openFeedback } from '@/shared/feedback/feedback';
 import { ImagePlus, MoreHorizontal, X, AlertCircle } from 'lucide-react';
 import type { MistakeEntry, ErrorCategory, StudySession } from '@/shared/types';
 import { ERROR_CATEGORY_LABELS } from '@/shared/types';
@@ -22,7 +23,7 @@ import { isDueForReview, canReview, reviewBatch } from '@/features/mistakes/lib/
 import { dueSummary } from '@/features/mistakes/lib/notebookSummary';
 import { dueFirst, matchesSearch } from '@/features/mistakes/lib/notebookSearch';
 import { questionSnippet } from '@/features/mistakes/lib/questionSnippet';
-import { loadMistakes } from '@/shared/data/storage';
+import { getTodayDateString, loadMistakes } from '@/shared/data/storage';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { mistakeTestName, testNameKey, uniqueTestNames } from '@/features/mistakes/lib/sourceTests';
 import { collectTestNames } from '@/shared/domain/testNames';
@@ -34,7 +35,11 @@ import './notebook.css';
 import './notebook-rd.css';
 import './capture-rd.css';
 import { MistakeDetail, categoryShort, rowReviewLabel } from './MistakeDetail';
-import { savedVocabulary, toggleSavedWord, withSavedWords, withoutSavedWord } from '@/features/mistakes/lib/savedWords';
+import { savedVocabulary, toggleSavedWord, withSavedWords } from '@/features/mistakes/lib/savedWords';
+import { withTrap } from '@/features/mistakes/lib/traps';
+import { clearWord, markKnown, markUnknown, wordStates, wordStatusOn } from '@/features/mistakes/lib/vocabReview';
+import { WordsTab } from './WordsTab';
+import type { WordDecision } from '@/features/mistakes/components/CardParts';
 import { SavedWordsFlashcard } from './SavedWordsFlashcard';
 import { Soc } from '@/shared/ui/soc/Soc';
 
@@ -60,13 +65,15 @@ interface MistakeNotebookViewProps {
   /** Empty notebook: log a Full Test, whose Reading wrong questions become cards */
   onOpenSessionLogger?: () => void;
   onStudyWords?: (count: number) => void;
+  /** Opens today's word review (vocabulary loop). */
+  onReviewWords?: () => void;
 }
 
 /** A wrong question created by logging a test, as opposed to a card the learner wrote in the notebook. */
 const fromLoggedTest = (mistake: MistakeEntry) => Boolean(mistake.sessionId) && mistake.questionNumber !== undefined;
 
 export function MistakeNotebookView({ mistakes, sessions = [], initialSourceNames, initialPart, createRequest, dueCount, onStartReview, onAddMistake, onAddMistakes,
-  onMarkMastered, onReopenCards, onDeleteMistake, onUpdateMistake, onStudyWords }: MistakeNotebookViewProps) {
+  onMarkMastered, onReopenCards, onDeleteMistake, onUpdateMistake, onStudyWords, onReviewWords }: MistakeNotebookViewProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPart, setSelectedPart] = useState<number | 'ALL'>(initialPart ?? 'ALL');
   // null: "Cần ôn" while something is due, otherwise "Tất cả" (as on phones).
@@ -120,12 +127,14 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
       notify('Đã khôi phục thẻ');
     } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa khôi phục được thẻ.', true); }
   };
-  const markMastered = (id: string) => {
+  /** False when the card could not be saved (the card stays open so the learner can retry). */
+  const markMastered = (id: string): boolean => {
     try {
       onMarkMastered(id);
       const saved = loadMistakes().find(mistake => mistake.id === id);
       if (saved?.status === 'MASTERED' && canReview(saved)) notify('Đã chuyển sang Đã thuộc');
-    } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa lưu được trạng thái thẻ.', true); }
+      return true;
+    } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa lưu được trạng thái thẻ.', true); return false; }
   };
   const closeEntry = useCallback(() => { setEntry(undefined); setManualOpen(false); setManualInitialRaw(''); setReusedReading(null); setSessionSource(undefined); }, []);
   /** Computers: a new card starts from a screenshot (`entry === null` opens the capture dialog); phones keep the old form. */
@@ -239,18 +248,11 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
   };
 
   const savedWordsList = useMemo(() => savedVocabulary(sourcedMistakes), [sourcedMistakes]);
-  const removeSavedWordEverywhere = (word: string) => {
-    try {
-      for (const m of mistakes) {
-        if (m.deletedAt) continue;
-        const next = withoutSavedWord(m, word);
-        if (next !== m) onUpdateMistake(next, m);
-      }
-      notify(`Đã bỏ lưu từ "${word}"`);
-    } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa bỏ lưu được từ.', true); }
-  };
+  const wordCount = useMemo(() => wordStates(sourcedMistakes).size, [sourcedMistakes]);
+  const hasWords = wordCount > 0;
 
   useSyncExternalStore(subscribeExplanations, explanationsVersion);
+  const vocabStates = wordStates(mistakes);
   const cardProps = (mistake: (typeof sourcedMistakes)[number]) => ({
     mistake,
     onReview: () => onStartReview([mistake.id]),
@@ -287,6 +289,22 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
       if (!fitsSyncPayload(next)) { notify('Thẻ đã quá dài để lưu thêm từ. Hãy rút gọn ghi chú hoặc bỏ bớt từ đã lưu.', true); return; }
       try { onUpdateMistake(next, latest); }
       catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa cập nhật được từ đã lưu.', true); }
+    },
+    onWord: (word: string, decision: WordDecision) => {
+      const latest = mistakes.find(value => value.id === mistake.id) ?? mistake;
+      const next = decision === 'unknown' ? markUnknown(latest, word, getTodayDateString()) : decision === 'known' ? markKnown(latest, word) : clearWord(latest, word);
+      if (next === latest) return;
+      if (!fitsSyncPayload(next)) { notify('Thẻ đã quá dài để lưu thêm từ.', true); return; }
+      try { onUpdateMistake(next, latest); }
+      catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa lưu được lựa chọn từ.', true); }
+    },
+    wordStatus: (word: string) => wordStatusOn(mistakes.find(value => value.id === mistake.id) ?? mistake, word, vocabStates),
+    onSetTrap: (code: string) => {
+      const latest = mistakes.find(value => value.id === mistake.id) ?? mistake;
+      const next = withTrap(latest, code);
+      if (next === latest) return;
+      try { onUpdateMistake(next, latest); }
+      catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa đổi được loại bẫy.', true); }
     }
   });
 
@@ -297,6 +315,7 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
         {feedback && <div key={feedback.id} className={`notebook-feedback ${feedback.error ? 'is-error' : ''}`}>
           {feedback.error ? <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> : <SuccessMark />}
           <p className="min-w-0 flex-1 text-sm font-semibold">{feedback.message}</p>
+          {feedback.error && <button type="button" className="fbk-report" onClick={() => openFeedback({ kind: 'bug', code: codeInMessage(feedback.message) ?? undefined })}>Báo lỗi này</button>}
           {feedback.undo && feedback.owner === getActiveAccountId() && <button type="button" onClick={undoDelete}
             className="min-h-11 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-extrabold text-blue-700 underline dark:text-blue-300">Hoàn tác</button>}
           <button type="button" aria-label="Đóng thông báo" onClick={() => setFeedback(null)} className="flex min-h-9 min-w-9 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-4 w-4" aria-hidden="true" /></button>
@@ -418,45 +437,19 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
       <div className="nb-top">
         <div><h1>Sổ tay</h1>{!empty && <p>Câu sai Sóc gom từ các trang chữa bài bạn chụp.</p>}</div>
         <div className="nb-topr">
-          {savedWordsList.length > 0 && (
+          {hasWords && (
             <div className="nb-tabs" role="tablist" aria-label="Sổ tay">
               <button type="button" role="tab" aria-selected={nbTab === 'mistakes'} onClick={() => setNbTab('mistakes')}>Câu sai<em>{listedMistakes.length}</em></button>
-              <button type="button" role="tab" aria-selected={nbTab === 'words'} onClick={() => setNbTab('words')}>Từ đã lưu<em>{savedWordsList.length}</em></button>
+              <button type="button" role="tab" aria-selected={nbTab === 'words'} onClick={() => setNbTab('words')}>Từ vựng<em>{wordCount}</em></button>
             </div>
           )}
           <PageTip id="notebook" ready={!empty} />
-          {!empty && <button type="button" className="rd-btn rd-btn--pink nb-cam" data-guide="notebook" onClick={openCreate}><span aria-hidden="true">📸</span> Chụp trang chữa bài</button>}
+          {!empty && <button type="button" className="rd-btn rd-btn--pink nb-cam" data-guide="notebook" onClick={openCreate}><span aria-hidden="true">📸</span> Chụp câu sai</button>}
         </div>
       </div>
 
-      {nbTab === 'words' && savedWordsList.length > 0 ? (
-        <section className="nb-words" aria-label="Từ đã lưu từ các câu sai">
-          <div className="nb-words-head">
-            <div>
-              <h2>{savedWordsList.length} từ cần nhớ</h2>
-              <p>Các từ bạn đã bấm “+ Ôn” trong thẻ câu sai. Bấm vào thẻ gốc để xem lại ngữ cảnh trong đề.</p>
-            </div>
-            <div className="nb-words-acts">
-              <button type="button" className="rd-btn rd-btn--pink" onClick={() => setFlashcardOpen(true)}>Ôn {savedWordsList.length} từ</button>
-              <button type="button" className="nb-ghost" onClick={() => setNbTab('mistakes')}>← Về danh sách câu sai</button>
-            </div>
-          </div>
-          <ul className="nb-words-list">
-            {savedWordsList.map(item => (
-              <li key={item.word.toLowerCase()}>
-                <div className="nb-w-main">
-                  <b lang="en">{item.word}</b>
-                  {item.meaning && <span>{item.meaning}</span>}
-                </div>
-                <button type="button" className="nb-w-card" onClick={() => setDetailId(item.cardId)}>
-                  <span className={'nb-part p' + item.part}>Part {item.part}</span>
-                  <span>{item.questionNumber ? `Câu ${item.questionNumber}` : 'Xem thẻ'} ›</span>
-                </button>
-                <button type="button" className="nb-w-rm" aria-label={`Bỏ lưu ${item.word}`} onClick={() => removeSavedWordEverywhere(item.word)}>Bỏ lưu</button>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {nbTab === 'words' && hasWords ? (
+        <WordsTab mistakes={sourcedMistakes} today={getTodayDateString()} onReview={() => onReviewWords?.()} onOpenCard={setDetailId} />
       ) : empty ? (
         <NotebookEmpty onCapture={openCreate} onManual={() => openManual()} />
       ) : (
@@ -466,11 +459,11 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
               {reviewCount > 0 ? <>
                 <h2>{reviewCount} câu đến hạn ôn hôm nay</h2>
                 <p>{topPart ? `Nhiều nhất Part ${topPart} · ` : ''}~{Math.max(1, Math.round(batch.count * 0.8))} phút · Đã thuộc {stats.mastered}/{stats.total} câu</p>
-                <button type="button" className="rd-btn" onClick={() => onStartReview(activeFilterCount ? dueList.map(m => m.id) : undefined, batch.count)}>Ôn {batch.count} câu{batch.rest ? ` · còn ${batch.rest}` : ''}</button>
+                <button type="button" className="rd-btn" data-guide="notebook-review" onClick={() => onStartReview(activeFilterCount ? dueList.map(m => m.id) : undefined, batch.count)}>Ôn {batch.count} câu{batch.rest ? ` · còn ${batch.rest}` : ''}</button>
               </> : <>
                 <h2>Hôm nay không có câu nào đến hạn</h2>
                 <p>Đã thuộc {stats.mastered}/{stats.total} câu. Sóc sẽ nhắc khi tới lúc ôn lại — có trang chữa bài mới thì chụp vào đây nhé.</p>
-                <button type="button" className="rd-btn" onClick={openCreate}>Chụp trang chữa bài</button>
+                <button type="button" className="rd-btn" onClick={openCreate}>Chụp câu sai</button>
               </>}
             </div>
             <Soc state={reviewCount > 0 ? 'idle' : 'cheerC'} size={154} className="nb-hsoc" />

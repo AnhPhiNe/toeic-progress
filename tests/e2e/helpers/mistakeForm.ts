@@ -40,7 +40,7 @@ export async function openManualForm(page: Page) {
     } else {
       await page.evaluate(() => localStorage.setItem('toeic.capture.tipsSeen', '1'));
       await openRecordSheet(page, 'mistake');
-      await captureMore(page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true }), 'Tự gõ một câu');
+      await captureMore(page.getByRole('dialog', { name: 'Chụp câu sai', exact: true }), 'Tự gõ một câu');
     }
   } else {
     const direct = page.getByRole('button', { name: /Tự gõ một câu$/i }).first();

@@ -20,8 +20,8 @@ test('answers typed by hand before a screenshot win over what the screenshot sho
   await page.evaluate(() => { Object.assign(window, { __pageDelay: 800 }); });
   await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(screenshot);
   await flow.getByRole('button', { name: /^Gửi Sóc đọc · Nhóm tiếp/ }).click();
-  await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 104–112, Sóc đang đọc', exact: true })).toBeVisible();
-  await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 104–112, xong', exact: true })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Part 5 · 2 câu, Sóc đang đọc', exact: true })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Part 5 · 2 câu, xong', exact: true })).toBeVisible();
   await flow.getByRole('button', { name: 'Soát 2 câu', exact: true }).click();
   // The learner's own letters stay; the explanation was written for the screenshot's choice, so it is not offered.
   await flow.getByRole('button', { name: 'Mở câu 104', exact: true }).click();

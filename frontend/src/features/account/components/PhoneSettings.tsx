@@ -7,7 +7,7 @@ import { profileDisplayName } from '@/app/components/profileInitials';
 import { goalLabel } from '@/features/today/lib/goalSetup';
 import { daysUntil as localDaysUntil } from '@/features/journey/lib/scoreJourney';
 import { getTodayDateString } from '@/shared/data/storage';
-import { LegalLinks } from '@/features/public-pages/components/LegalLinks';
+import { EtsNote, LegalLinks } from '@/features/public-pages/components/LegalLinks';
 import { DateField } from '@/shared/components/DateField';
 import { SettingsGoalEditor } from './SettingsGoalEditor';
 import './account.css';
@@ -114,6 +114,7 @@ export function PhoneSettings({ profile, syncLabel, syncTone = 'local', editing,
         {signOutAction}
         {dataNotice && <div className="mt-3 space-y-3">{dataNotice}</div>}
         <LegalLinks className="st-ph__legal" />
+        <EtsNote className="st-ph__ets" />
       </section>
 
       {editing === 'targetScore' && <SettingsGoalEditor phone profile={profile} onSaveField={onSaveField} onClose={() => setEditing(null)} />}

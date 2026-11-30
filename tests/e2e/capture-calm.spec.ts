@@ -79,7 +79,10 @@ test('desktop: quick buttons stay visible under the zone and Cách khác holds t
   const flow = await openSeven(page);
   await flow.getByRole('button', { name: 'Nhóm 149–150', exact: true }).click();
   await expect(flow.getByRole('heading', { name: 'Nhóm 149–150', level: 3 })).toBeVisible();
-  for (const name of [/^Dán ảnh vừa chụp/, /^Tự nhận ảnh mới/, /^Chọn ảnh/]) await expect(flow.getByRole('button', { name })).toBeVisible();
+  // One switch for the screenshot folder and one pick button in the empty zone (design/previews/capture-flow-v4 D1).
+  await expect(flow.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
+  await expect(flow.getByRole('button', { name: 'Chọn ảnh từ máy' }).first()).toBeVisible();
+  await expect(flow.getByRole('button', { name: /^Dán ảnh vừa chụp|^Tự nhận ảnh mới/ })).toHaveCount(0);
   await expect(flow.getByRole('button', { name: /^Ảnh giấy/ })).toHaveCount(0);
   // Part 7: two zones, the primary waits for the question photos.
   await expect(flow.getByText('Đoạn văn', { exact: true })).toBeVisible();
@@ -111,7 +114,7 @@ test('phone: the bottom primary is always the action that works now', async ({ p
   await expect(bar.getByRole('button', { name: /^Chụp hoặc chọn ảnh/ })).toBeVisible();
   await shot(page, '2a-part5-trong-phone');
   await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(files(2));
-  await expect(bar.getByRole('button', { name: /^Gửi Sóc đọc · Tấm tiếp/ })).toBeVisible();
+  await expect(bar.getByRole('button', { name: /^Gửi Sóc đọc · Nhóm tiếp/ })).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Chụp tiếp', exact: true })).toBeVisible();
   // The outlined button sits 16px below the primary.
   const gap = await bar.evaluate(node => {
@@ -163,12 +166,11 @@ test('Ghi điểm: "Lưu điểm" appears only after Sóc has read the photo; qu
   await page.reload();
   await openScoreLogger(page);
   const form = page.getByRole('dialog', { name: 'Ghi điểm', exact: true });
-  await expect(form.getByRole('button', { name: 'Chọn ảnh', exact: true })).toBeVisible();
+  await expect(form.getByRole('button', { name: /^Dán ảnh kết quả/ })).toBeVisible();
   await expect(form.getByRole('button', { name: 'Lưu điểm', exact: true })).toHaveCount(0);
   await shot(page, '6a-ghi-diem-desktop');
-  for (const name of [/^Dán ảnh vừa chụp/, /^Tự nhận ảnh mới/, /^Không có ảnh\? Tự nhập tay/]) {
-    await expect(form.getByRole('button', { name })).toBeVisible();
-  }
+  await expect(form.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
+  await expect(form.getByRole('button', { name: /^Không có ảnh\? Tự nhập tay/ })).toBeVisible();
   await expect(form.getByRole('button', { name: /^Phiếu tô giấy/ })).toHaveCount(0);
   await shot(page, '6b-ghi-diem-cach-khac-desktop');
   await form.getByLabel('Ảnh kết quả', { exact: true }).setInputFiles(pageTopPng());
@@ -188,8 +190,8 @@ for (const size of [DESKTOP, PHONE]) {
     await inputQ.setInputFiles(flatPng(500, 700));
     await shot(page, `2g-anh-mo-${kind}`);
     await flow.getByRole('button', { name: 'Vẫn gửi', exact: true }).first().click();
-    await expect(flow.getByRole('button', { name: /^Tấm 1 · câu 103–112, xong/ })).toBeVisible({ timeout: 10000 });
-    await flow.getByRole('button', { name: /^Tấm 2/ }).click();
+    await expect(flow.getByRole('button', { name: /^Part 5 · 4 câu/ })).toBeVisible({ timeout: 10000 });
+    await flow.getByRole('button', { name: /^Part 5/ }).click();
     await expect(flow.getByText(/Còn thiếu câu/).first()).toBeVisible();
     await inputQ.setInputFiles(files(1));
     await shot(page, `2f-con-thieu-${kind}`);
@@ -201,7 +203,7 @@ for (const size of [DESKTOP, PHONE]) {
     const inputQ = flow.getByLabel('Ảnh câu hỏi', { exact: true });
     await inputQ.setInputFiles(files(1));
     await send(flow).click();
-    await expect(flow.getByRole('button', { name: /^Tấm 1 · câu 103–112, xong/ })).toBeVisible({ timeout: 10000 });
+    await expect(flow.getByRole('button', { name: /^Part 5 · 4 câu/ })).toBeVisible({ timeout: 10000 });
     await flow.getByRole('button', { name: /^Nhóm 135–138/ }).click();
     await inputQ.setInputFiles(files(1));
     await send(flow).click();
@@ -244,8 +246,8 @@ for (const size of [DESKTOP, PHONE]) {
     await seedTests(page, [{ id: 's1', name: TEST, wrong: WRONG }]);
     await page.evaluate(() => localStorage.setItem('toeic.capture.tipsSeen', '1'));
     await page.goto('/so-tay');
-    await page.getByRole('button', { name: phone ? /Chụp$/ : /Chụp trang chữa bài/ }).first().click();
-    const capture = page.getByRole('dialog', { name: 'Chụp trang chữa bài', exact: true });
+    await page.getByRole('button', { name: phone ? /Chụp$/ : /Chụp câu sai/ }).first().click();
+    const capture = page.getByRole('dialog', { name: 'Chụp câu sai', exact: true });
     await shot(page, `7-so-tay-trong-${kind}`);
     if (phone) {
       await expect(capture.getByRole('button', { name: /^Chụp hoặc chọn ảnh/ }).last()).toBeVisible();
@@ -265,17 +267,20 @@ for (const size of [DESKTOP, PHONE]) {
       await capture.getByRole('button', { name: 'Thêm lựa chọn', exact: true }).click();
       await expect(page.getByRole('dialog', { name: 'Thêm lựa chọn' }).getByRole('button', { name: /^Tự gõ một câu/ })).toBeVisible();
     } else {
-      for (const name of [/^Dán ảnh vừa chụp/, /^Tự nhận ảnh mới/, /^Chọn ảnh/]) await expect(capture.getByRole('button', { name })).toBeVisible();
+      await expect(capture.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
+      await expect(capture.getByRole('button', { name: 'Chọn ảnh từ máy' }).first()).toBeVisible();
       await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc', exact: true })).toBeDisabled();
       await capture.getByRole('button', { name: 'Part 7 · Đọc hiểu', exact: true }).click();
       await capture.getByRole('button', { name: /^Nhóm 186–190/ }).click();
       await capture.getByLabel('Ảnh đoạn văn', { exact: true }).setInputFiles(files(2));
       await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc', exact: true })).toBeDisabled();
       await capture.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(files(1));
-      await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc', exact: true })).toBeEnabled();
+      // Groups left after this one: the main step reads it in the background and opens the next group.
+      await expect(capture.getByRole('button', { name: 'Gửi Sóc đọc · nhóm tiếp ›', exact: true })).toBeEnabled();
+      await expect(capture.getByRole('button', { name: 'Gửi & xem kết quả', exact: true })).toBeEnabled();
       await shot(page, `7-so-tay-san-sang-${kind}`);
       await capture.getByRole('button', { name: /^Cách khác/ }).click();
-      for (const name of ['Tự gõ một câu', 'Gửi & chụp tiếp']) await expect(capture.getByRole('menuitem', { name: new RegExp(`^${name}`) })).toBeVisible();
+      await expect(capture.getByRole('menuitem', { name: /^Tự gõ một câu/ })).toBeVisible();
     }
   });
 }

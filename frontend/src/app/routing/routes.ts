@@ -3,7 +3,7 @@ import type { NavTabId } from '@/shared/types';
 export const TAB_PATHS: Record<NavTabId, string> = {
   dashboard: '/', 'exam-mode': '/luyen-toc-do',
   history: '/lich-su', analytics: '/phan-tich', mistakes: '/so-tay',
-  resources: '/quy-doi', awards: '/ho-so-soc', league: '/xep-hang', guide: '/cach-dung'
+  resources: '/quy-doi', awards: '/ho-so-soc', league: '/xep-hang', guide: '/cach-dung', plans: '/goi'
 };
 
 export function tabFromPath(path: string): NavTabId {

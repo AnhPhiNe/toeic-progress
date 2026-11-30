@@ -1,0 +1,195 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Giai đoạn 1 · AI gọn + từ vựng · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#6f7a73;--line:#e6e9e6;--soft:#f6f8f6;
+--green:#46b35a;--green-d:#2f8a42;--green-l:#e7f6ea;--gold:#ffc83d;--gold-d:#d99a00;--gold-l:#fff6dc;
+--violet:#a78bfa;--violet-d:#7c5ce0;--violet-l:#f1ecff;--pink:#ff7a9c;--pink-d:#d6416a;--pink-l:#ffeef2;
+--blue:#1c8fe3;--blue-d:#136fb3;--blue-l:#e6f3fd;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:32px;display:flex;flex-direction:column;gap:22px}
+h1{font-weight:900;font-size:26px;letter-spacing:-.6px}
+.intro{font-weight:700;color:var(--mut);max-width:1100px;line-height:1.5}
+.frames{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.lbl{font-weight:900;font-size:15px;color:#5e6962}
+.lbl small{display:block;font-weight:700;font-size:13px;color:var(--mut);max-width:375px;line-height:1.4}
+.phone{width:375px;height:780px;background:#fbfaf7;border-radius:36px;box-shadow:0 0 0 10px #2f3a33,0 20px 50px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:18px 18px 10px}
+.top .back{width:40px;height:40px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px var(--line);display:grid;place-items:center;font-weight:900}
+.top b{font-weight:900;font-size:17px}
+.tag{margin-left:auto;font-weight:900;font-size:12.5px;padding:5px 10px;border-radius:99px;background:var(--violet-l);color:var(--violet-d)}
+.body{flex:1;overflow:hidden;padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:22px;box-shadow:0 0 0 2px #efeae4;padding:16px}
+.q{font-weight:800;font-size:16.5px;line-height:1.45}
+.q u{text-decoration:none;border-bottom:3px solid var(--ink);padding:0 14px}
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;box-shadow:0 0 0 2px var(--line);font-weight:800;font-size:15px}
+.opt .lt{width:26px;height:26px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.opt.ans{background:var(--green-l);box-shadow:0 0 0 2px #a9deb2}.opt.ans .lt{background:var(--green);color:#fff}
+.opt.pick{background:var(--pink-l);box-shadow:0 0 0 2px #ffc2d1}.opt.pick .lt{background:var(--pink);color:#fff}
+.opt small{margin-left:auto;font-weight:700;color:var(--mut);font-size:12.5px}
+.verdict{border-radius:22px;background:linear-gradient(180deg,#fff6dc,#fff);box-shadow:0 0 0 2px #ffe39a;padding:15px 16px;display:flex;gap:12px}
+.soc{width:44px;height:44px;border-radius:50%;background:#ffe1b8;flex:none;display:grid;place-items:center;font-size:24px}
+.verdict h4{font-weight:900;font-size:16px;line-height:1.38}
+.verdict p{font-weight:700;font-size:13.5px;color:#5e5a49;margin-top:6px;line-height:1.45}
+.verdict mark{background:#ffe08a;border-radius:5px;padding:0 3px;color:inherit}
+.trap{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 11px;border-radius:99px;background:#fff;box-shadow:0 0 0 2px #ffd36b;font-weight:900;font-size:12.5px;color:#9a6a00}
+.more{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--soft);font-weight:900;font-size:14.5px;color:#4d5850}
+.more span{font-weight:700;color:var(--mut);font-size:13px}
+.passage{font-weight:700;font-size:14.5px;line-height:1.55;color:#4d5850}
+.passage .dim{color:#a6aea8}
+.passage mark{background:#dff1ff;box-shadow:0 0 0 2px #b9defa;border-radius:6px;padding:1px 3px;color:var(--ink);font-weight:800}
+.fold{font-weight:900;font-size:13px;color:var(--blue-d);margin-top:8px}
+.tr{font-weight:700;font-size:13.5px;color:var(--mut);margin-top:6px;line-height:1.45}
+.sec{font-weight:900;font-size:13.5px;color:var(--mut);letter-spacing:.2px}
+.words{display:flex;flex-direction:column;gap:8px}
+.w{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.w b{font-weight:900;font-size:15.5px;display:block}.w span{font-weight:700;font-size:13px;color:var(--mut);display:block}.w>div:first-child{min-width:0}
+.w span::before{content:''}
+.w .acts{margin-left:auto;display:flex;gap:6px}
+.pill{white-space:nowrap;border:0;font-family:var(--font);font-weight:900;font-size:12.5px;padding:8px 10px;border-radius:12px;background:var(--soft);color:#4d5850;min-height:36px}
+.pill.new{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-d)}
+.w.on{background:var(--green-l);box-shadow:0 0 0 2px #a9deb2}
+.w.on .pill.new{background:#fff;color:var(--green-d);box-shadow:0 0 0 2px #a9deb2}
+.hint{font-weight:700;font-size:12.5px;color:var(--mut);text-align:center}
+.btn{display:flex;align-items:center;justify-content:center;border:0;border-radius:16px;padding:14px;font-family:var(--font);font-weight:900;font-size:16px;background:var(--b,var(--green));color:#fff;box-shadow:0 5px 0 var(--bd,var(--green-d));min-height:52px;width:100%}
+.btn.white{--b:#fff;--bd:var(--line);color:var(--ink);box-shadow:0 0 0 2px var(--line),0 5px 0 var(--line)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.prog{display:flex;align-items:center;gap:10px;padding:0 18px 6px;font-weight:900;font-size:13px;color:var(--mut)}
+.prog .bar{flex:1;height:8px;border-radius:9px;background:#eceeea;overflow:hidden}.prog .bar i{display:block;width:35%;height:100%;background:var(--violet)}
+/* word card */
+.wc{border-radius:26px;background:#fff;box-shadow:0 0 0 2px #e3dcff,0 6px 0 #e3dcff;padding:20px 18px;display:flex;flex-direction:column;gap:12px}
+.wc.front{align-items:center;justify-content:center;text-align:center;flex:1}
+.wc .word{font-weight:900;font-size:34px;letter-spacing:-.6px}
+.ipa{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--mut)}
+.spk{width:38px;height:38px;border-radius:12px;background:var(--violet-l);color:var(--violet-d);display:grid;place-items:center;font-size:17px;box-shadow:0 3px 0 #ddd2ff}
+.ctx{font-weight:700;font-size:14.5px;line-height:1.5;color:#4d5850;background:var(--soft);border-radius:14px;padding:10px 12px}
+.ctx mark{background:#efe8ff;color:var(--violet-d);font-weight:900;border-radius:5px;padding:0 3px}
+.ctx small{display:block;font-size:12px;color:var(--mut);margin-top:4px;font-weight:800}
+.mean{font-weight:900;font-size:19px}
+.mean small{font-weight:800;font-size:13px;color:var(--mut);margin-left:6px}
+.para{display:flex;gap:6px;flex-wrap:wrap}
+.para span{padding:6px 10px;border-radius:11px;font-weight:900;font-size:13.5px;background:var(--green-l);color:var(--green-d)}
+.para span.no{background:var(--pink-l);color:var(--pink-d)}
+.kv{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13.5px;color:#4d5850}
+.kv b{font-weight:900;color:var(--ink)}
+/* progress */
+.trow{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.trow .h{display:flex;align-items:center;font-weight:900;font-size:14.5px}
+.trow .h span{margin-left:auto;font-size:13px}
+.down{color:var(--green-d)}.up{color:var(--pink-d)}.flat{color:var(--mut)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:30px}
+.bars i{flex:1;border-radius:5px 5px 2px 2px;background:#ffd0dc}
+.bars i.l{background:var(--pink)}
+.trow small{font-weight:700;font-size:12px;color:var(--mut)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat3 div{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--line);padding:10px;text-align:center}
+.stat3 b{display:block;font-weight:900;font-size:22px}
+.stat3 span{font-weight:800;font-size:12px;color:var(--mut)}
+.cmp{background:#fff;border-radius:20px;padding:16px 18px;max-width:1100px;font-weight:700;font-size:14px;line-height:1.55}
+.cmp table{border-collapse:collapse;width:100%;margin-top:6px}.cmp td,.cmp th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{font-weight:900}
+</style></head><body>
+<h1>Giai đoạn 1 · AI gọn lại, xoay quanh bẫy và từ vựng</h1>
+<p class="intro">Part 5/6: một câu kết luận + tên bẫy (chọn từ danh sách cố định). Part 7: câu bằng chứng + từ quyết định đúng sai, người học bấm “Chưa biết” / “Biết rồi”. Từ “Chưa biết” thành thẻ từ (nghĩa, họ từ, paraphrase, collocation, IPA + nghe, câu gốc) và được ôn lặp lại ngắt quãng. Không còn ôn lại nguyên câu cũ.</p>
+
+<div class="frames">
+
+<!-- 1 · Part 5 -->
+<div class="col"><div class="lbl">① Part 5 · lời giải ngắn<small>Một khối Sóc duy nhất: kết luận + bẫy. Tên bẫy là nhãn cố định để sau này gom thống kê và sinh câu luyện.</small></div>
+<div class="phone"><div class="top"><div class="back">‹</div><b>Câu 112</b><span class="tag">Part 5</span></div>
+<div class="body">
+<div class="card"><p class="q">The new policy will take effect <u></u> the board approves it.</p>
+<div class="opts"><div class="opt"><span class="lt">A</span>during</div><div class="opt ans"><span class="lt">B</span>once<small>liên từ</small></div><div class="opt pick"><span class="lt">C</span>despite<small>giới từ</small></div><div class="opt"><span class="lt">D</span>whereas<small>liên từ</small></div></div></div>
+<div class="verdict"><div class="soc">🐿️</div><div><h4>Sau chỗ trống là <mark>cả một mệnh đề</mark> → cần liên từ. “Despite” chỉ đi với danh từ.</h4><span class="trap">🪤 Liên từ hay giới từ</span></div></div>
+<div class="sec">Từ trong câu này</div>
+<div class="words"><div class="w"><div><b>take effect</b> <span>có hiệu lực</span></div><div class="acts"><button class="pill">Biết rồi</button><button class="pill new">Chưa biết</button></div></div></div>
+<div class="more">Xem lời giải đầy đủ <span>dịch · 4 đáp án ›</span></div>
+<div class="btns"><button class="btn white">Câu trước</button><button class="btn">Câu sau</button></div>
+</div></div></div>
+
+<!-- 2 · Part 7 -->
+<div class="col"><div class="lbl">② Part 7 · bằng chứng + chọn từ<small>Đoạn văn gập lại. Ưu tiên từ vựng; “Vì sao sai?” một dòng, bấm mới mở. Đơn và kép/ba giống nhau.</small></div>
+<div class="phone"><div class="top"><div class="back">‹</div><b>Câu 168</b><span class="tag">Part 7 · đoạn đơn</span></div>
+<div class="body">
+<div class="card"><p class="q" style="font-size:15.5px">What is true about Ms. Lee’s order?</p>
+<div class="opts"><div class="opt pick"><span class="lt">A</span>It has been cancelled.</div><div class="opt ans"><span class="lt">B</span>It will arrive later than planned.</div></div></div>
+<div class="card"><p class="passage"><span class="dim">…we regret to inform you that </span><mark>the shipment has been postponed until further notice.</mark></p>
+<p class="tr">Lô hàng đã bị hoãn cho đến khi có thông báo mới.</p><p class="fold">Xem cả đoạn ›</p></div>
+<div class="sec">Từ quyết định câu này · bấm từ bạn chưa biết</div>
+<div class="words">
+<div class="w on"><div><b>postponed</b> <span>bị hoãn</span></div><div class="acts"><button class="pill new">✓ Đã thêm</button></div></div>
+<div class="w"><div><b>further notice</b> <span>thông báo mới</span></div><div class="acts"><button class="pill">Biết rồi</button><button class="pill new">Chưa biết</button></div></div>
+<div class="w"><div><b>later than planned</b> <span>trễ hơn dự kiến</span></div><div class="acts"><button class="pill">Biết rồi</button><button class="pill new">Chưa biết</button></div></div>
+</div>
+<p class="hint">Từ khác? Tô chữ trong đoạn văn để thêm.</p>
+<div class="more">🐿️ Vì sao sai? <span>postponed = delayed, không phải cancelled ›</span></div>
+</div></div></div>
+
+<!-- 3 · word card front -->
+<div class="col"><div class="lbl">③ Ôn từ · mặt trước<small>Chỉ từ + nghe. Mỗi thẻ ~5 giây. Phát âm bằng giọng đọc trình duyệt, IPA lấy từ từ điển mở (không để AI viết).</small></div>
+<div class="phone"><div class="top"><div class="back">✕</div><b>Ôn từ hôm nay</b><span class="tag">7 / 20</span></div>
+<div class="prog"><div class="bar"><i></i></div>~2 phút nữa</div>
+<div class="body">
+<div class="wc front"><div class="word">postpone</div><div class="ipa"><span class="spk">🔊</span>/pəʊstˈpəʊn/</div>
+<p class="hint" style="margin-top:20px">Nghĩ nghĩa trong đầu rồi lật thẻ</p></div>
+<button class="btn" style="--b:var(--violet);--bd:var(--violet-d)">Lật thẻ</button>
+</div></div></div>
+
+<!-- 4 · word card back -->
+<div class="col"><div class="lbl">④ Ôn từ · mặt sau<small>Nghĩa + paraphrase + câu gốc hiện sẵn. Họ từ, collocation, ví dụ thêm gập vào “Xem thêm”.</small></div>
+<div class="phone"><div class="top"><div class="back">✕</div><b>Ôn từ hôm nay</b><span class="tag">7 / 20</span></div>
+<div class="prog"><div class="bar"><i></i></div>~2 phút nữa</div>
+<div class="body">
+<div class="wc">
+<div style="display:flex;align-items:center;gap:10px"><div><div class="word" style="font-size:26px">postpone</div><div class="ipa">/pəʊstˈpəʊn/ · v</div></div><span class="spk" style="margin-left:auto">🔊</span></div>
+<div class="mean">hoãn lại<small>(lịch, sự kiện, giao hàng)</small></div>
+<div class="sec">Đề hay viết lại thành</div>
+<div class="para"><span>= delay</span><span>= put off</span><span>= reschedule</span><span class="no">≠ cancel</span></div>
+<div class="ctx">“The shipment has been <mark>postponed</mark> until further notice.”<small>Câu 168 · đề bạn làm ngày 12/11</small></div>
+<div class="more" style="background:#fff;box-shadow:0 0 0 2px var(--line)">Xem thêm <span>họ từ · collocation · ví dụ ›</span></div>
+</div>
+<div class="btns"><button class="btn white">Quên rồi</button><button class="btn">Nhớ rồi</button></div>
+</div></div></div>
+
+<!-- 5 · expanded more -->
+<div class="col"><div class="lbl">⑤ “Xem thêm” mở ra<small>Họ từ phục vụ Part 5 (từ loại), collocation phục vụ Part 5/6. Tạo 1 lần cho mỗi nghĩa, dùng chung mọi người.</small></div>
+<div class="phone"><div class="top"><div class="back">‹</div><b>postpone</b><span class="tag">Sổ từ</span></div>
+<div class="body">
+<div class="card kv">
+<div class="sec">Họ từ</div>
+<div><b>postpone</b> (v) hoãn · <b>postponement</b> (n) sự hoãn lại</div>
+<div class="sec" style="margin-top:8px">Hay đi với</div>
+<div><b>postpone until</b> + thời điểm · <b>postpone a meeting / the launch</b></div>
+<div class="sec" style="margin-top:8px">Ví dụ</div>
+<div>The product launch was <b>postponed</b> to next quarter due to supply issues.<br><span style="color:var(--mut)">Buổi ra mắt sản phẩm bị hoãn sang quý sau vì vấn đề nguồn cung.</span></div>
+</div>
+<div class="ctx">Gặp trong đề của bạn: <b>2 lần</b><small>Câu 168 (12/11) · Câu 141 (03/11)</small></div>
+<div class="more">Đánh dấu “Biết rồi” <span>ngừng ôn từ này ›</span></div>
+</div></div></div>
+
+<!-- 6 · progress -->
+<div class="col"><div class="lbl">⑥ Tiến bộ · bẫy + từ + tốc độ<small>Ba thứ sinh ra từ dữ liệu mới. Không thêm biểu đồ chung chung.</small></div>
+<div class="phone"><div class="top"><div class="back">‹</div><b>Bạn đang tiến bộ ở đâu</b></div>
+<div class="body">
+<div class="verdict"><div class="soc">🐿️</div><div><h4>Bẫy “liên từ/giới từ” giảm từ 4 xuống 1 câu. Còn “từ loại” vẫn hay sai.</h4></div></div>
+<div class="sec">Bẫy Part 5/6 · 4 đề gần nhất</div>
+<div class="trow"><div class="h">Liên từ hay giới từ<span class="down">4 → 1 · giảm</span></div><div class="bars"><i style="height:100%"></i><i style="height:75%"></i><i style="height:50%"></i><i class="l" style="height:25%"></i></div></div>
+<div class="trow"><div class="h">Từ loại (n / adj / adv)<span class="up">2 → 4 · tăng</span></div><div class="bars"><i style="height:50%"></i><i style="height:50%"></i><i style="height:75%"></i><i class="l" style="height:100%"></i></div></div>
+<div class="sec">Part 7 · làm kịp tới câu</div>
+<div class="trow"><div class="h">185 → 191 → 196<span class="down">+11 câu</span></div><small>Sai nhiều nhất ở đoạn kép/ba (176–200): 6 / 9 câu</small></div>
+<div class="sec">Sổ từ</div>
+<div class="stat3"><div><b>142</b><span>đã biết</span></div><div><b>38</b><span>đang ôn</span></div><div><b style="color:var(--pink-d)">12</b><span>sắp quên</span></div></div>
+</div></div></div>
+
+</div>
+
+<div class="cmp"><b>Thay đổi kỹ thuật nếu chốt</b>
+<table><tr><th>Phần</th><th>Thay đổi</th></tr>
+<tr><td>Schema AI (Part 5/6)</td><td>Thêm <b>verdict</b> (≤ 110 ký tự) và <b>trap</b> = enum ~20 loại bẫy cố định. Giữ các mục cũ cho “Xem lời giải đầy đủ”.</td></tr>
+<tr><td>Schema AI (Part 7)</td><td>Cùng một lần gọi: câu bằng chứng, 3–5 <b>từ quyết định</b> (lấy từ bằng chứng + đáp án đúng + đáp án chọn nhầm), verdict một dòng.</td></tr>
+<tr><td>Lọc từ</td><td>Danh sách tần suất từ TOEIC + điểm hiện tại → bỏ từ quá cơ bản. Từ “Biết rồi” không gợi ý lại.</td></tr>
+<tr><td>Thẻ từ</td><td>Bảng mới (từ + nghĩa) dùng chung mọi người: nghĩa, họ từ, paraphrase (≤ 3, ≠ 1), collocation, ví dụ do AI tạo một lần; IPA từ từ điển mở; phát âm bằng speechSynthesis. Câu gốc lưu riêng từng người.</td></tr>
+<tr><td>Ôn</td><td>Ôn lặp lại ngắt quãng cho thẻ từ (dùng lại logic bậc ngày hiện có). Bỏ ôn nguyên câu cũ.</td></tr>
+<tr><td>Tiến bộ</td><td>Đếm câu sai theo bẫy qua các đề; câu cuối làm kịp ở Part 7; số từ đã biết / đang ôn / sắp quên.</td></tr>
+</table></div>
+</body></html>

@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { partOfQuestion } from '@/shared/domain/questionNumbers';
 import type { CaptureImage, CapturePart, CaptureZone } from '@/features/mistakes/services/captureSession';
 import type { ClarityResult } from '@/features/mistakes/lib/photoClarity';
@@ -60,6 +60,12 @@ export function CapturePartInput({
   const groups = grouped && logged ? suggestGroups(part, wrongIn(part), part === 7 ? customPart7Ranges : undefined) : [];
   const selectedGroup = groups.find(item => item.from === group) ?? null;
   const pick = useRef<HTMLInputElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  // Keep the group being captured in view when the strip scrolls.
+  useEffect(() => {
+    const node = strip.current?.querySelector<HTMLElement>(`[data-group="${group}"]`);
+    node?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [group]);
   const pickZone = useRef<CaptureZone>('questions');
   const [burst, setBurst] = useState<CaptureZone | null>(null);
   const [preview, setPreview] = useState<{ zone: CaptureZone; index: number } | null>(null);
@@ -135,9 +141,11 @@ export function CapturePartInput({
         </span>
       </div>
       {groups.length > 0 && (
-        <div className="cpi-groups" role="group" aria-label="Nhóm bài đọc">
+        // One scrolling row, led step by step (design/previews/capture-flow-v4 D2): "Gửi Sóc đọc · nhóm tiếp" moves on.
+        <div className="cpi-groups is-strip" role="group" aria-label="Nhóm bài đọc" ref={strip}>
+          {selectedGroup && <span className="cpi-step-n" aria-live="polite">Nhóm {groups.indexOf(selectedGroup) + 1}/{groups.length}</span>}
           {groups.map(item => (
-            <button key={item.from} type="button" aria-pressed={group === item.from} disabled={disabled}
+            <button key={item.from} type="button" aria-pressed={group === item.from} disabled={disabled} data-group={item.from}
               onClick={() => { setEditingRange(false); onGroup(group === item.from ? null : item.from); }}>
               Nhóm {item.from}–{item.to}<small>sai {item.wrong.join(', ')}</small>
             </button>
@@ -169,14 +177,14 @@ export function CapturePartInput({
       </> : part === 7 ? (
         <div className="cv-zones">
           <CalmZone {...zoneProps} zone="passage" num={1} title="Đoạn văn" items={zoneImages('passage')} active={activeZone === 'passage'} onSwitchZone={switchZone}
-            emptyText={activeZone === 'passage' ? 'Thả ảnh vào đây' : 'Không cần nếu ảnh ② đã đủ'} />
+            emptyText={activeZone === 'passage' ? 'Thả ảnh vào đây hoặc dán Ctrl+V' : 'Không cần nếu ảnh ② đã đủ'} />
           <CalmZone {...zoneProps} zone="questions" num={2} title="Câu hỏi" items={zoneImages('questions')} active={activeZone === 'questions'} onSwitchZone={switchZone}
-            emptyText={activeZone === 'questions' ? 'Thả ảnh vào đây' : 'Chưa có ảnh'} />
+            emptyText={activeZone === 'questions' ? 'Thả ảnh vào đây hoặc dán Ctrl+V' : 'Chưa có ảnh'} />
         </div>
       ) : (
         <CalmZone {...zoneProps} zone="questions" title="Ảnh đã chụp" active items={images}
           onPreview={(zone, index) => setPreview({ zone, index })} onEmptyTap={() => openFor('questions')}
-          emptyText={phone ? 'Chụp cả trang có câu sai, nhiều trang cũng được' : 'Thả ảnh vào đây'} />
+          emptyText={phone ? 'Chụp cả trang có câu sai, nhiều trang cũng được' : 'Thả ảnh các trang có câu sai vào đây, hoặc dán Ctrl+V'} />
       )}
       {!phone && extraTools?.(() => openFor())}
       <input ref={pick} type="file" accept="image/*" multiple hidden aria-label="Chọn ảnh chụp tiếp"

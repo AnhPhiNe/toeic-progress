@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 
-/** Hôm nay hero = the road (design/previews/journey-v2/1b-today-road.html): 0 / 1 / 3 tests and a reached goal, desktop + phone. */
+/** Hôm nay hero = the road (design/previews/journey-v2/1b-today-road.html, decorated in design/previews/today-v3): 0 / 1 / 3 tests, a drop and a reached goal. */
 const TESTS: Record<string, [number, string, number][]> = {
   none: [],
   one: [[745, '2026-11-20', 370]],
   three: [[745, '2026-11-20', 370], [770, '2026-11-27', 385], [790, '2026-12-04', 400]],
-  done: [[745, '2026-11-20', 370], [800, '2026-11-27', 400], [860, '2026-12-04', 430]]
+  done: [[745, '2026-11-20', 370], [800, '2026-11-27', 400], [860, '2026-12-04', 430]],
+  drop: [[745, '2026-11-20', 370], [770, '2026-11-27', 385], [790, '2026-12-01', 400], [765, '2026-12-04', 380]]
 };
 
 async function seed(page: Page, state: keyof typeof TESTS, examDate: string | null = '2027-02-01') {
@@ -31,18 +32,19 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
   test.describe(device, () => {
     test.beforeEach(async ({ page }) => { await page.setViewportSize(size); });
 
-    test('three tests: Sóc on bậc 6, projected dates, sign, flag popover opens the test', async ({ page }) => {
+    test('three tests: Sóc on bậc 6, projected dates, sign, a reached coin opens the test that reached it', async ({ page }) => {
       await seed(page, 'three');
       await expect(page.getByRole('heading', { level: 1 })).toContainText('Còn 60 điểm là');
       await expect(page.getByText('BẬC 6/8')).toBeVisible();
       await expect(page.getByRole('group', { name: 'Bậc 6 trên 8, 790 điểm, mục tiêu 850' })).toBeVisible();
       await expect(page.getByText('Theo đà này: chạm 850 ~25/12 · dư 5 tuần')).toBeVisible();
-      await page.getByRole('button', { name: 'Bậc 7: 810 điểm, dự báo ~11/12' }).click();
-      await expect(page.getByRole('dialog', { name: 'Bậc 7 · 810' })).toContainText('Dự báo ~11/12');
+      await expect(page.locator('.rr-drop')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Bậc 7: 810 điểm, còn 20 điểm · dự báo ~11/12' }).click();
+      await expect(page.getByRole('dialog', { name: 'Bậc 7 · 810' })).toContainText('Còn 20 điểm · dự báo ~11/12');
       await page.getByRole('button', { name: 'Bậc 1: 700 điểm, đạt 20/11' }).click();
-      await expect(page.getByRole('dialog', { name: 'Bậc 1 · 700' })).toContainText('Đạt 20/11');
-      await page.getByRole('button', { name: /Đề ETS Road 2, 770 điểm/ }).click();
-      await page.getByRole('dialog', { name: '770 điểm · 27/11' }).getByRole('button', { name: 'Xem đề này' }).click();
+      await expect(page.getByRole('dialog', { name: 'Bậc 1 · 700' })).toContainText('Đạt 20/11 với đề ETS Road 1');
+      await page.getByRole('button', { name: 'Bậc 4: 760 điểm, đạt 27/11' }).click();
+      await page.getByRole('dialog', { name: 'Bậc 4 · 760' }).getByRole('button', { name: 'Xem đề này' }).click();
       await expect(page.getByRole('dialog').filter({ hasText: 'ETS Road 2' }).first()).toBeVisible();
     });
 
@@ -51,6 +53,14 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
       await expect(page.getByText('BẬC 3/8')).toBeVisible();
       await expect(page.getByText('Ghi thêm một đề để Sóc đoán ngày chạm 850')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Bậc 4: 760 điểm, còn 15 điểm' })).toBeVisible();
+    });
+
+    test('a latest test below the best: the heading says so and links to Hành trình', async ({ page }) => {
+      await seed(page, 'drop');
+      await expect(page.getByText('BẬC 6/8')).toBeVisible();
+      await expect(page.locator('.rr-drop')).toContainText(device === 'desktop' ? 'Đề mới nhất 765 · chưa vượt mốc 790' : 'Đề mới nhất 765 · chưa vượt 790');
+      await page.locator('.rr-drop').getByRole('button').click();
+      await expect(page.getByRole('heading', { name: 'Hành trình điểm' })).toBeVisible();
     });
 
     test('no test yet: estimated stones and the ready heading', async ({ page }) => {
@@ -82,7 +92,15 @@ test('the road popover is keyboard reachable', async ({ page }) => {
   const coin = page.getByRole('button', { name: 'Bậc 6: 790 điểm, bạn đang ở đây' });
   await coin.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Bậc 6 · 790' })).toContainText('bạn đang ở đây');
+  await expect(page.getByRole('dialog', { name: 'Bậc 6 · 790' })).toContainText('Bạn đang ở đây · đạt 04/12');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Bậc 6 · 790' })).toHaveCount(0);
+});
+
+test('the current stop opens Hành trình', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await seed(page, 'three');
+  await page.getByRole('button', { name: 'Bậc 6: 790 điểm, bạn đang ở đây' }).click();
+  await page.getByRole('dialog', { name: 'Bậc 6 · 790' }).getByRole('button', { name: 'Xem hành trình ›' }).click();
+  await expect(page.getByRole('heading', { name: 'Hành trình điểm' })).toBeVisible();
 });

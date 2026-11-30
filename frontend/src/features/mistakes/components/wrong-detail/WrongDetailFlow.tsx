@@ -598,7 +598,7 @@ export function WrongDetailFlow({ session, mistakes, onSave, onAdd, onReview, on
     if (following) setCurrentKey(following.key);
     else finishing.current = true;
     enqueue({ key, item: item.key, part: item.part, group: item.kind === 'group' ? item.from : undefined,
-      label: item.kind === 'group' ? `${item.from}–${item.to}` : `Tấm ${item.index}`, status: 'waiting', done: 0, total: 0,
+      label: item.kind === 'group' ? `${item.from}–${item.to}` : 'Part 5', status: 'waiting', done: 0, total: 0,
       passage: passage.map(image => image.file), questions: questions.map(image => image.file), wanted,
       requested: item.kind === 'group' ? groupNumbers(item) : wanted, photoMode, readIds: [], skipped: [], missing: [], rejectionReasons: [], error: '', note: '' });
   };

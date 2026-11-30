@@ -1,0 +1,82 @@
+/* "Ôn từ hôm nay" (design/previews/vocab-loop ③④⑤). Purple is the vocabulary colour. */
+.wr-dim { position: fixed; inset: 0; z-index: 60; background: rgba(30, 36, 32, .42); display: grid; place-items: center; padding: 24px; }
+.rd.wr { width: min(480px, 100%); max-height: min(720px, 100%); background: #fbfaf7; border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  display: flex; flex-direction: column; padding: 18px 20px 20px; gap: 12px; font-family: var(--rd-font); color: var(--rd-ink); }
+.wr-head { display: flex; align-items: center; gap: 10px; }
+.wr-head b { font-weight: 900; font-size: 18px; }
+.wr-x { width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--rd-soft); font-weight: 900; font-size: 16px; cursor: pointer; }
+.wr-prog { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 13px; color: var(--rd-mut); }
+.wr-bar { flex: 1; height: 8px; border-radius: 9px; background: #eceeea; overflow: hidden; }
+.wr-bar i { display: block; height: 100%; background: #8b6cf0; transition: width .2s; }
+.wr-card { flex: 1; min-height: 300px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1.5px #e3dcff, 0 6px 0 #e3dcff; padding: 24px 22px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.wr-card.is-back { justify-content: flex-start; align-items: flex-start; text-align: left; }
+.wr-top { display: flex; align-items: center; gap: 12px; }
+.wr-word { font-weight: 900; font-size: 34px; letter-spacing: -.6px; }
+.wr-card.is-back .wr-word { font-size: 27px; }
+.wr-spk { width: 42px; height: 42px; border: 0; border-radius: 14px; background: #f1ecff; color: #6a4fd0; font-size: 18px; box-shadow: 0 3px 0 #ddd2ff; cursor: pointer; }
+.wr-mean { font-weight: 900; font-size: 20px; }
+.wr-sent { font-weight: 700; font-size: 15px; line-height: 1.55; color: #4d5850; }
+.wr-sent u { text-decoration-color: #c9b8ff; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.wr-src { font-weight: 800; font-size: 12.5px; color: var(--rd-mut); margin-top: -8px; }
+.wr-hint { font-weight: 700; font-size: 13px; color: var(--rd-mut); }
+.wr-foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.wr-foot .rd-btn { min-height: 56px; flex-direction: column; gap: 2px; }
+.wr-foot .rd-btn small { font-weight: 800; font-size: 11.5px; opacity: .8; }
+.wr-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px 0 0; }
+.wr-done h3 { font-weight: 900; font-size: 23px; }
+.wr-done p { font-weight: 700; font-size: 14.5px; color: var(--rd-mut); }
+.wr-done .wr-foot { align-self: stretch; margin-top: 18px; }
+@media (max-width: 767px) {
+  .wr-dim { padding: 0; }
+  .rd.wr { width: 100%; height: 100%; max-height: none; border-radius: 0; padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); }
+}
+
+/* Sổ tay · Từ vựng (design/previews/vocab-loop ⑥) */
+.wt { display: flex; flex-direction: column; gap: 14px; font-family: var(--rd-font); color: var(--rd-ink); }
+.wt-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.wt-filters button { border: 0; border-radius: 99px; padding: 7px 13px; min-height: 38px; font-weight: 900; font-size: 13.5px; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); color: #4d5850; cursor: pointer; }
+.wt-filters button em { font-style: normal; margin-left: 4px; color: var(--rd-mut); }
+.wt-filters button[aria-pressed='true'] { background: var(--rd-ink); color: #fff; box-shadow: none; }
+.wt-filters button[aria-pressed='true'] em { color: #c9cfcb; }
+.wt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.wt-list li button { width: 100%; display: flex; align-items: baseline; gap: 8px; border: 0; background: none; padding: 12px 2px; border-bottom: 1.5px solid var(--rd-line);
+  text-align: left; cursor: pointer; font-family: var(--rd-font); color: inherit; }
+.wt-list b { font-weight: 900; font-size: 15.5px; }
+.wt-list i { font-style: normal; font-weight: 700; font-size: 13.5px; color: var(--rd-mut); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-list em { font-style: normal; font-weight: 900; font-size: 12px; color: var(--rd-mut); white-space: nowrap; margin-left: auto; }
+.wt-list em.is-due { color: #6a4fd0; }
+.wt-list em.is-late { color: var(--rd-pink-d); }
+.wt-list em.is-known { color: #2f8a42; }
+.wt-empty { font-weight: 700; font-size: 14px; color: var(--rd-mut); padding: 18px 0; }
+.wt-go { align-self: flex-start; min-height: 50px; }
+@media (max-width: 767px) { .wt-go { align-self: stretch; } }
+@media (min-width: 768px) { .wt { margin-top: 22px; max-width: 760px; } }
+
+/* "Xem thêm" (design/previews/extras-v1 bản 2) */
+.wr-ipa { margin: -8px 0 0; font: 700 15px 'Segoe UI', Arial, sans-serif; color: #6a5aa8; }
+.wr-card.is-back { overflow-y: auto; }
+.wr-more { align-self: stretch; margin: 0; background: #f7f4ff; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.wr-more > div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: baseline; }
+.wr-more dt { font-weight: 900; font-size: 13.5px; color: #6a5aa8; }
+.wr-more dd { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.5; color: var(--rd-ink); }
+.wr-more dd b { font-weight: 900; }
+.wr-more dd i { font-style: normal; color: var(--rd-mut); font-weight: 700; font-size: 13.5px; }
+.wr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wr-chips span { background: #fff; box-shadow: 0 0 0 1.5px #e3dcff; color: #4c3aa0; border-radius: 99px; padding: 4px 11px; font-weight: 800; font-size: 14px; }
+.wr-coll { display: block; }
+.wr-more-btn { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-radius: 14px; background: #f7f4ff;
+  padding: 11px 14px; font: 900 14.5px var(--rd-font); color: #6a4fd0; cursor: pointer; text-align: left; }
+.wr-more-btn small { font-weight: 700; color: #8a7cc4; font-size: 13px; }
+.wr-more-btn:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
+.wr-more-wait { margin: 0; font-weight: 800; font-size: 13.5px; color: #8a7cc4; }
+@media (max-width: 767px) {
+  .wr-more > div { grid-template-columns: 1fr; gap: 4px; }
+}
+.wr-ipa em { font-style: normal; font: 800 12.5px var(--rd-font); color: var(--rd-mut); }
+.wr-hint-bub { align-self: stretch; position: relative; display: flex; align-items: center; gap: 10px; background: var(--rd-ink); color: #fff; border-radius: 14px; padding: 10px 12px;
+  font-weight: 800; font-size: 13.5px; line-height: 1.4; }
+.wr-hint-bub::after { content: ""; position: absolute; left: 32px; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--rd-ink); }
+.wr-hint-bub b { font-weight: 900; color: #ffd766; }
+.wr-hint-bub button { flex: none; border: 0; border-radius: 10px; background: #fff; color: var(--rd-ink); padding: 6px 10px; font: 900 12.5px var(--rd-font); cursor: pointer; }
+.wr-hint-bub button:focus-visible { outline: 3px solid #ffd766; outline-offset: 2px; }

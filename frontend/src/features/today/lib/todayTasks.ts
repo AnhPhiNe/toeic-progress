@@ -3,8 +3,9 @@ import type { DataBundle } from '@/shared/data/dataBundle';
 import { getDueMistakes, REVIEW_SESSION_CAP } from '@/features/mistakes/lib/spacedRepetition';
 import { rollingPartStats } from '@/shared/domain/learningAnalytics';
 import { PART_MAX_QUESTIONS } from '@/shared/domain/etsScoring';
+import { dueWords } from '@/features/mistakes/lib/vocabReview';
 
-export type TodayTaskKind = 'REVIEW_MISTAKES' | 'PART_TIMER' | 'FULL_TEST';
+export type TodayTaskKind = 'REVIEW_WORDS' | 'REVIEW_MISTAKES' | 'PART_TIMER' | 'FULL_TEST';
 
 /**
  * One item of the Hôm nay card. Tasks only point the learner to a tool that already
@@ -94,6 +95,20 @@ function reviewTask(bundle: DataBundle, today: string): TodayTask | null {
   });
 }
 
+/** Vocabulary loop (design/previews/vocab-loop ②): words marked "Chưa biết" that are due, about ten seconds each. */
+function wordTask(bundle: DataBundle, today: string): TodayTask | null {
+  const due = dueWords(bundle.mistakes, today);
+  if (!due.length) return null;
+  const overdue = due.filter(item => item.next < today).length;
+  return task('REVIEW_WORDS', today, {
+    title: `Ôn ${due.length} từ`,
+    reason: overdue ? `${overdue} từ sắp quên` : 'Đến hạn hôm nay',
+    minutes: Math.max(1, Math.ceil(due.length / 6)),
+    count: due.length,
+    done: false,
+  });
+}
+
 function timerTask(bundle: DataBundle, today: string): TodayTask | null {
   const { tests, averages } = rollingPartStats(bundle.sessions);
   if (!tests.length) return null;
@@ -154,6 +169,7 @@ export function pickTodayTasks(bundle: DataBundle, today: string, opts: TodayTas
     })];
   }
   return [
+    wordTask(bundle, today),
     reviewTask(bundle, today),
     timerTask(bundle, today),
     fullTestTask(bundle, today),

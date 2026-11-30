@@ -1,4 +1,4 @@
-/* Hành trình điểm › Điểm số v3: the illustrated mountain (SummitScene.tsx; mockup design/previews/journey-v3/score-mountain-v3.html) */
+/* Hành trình điểm › Điểm số: the card, Nghe/Đọc toggle and bubble around HillScene.tsx (Đồi xanh) */
 .sm { position: relative; overflow: hidden; }
 .sm-svg { position: absolute; left: 0; top: 0; display: block; }
 .sm .soc svg { overflow: visible; }
@@ -33,8 +33,6 @@
 .sm-rows .is-dn, .sm-prow .is-dn { color: #c23c63; }
 .sm-note { font-size: 12px; font-weight: 700; color: var(--rd-mut); line-height: 1.4; margin-top: 6px; }
 .sm-first { margin-top: 12px; }
-.sm-hidden { margin-top: 8px; border: 0; background: none; padding: 0; font: 900 13px var(--rd-font); color: var(--rd-blue); cursor: pointer; }
-.sm-hidden:hover { text-decoration: underline; }
 
 .sm-tog { position: absolute; z-index: 3; right: 20px; top: 20px; display: flex; background: #fff; border-radius: 13px; padding: 4px; gap: 2px; box-shadow: 0 3px 0 rgba(120, 90, 60, .1); }
 .sm-tog button { border: 0; background: none; padding: 6px 12px; border-radius: 10px; font: 900 13.5px var(--rd-font); color: #6c7770; cursor: pointer; }
@@ -45,7 +43,7 @@
 .sm-stage { background: #ffdcc2; }
 
 /* phone */
-.jp.is-score { background: #fdf8f1; }
+.jp.is-score { background: #cfe9fb; }
 .sm-phone { position: absolute; left: 0; right: 0; bottom: 0; top: calc(112px + env(safe-area-inset-top)); overflow: hidden; }
 .sm-phone .sm-card { left: 14px; right: 14px; top: 12px; width: auto; padding: 14px 16px 12px; }
 .sm-phone .sm-card h3 { font-size: 30px; margin: 4px 0; }

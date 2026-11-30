@@ -20,17 +20,20 @@ try {
   await h.addUser(alice, { email: 'alice@example.test' });
   await h.addUser(bob, { email: 'bob@example.test' });
   await h.addUser(guest, { anonymous: true });
+  // No packs here (welcome packs come from ensure_ai_packs): these checks see the monthly caps alone (packs: test-packs.mjs).
+  const noPacks = { packRemaining: 0, packExpiresAt: null };
 
   // Single requests: caps, idempotency, identity.
   const guestResults = [];
   for (let n = 0; n < 5; n++) guestResults.push(await reserve(guest, req(n), { guestUser: true }));
   assert.equal(guestResults.filter(r => r.allowed).length, 3);
-  assert.deepEqual(guestResults[0], { allowed: true, remaining: 2, limit: 3 });
+  assert.deepEqual(guestResults[0], { allowed: true, remaining: 2, limit: 3, monthRemaining: 2, ...noPacks });
   assert.equal(guestResults[4].code, 'quota');
+  assert.equal(guestResults[4].scope, 'account', 'The account ran out, not a shared cap');
   assert.equal((await reserve(guest, req(0), { guestUser: true })).code, 'duplicate');
   await assert.rejects(reserve(guest, req(9)), /Invalid identity/, 'guest flag must match the Auth user');
   await assert.rejects(value("select public.reserve_ai_request($1::uuid,false,$2::uuid,'short',$3,1,1,1,1)", [alice, req(9), ip]), /Invalid reservation/);
-  assert.deepEqual(await value('select public.get_ai_usage($1::uuid,true,3)', [guest]), { remaining: 0, limit: 3, guest: true });
+  assert.deepEqual(await value('select public.get_ai_usage($1::uuid,true,3)', [guest]), { remaining: 0, limit: 3, guest: true, monthRemaining: 0, ...noPacks });
   assert.equal(await value("select expires_at is null from public.ai_usage_counters where bucket like 'user:%:guest'"), true, 'Guest quota never resets');
   assert.equal(await value("select user_id from public.ai_usage_counters where bucket like 'user:%'"), guest);
 
@@ -59,13 +62,14 @@ try {
   await clear();
   assert.equal((await reserve(alice, req(10), { day: 1 })).allowed, true);
   assert.equal((await reserve(bob, req(11), { day: 1 })).code, 'quota');
+  assert.equal((await reserve(bob, req(12), { day: 1 })).scope, 'shared');
   assert.equal(await used('user:'), 1, 'A refused request consumes nothing');
 
   // Batches: one charge per capture, every chunk counts against shared caps.
   await clear();
   const batch = randomUUID();
-  assert.deepEqual(await reserveBatch(alice, req(20), batch), { allowed: true, remaining: 26, limit: 27 });
-  assert.deepEqual(await reserveBatch(alice, req(21), batch), { allowed: true, remaining: 26, limit: 27 });
+  assert.deepEqual(await reserveBatch(alice, req(20), batch), { allowed: true, remaining: 26, limit: 27, monthRemaining: 26, ...noPacks });
+  assert.deepEqual(await reserveBatch(alice, req(21), batch), { allowed: true, remaining: 26, limit: 27, monthRemaining: 26, ...noPacks });
   assert.equal(await used('user:'), 1);
   assert.equal(await used('day:'), 2);
   assert.equal((await reserveBatch(alice, req(21), batch)).code, 'duplicate');
@@ -73,7 +77,7 @@ try {
   await reserveBatch(alice, req(23), batch);
   assert.equal((await reserveBatch(alice, req(24), batch)).code, 'batch_full');
   assert.equal(await used('day:'), 4);
-  assert.deepEqual(await reserveBatch(bob, req(25), batch), { allowed: true, remaining: 26, limit: 27 }, 'Batch ids are per account');
+  assert.deepEqual(await reserveBatch(bob, req(25), batch), { allowed: true, remaining: 26, limit: 27, monthRemaining: 26, ...noPacks }, 'Batch ids are per account');
   await clear();
   assert.equal((await reserveBatch(alice, req(30), batch, { user: 1 })).allowed, true);
   assert.equal((await reserveBatch(alice, req(31), batch, { user: 1 })).allowed, true, 'A started batch can finish');

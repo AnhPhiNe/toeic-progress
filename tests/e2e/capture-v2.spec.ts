@@ -96,8 +96,8 @@ test('on a phone Listening asks only "Sai vì sao?" and assigns the chosen numbe
   await expect(flow.getByText('Còn câu', { exact: false })).toHaveCount(0);
   await flow.getByRole('button', { name: /^Không kịp tốc độ/ }).click();
   await flow.getByRole('button', { name: 'Gán cho 4 câu', exact: true }).click();
-  // Listening is done: the capture opens on the first Tấm.
-  await expect(flow.getByRole('button', { name: /^Tấm 1 · câu 103–112/ })).toBeVisible();
+  // Listening is done: the capture opens on Part 5.
+  await expect(flow.getByRole('button', { name: /^Part 5 · 4 câu/ })).toBeVisible();
   expect((await stored(page)).filter((card: { part: number }) => card.part <= 4)).toHaveLength(7);
 });
 
@@ -106,16 +106,15 @@ for (const size of [DESKTOP, PHONE]) {
   test(`the shot list ticks itself after a reading and Soát opens doubtful rows only (${phone ? 'phone' : 'desktop'})`, async ({ page }) => {
     const flow = await openSeven(page, size);
     await flow.getByRole('button', { name: 'Bỏ qua phần Nghe', exact: true }).click();
-    // Derived from the wrong list: 103, 107, 112 share one Tấm; 128 has its own.
-    for (const name of ['Tấm 1 · câu 103–112', 'Tấm 2 · câu 128', 'Nhóm 135–138', 'Nhóm 149–150', 'Nhóm 186–190']) {
+    // Derived from the wrong list: Part 5 is one item (photograph the pages, Sóc finds the numbers); groups for 6/7.
+    for (const name of ['Part 5 · 4 câu', 'Nhóm 135–138', 'Nhóm 149–150', 'Nhóm 186–190']) {
       await expect(flow.getByRole('button', { name, exact: true })).toBeVisible();
     }
     await page.evaluate(() => { (window as Window & { __pageDelay?: number }).__pageDelay = 600; });
     await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(screenshot);
-    await flow.getByRole('button', { name: /^Gửi Sóc đọc · Tấm tiếp/ }).click();
-    // One reading looks for every open Part 5 number; the Tấm ticks when its numbers come back.
-    await expect(flow.getByRole('button', { name: 'Tấm 1 · câu 103–112, xong', exact: true })).toBeVisible();
-    await expect(flow.getByRole('button', { name: 'Tấm 2 · câu 128, xong', exact: true })).toBeVisible();
+    await flow.getByRole('button', { name: /^Gửi Sóc đọc · Nhóm tiếp/ }).click();
+    // One reading looks for every open Part 5 number; the item ticks when its numbers come back.
+    await expect(flow.getByRole('button', { name: 'Part 5 · 4 câu, xong', exact: true })).toBeVisible();
     expect((await calls(page))[0].questions).toEqual([103, 107, 112, 128]);
     await flow.getByRole('button', { name: 'Nhóm 135–138', exact: true }).click();
     let sentGroups = 0;
@@ -170,7 +169,7 @@ for (const size of [DESKTOP, PHONE]) {
     await flow.getByRole('button', { name: 'Bỏ qua phần Nghe', exact: true }).click();
     await flow.getByLabel('Ảnh câu hỏi', { exact: true }).setInputFiles(screenshot);
     await shot(page, `2a-can-chup-part5-${kind}-staged`);
-    await flow.getByRole('button', { name: phone ? 'Xong tấm' : /^Tấm tiếp/ }).click();
+    await flow.getByRole('button', { name: phone ? 'Xong' : /^Nhóm tiếp/ }).click();
     if (phone) await flow.getByRole('button', { name: /^Cần chụp \d/ }).click();
     await flow.getByRole('button', { name: /^Nhóm 149–150/ }).click();
     await flow.getByLabel('Ảnh câu hỏi', { exact: true }).last().setInputFiles(screenshot);
@@ -180,7 +179,7 @@ for (const size of [DESKTOP, PHONE]) {
     await flow.getByLabel('Đoạn văn', { exact: false }).first().isVisible();
     await shot(page, `3-part7-lien-tuc-${kind}`);
     if (phone) await flow.getByRole('button', { name: /^Cần chụp \d/ }).click();
-    else await flow.getByRole('button', { name: /^Tấm 2/ }).click();
+    else await flow.getByRole('button', { name: /^Part 5/ }).click();
     await shot(page, `2a-can-chup-part5-${kind}`);
   });
 }

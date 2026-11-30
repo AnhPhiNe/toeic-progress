@@ -87,6 +87,11 @@ def test_tracker_beta_accepts_config_and_hides_development_docs():
     assert deployed_settings(allowed_hosts=[], render_external_hostname="api.onrender.com").effective_allowed_hosts == [
         "api.onrender.com"
     ]
+    # Hugging Face Spaces set SPACE_HOST; an explicit ALLOWED_HOSTS still wins.
+    assert deployed_settings(allowed_hosts=[], space_host="anhfeee-toeictracker.hf.space").effective_allowed_hosts == [
+        "anhfeee-toeictracker.hf.space"
+    ]
+    assert deployed_settings(allowed_hosts=["api.example.test"], space_host="x.hf.space").effective_allowed_hosts == ["api.example.test"]
     deployed_settings(client_ip_header="", trust_socket_ip=True).validate_deployment()
 
 
@@ -360,3 +365,19 @@ def test_client_ip_debug_route_is_off_by_default():
     with TestClient(create_app(Settings(_env_file=None, client_ip_debug=True, client_ip_header="cf-connecting-ip"))) as client:
         body = client.get("/debug/client-ip", headers={"CF-Connecting-IP": "203.0.113.7"}).json()
         assert body["used_for_limits"] == "203.0.113.7" and body["configured_header"] == "cf-connecting-ip"
+
+
+def test_hugging_face_forwarded_last_trusts_only_the_appended_entry():
+    settings = Settings(_env_file=None, client_ip_forwarded_last=True)
+    # What the Space edge sends: anything the client forged, then the real IP it appends.
+    assert client_address(_with_header("x-forwarded-for", "1.2.3.4, 27.3.11.197"), settings) == "27.3.11.197"
+    assert client_address(_with_header("x-forwarded-for", "27.3.11.197"), settings) == "27.3.11.197"
+    assert client_address(_with_header("x-forwarded-for", "1.2.3.4, not-an-ip"), settings) == "10.0.0.1"
+    assert client_address(_with_header("cf-connecting-ip", "1.2.3.4"), settings) == "10.0.0.1"
+    twice = {**scope(), "client": ("10.0.0.1", 0), "headers": [(b"x-forwarded-for", b"1.1.1.1"), (b"x-forwarded-for", b"2.2.2.2")]}
+    assert client_address(twice, settings) == "10.0.0.1"
+    assert client_address(_with_header("x-forwarded-for", "9.9.9.9, 2001:db8:abcd:1::1"), settings) == "2001:db8:abcd:1::/64"
+
+
+def test_production_accepts_forwarded_last_instead_of_a_header():
+    deployed_settings(client_ip_header="", client_ip_forwarded_last=True).validate_deployment()

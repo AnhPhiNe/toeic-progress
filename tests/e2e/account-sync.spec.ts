@@ -56,6 +56,8 @@ async function setupAccount(page: Page) {
       import { cloud } from './supabaseClient.ts';
       export const apiAvailable = true;
       export class ApiRequestError extends Error {}
+      export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
+      export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }
       export async function backendRequest(path, method = 'GET', body, expectedUserId) {
         const { data: { session } } = await cloud.auth.getSession();
         if (expectedUserId && expectedUserId !== session.user.id) throw new Error('Changed account');
@@ -299,6 +301,8 @@ test('a score form left open in another tab after sign-out is refused with a not
     contentType: 'application/javascript', body: `
       export const apiAvailable = true;
       export class ApiRequestError extends Error {}
+      export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
+      export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }
       export async function backendRequest(path, method = 'GET', body) {
         const response = await fetch('/__test/api' + path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
         return response.json();

@@ -1,3 +1,4 @@
+import { AISignInRequiredError } from '@/features/mistakes/lib/aiErrors';
 import { z } from 'zod';
 import { generateUUID } from '@/shared/domain/uuid';
 import { backendRequest, apiAvailable } from '@/shared/api/api';
@@ -11,6 +12,8 @@ import type { PreparedImage } from '@/features/mistakes/lib/imageInput';
 
 export type AIMistakeParseResult = z.infer<typeof draftSchema>;
 export interface AIUsage { remaining: number | null; limit: number | null; guest: boolean; unlimited?: boolean;
+  /** Free uses left this month, and uses left in packs (Gói & lượt Sóc); remaining is their sum. */
+  monthRemaining?: number; packRemaining?: number; packExpiresAt?: string | null;
   enabled?: boolean; accessStatus?: 'active' | 'pending' | 'blocked' | 'login_required'; accessMessage?: string }
 export interface AIConfiguration {
   provider: 'openai';
@@ -33,6 +36,9 @@ export interface AIConfiguration {
   maxResultImageBytes?: number;
 }
 
+/** Production APIs whose /health the site reads through its own /api/ai-status rewrite (frontend/vercel.json). */
+const PROXIED_APIS = ['https://anhfeee-toeictracker.hf.space', 'https://toeic-progress-api.onrender.com'];
+
 export async function getAIConfiguration(): Promise<AIConfiguration> {
   if (!apiAvailable) throw new Error('Phân tích AI chưa được cấu hình cho phiên bản này. Bạn vẫn có thể lưu thủ công.');
   const message = 'Chưa kết nối được máy chủ phân tích AI. Hãy thử kết nối lại; bạn vẫn có thể lưu thủ công.';
@@ -42,7 +48,7 @@ export async function getAIConfiguration(): Promise<AIConfiguration> {
   // load recipient consent. Local/preview/staging configurations stay direct.
   const statusURL = typeof window !== 'undefined'
     && window.location.hostname === 'toeictracking.vercel.app'
-    && apiBase === 'https://toeic-progress-api.onrender.com'
+    && PROXIED_APIS.includes(apiBase)
     ? '/api/ai-status' : `${apiBase}/health`;
   // Retry only the public GET probe. Never retry the paid extraction POST.
   // One deadline covers every attempt, including a Render cold start.
@@ -88,6 +94,7 @@ export async function getAIConfiguration(): Promise<AIConfiguration> {
 
 const SIGN_IN_FOR_AI = 'Đăng nhập Google để dùng AI. Bạn vẫn có thể nhập và lưu thủ công.';
 
+
 /**
  * With managed access only signed-in accounts may use AI, so a guest is invited to sign in instead of solving a
  * captcha for a guest session the backend would refuse. Without that setting the guest session path is unchanged.
@@ -97,7 +104,7 @@ async function requireSignInWhenManaged() {
   try { managed = Boolean((await getAIConfiguration()).managedAccess); } catch { /* The request below reports connection errors. */ }
   if (managed) {
     requestAISignIn();
-    throw new Error(SIGN_IN_FOR_AI);
+    throw new AISignInRequiredError(SIGN_IN_FOR_AI);
   }
 }
 
@@ -189,6 +196,8 @@ Mẹo 10s: Gặp "request that" → động từ nguyên thể; chủ ngữ nh�
         { label: 'D', pos: 'v', meaning: 'to be, tương lai' }
       ],
       explanation: {
+        verdict: 'Có "request that" nên động từ ở dạng nguyên thể; báo cáo được nộp nên dùng bị động "be submitted".',
+        trap: 'CONDITIONAL_INVERSION',
         quickTip: 'Gặp "request that" → động từ nguyên thể; chủ ngữ nhận hành động thì dùng be + V3.',
         translation: 'Bà Watson yêu cầu tất cả báo cáo chi phí được nộp cho phòng kế toán trước 5 giờ chiều thứ Sáu.',
         questionType: '', evidence: '', paraphrase: '',

@@ -47,7 +47,7 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
           </div>
         </div>
       ) : (
-        <div className="tp-next">
+        <div className="tp-next" data-guide="today-next">
           <div className="tp-next__tx">
             <small>{hero ? (hero.task ? `${hero.task.kicker} · SÓC GỢI Ý` : hero.suggestion ? `${hero.suggestion.minutes} PHÚT · ${suggestionFrom(hero.suggestion).toUpperCase()}` : 'VIỆC CỦA MÌNH') : fallback.kicker}</small>
             <b>{hero ? hero.title : fallback.title}</b>

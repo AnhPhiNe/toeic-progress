@@ -2,7 +2,7 @@
 export type SkillType = 'LR' | 'SW';
 
 // Các tab điều hướng chính của hệ thống
-export type NavTabId = 'dashboard' | 'exam-mode' | 'history' | 'analytics' | 'mistakes' | 'resources' | 'awards' | 'league' | 'guide';
+export type NavTabId = 'dashboard' | 'exam-mode' | 'history' | 'analytics' | 'mistakes' | 'resources' | 'awards' | 'league' | 'guide' | 'plans';
 
 // Chi tiết số câu đúng của từng Part trong bài thi TOEIC Listening & Reading
 export interface LRPartScore {
@@ -55,6 +55,10 @@ export interface KeyWord { word: string; meaning: string }
 
 /** Các mục giải thích; mục không áp dụng là '' */
 export interface MistakeExplanation {
+  /** Kết luận một câu, đọc đầu tiên; thẻ cũ không có */
+  verdict?: string;
+  /** Mã bẫy Part 5/6 (features/mistakes/lib/traps.ts); '' hoặc thiếu ở Part khác và thẻ cũ */
+  trap?: string;
   quickTip: string;
   translation: string;
   questionType: string;
@@ -67,6 +71,15 @@ export interface MistakeExplanation {
   /** keyVocabulary tách từng dòng; thẻ cũ chỉ có keyVocabulary */
   words?: KeyWord[];
 }
+
+/** One word from a card in the vocabulary loop. `next` is the day it is due (YYYY-MM-DD). */
+/** "Xem thêm" on a word card: IPA from an open dictionary, the rest written once by AI. */
+export interface WordInfo {
+  ipa: string; base: string; synonyms: string[];
+  family: Array<{ word: string; pos: '' | 'n' | 'v' | 'adj' | 'adv'; meaning: string }>;
+  collocations: string[];
+}
+export interface WordReview { word: string; stage: number; next?: string; known?: boolean; reviews?: number; info?: WordInfo | null }
 
 // Sổ tay bẫy & lỗi sai
 export interface MistakeEntry {
@@ -102,6 +115,8 @@ export interface MistakeEntry {
   explanation?: MistakeExplanation;
   /** Từ trong "Từ cần nhớ" người học đã bấm + Ôn (chữ thường); đồng bộ cùng thẻ */
   savedWords?: string[];
+  /** Vocabulary loop: each word's review step, or known ("Biết rồi"). */
+  wordReviews?: WordReview[];
   trapTip?: string;        // Mẹo bẫy thi / Bí kíp 10s cần nhớ
   options?: string[];      // 4 phương án trắc nghiệm (vd: ['(A) are', '(B) be', '(C) were', '(D) will be'])
   category: ErrorCategory;

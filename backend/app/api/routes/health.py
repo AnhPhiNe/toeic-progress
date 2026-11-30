@@ -58,6 +58,7 @@ async def debug_client_ip(request: Request):
         "cf_connecting_ip": header_value(scope, "cf-connecting-ip"),
         "true_client_ip": header_value(scope, "true-client-ip"),
         "x_forwarded_for": header_value(scope, "x-forwarded-for"),
+        "forwarded_last_trusted": settings.client_ip_forwarded_last,
         "used_for_limits": client_address(scope, settings),
     }
 

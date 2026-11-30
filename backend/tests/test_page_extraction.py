@@ -766,3 +766,12 @@ def test_read_results_perfect_score_keeps_scores_in_single_call_and_weights_prov
         budget_call = next(call[2] for call in calls if call[1].endswith("/reserve_provider_budget"))
         assert budget_call["p_cost"] == 3 and budget_call["p_owner_limit"] == 60
 
+
+
+def test_a_failed_explanation_quota_after_reading_gives_the_use_back(api):  # noqa: F811
+    one = {"items": [item(101, question="Sentence ____ today.", context="", options=["(A) one", "(B) two", "(C) three", "(D) four"],
+                          correctAnswer="(A) one", answerSource="PROVIDED", userChoice="B")]}
+    with api(draft=one, batch_mock=BatchReservationMock(), explain_quota_status=503) as (client, calls):
+        response = client.post("/api/v1/ai/extract-page", json={**chunk(1), "questions": [{"number": 101, "part": 5}]})
+        assert response.status_code == 503 and response.headers.get("X-AI-Refunded") == "1"
+        assert [call[2]["p_refund"] for call in calls if call[1].endswith("/refund_ai_request")] == [True]

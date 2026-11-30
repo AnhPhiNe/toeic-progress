@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { ShotDoDont } from '@/features/guide/CaptureTip';
+import { markTipSeen } from '@/features/guide/lib/guideTips';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Camera, Layers, Loader2, MoreHorizontal } from 'lucide-react';
 import type { MistakeEntry, StudySession } from '@/shared/types';
@@ -19,6 +21,8 @@ import { addFiles, backToInput, cancelReading, captureState, clearSavedItems, cl
   queueAndContinue, removeImage, removeItem, removeUncheckedItems, replaceImageFile, resetCapture, retryFailure,
   setActiveZone, setAllChecked, setGroup, setPart, setPhotoMode, setTestName, startReading, subscribeCapture, toggleItem } from '@/features/mistakes/services/captureSession';
 import { saveCaptureItems } from '@/features/mistakes/services/saveCapture';
+import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/features/mistakes/components/wrong-detail/CaptureFailure';
+import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingStatus';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import { PhoneSheet } from '@/app/components/phone';
@@ -40,14 +44,12 @@ interface Props {
 
 const TIPS_KEY = 'toeic.capture.tipsSeen';
 const tipsSeen = () => { try { return localStorage.getItem(TIPS_KEY) === '1'; } catch { return false; } };
-const markTipsSeen = () => { try { localStorage.setItem(TIPS_KEY, '1'); } catch { /* the tips just show again next time */ } };
+const markTipsSeen = () => {
+  markTipSeen(getActiveAccountId(), 'capture');
+  try { localStorage.setItem(TIPS_KEY, '1'); } catch { /* the tips just show again next time */ }
+};
 
-const PAGE_LINES = [80, 70, 85, 60, 78, 72, 66, 82];
-const SamplePage = ({ bad }: { bad?: boolean }) => (
-  <div className={'pc-sample' + (bad ? ' is-bad' : '')} aria-hidden="true">{PAGE_LINES.map((w, i) => <i key={i} style={{ width: `${w}%` }} />)}</div>
-);
-
-/** "Chụp trang chữa bài" on phones: straight to Auto-Part burst camera/gallery, on-device clarity check, continuous batch queue. */
+/** "Chụp câu sai" on phones: straight to Auto-Part burst camera/gallery, on-device clarity check, continuous batch queue. */
 export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTestName = '', getToken, onClose, onManual, onAddBatch, onUpdate, onSaved }: Props) {
   const state = useSyncExternalStore(subscribeCapture, captureState);
   const [error, setError] = useState('');
@@ -111,6 +113,9 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
   const full = state.images.length >= MAX_CAPTURE_IMAGES;
   const sendReady = state.part === 7 ? state.images.some(image => image.zone === 'questions') : state.images.length > 0;
   const checked = state.items.filter(item => item.checked);
+  const readingSeconds = useElapsedSeconds(state.phase === 'reading');
+  const reading = readingView({ seconds: readingSeconds, images: state.images.length, items: state.items.length, solving: state.solving, requestsDone: state.requestsDone });
+  const readyCount = state.solving ? 0 : state.items.length;
   const hasQueueStatus = state.activeJobs > 0 || state.items.length > 0 || state.failures.length > 0;
   const problemIndex = state.images.findIndex(image => clarity[image.id]?.problem);
   const problem = problemIndex >= 0 ? clarity[state.images[problemIndex].id]!.problem! : null;
@@ -171,14 +176,9 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
     } finally { setSaving(false); }
   };
 
-  const failureGroups = useMemo(() => {
-    const groups = new Map<string, { message: string; ids: string[]; images: number }>();
-    for (const failure of state.failures) {
-      const group = groups.get(failure.message) ?? { message: failure.message, ids: [], images: 0 };
-      group.ids.push(failure.id); group.images += failure.imageCount || failure.imageIds.length; groups.set(failure.message, group);
-    }
-    return [...groups.values()];
-  }, [state.failures]);
+  const failureGroups = useMemo(() => groupFailures(state.failures), [state.failures]);
+  const imageUrls = (ids: string[]) => state.failures.filter(f => ids.includes(f.id)).flatMap(f => f.imageIds).map(id => state.images.find(image => image.id === id)?.url).filter((url): url is string => Boolean(url));
+  const onlyFailures = state.items.length === 0 && state.activeJobs === 0 && failureGroups.length > 0;
   const retryAll = async (ids: string[]) => { for (const id of ids) await retryFailure(id); };
 
   const badImage = problemIndex >= 0 ? state.images[problemIndex] : null;
@@ -196,12 +196,12 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
   } else primary = <button type="button" className={wide} disabled={full} onClick={() => controls.current?.open()}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp hoặc chọn ảnh</button>;
 
   return createPortal(
-    <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp trang chữa bài" tabIndex={-1} className={'rd pc' + (state.phase !== 'reading' ? ' is-light' : '')}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp câu sai" tabIndex={-1} className="rd pc is-light">
       {state.phase === 'input' && (
         <>
           <div className="pc-top">
             <button type="button" className="pc-x" aria-label="Đóng" onClick={close}>×</button>
-            <b>Chụp trang chữa bài</b>
+            <b>Chụp câu sai</b>
             <button type="button" className="pc-i" aria-label="Mẹo chụp rõ" onClick={() => setTips(true)}>i</button>
             <button type="button" className="pc-i" aria-label="Thêm lựa chọn" aria-haspopup="dialog" onClick={() => setSheet(true)}><MoreHorizontal className="h-5 w-5" aria-hidden="true" /></button>
           </div>
@@ -251,12 +251,10 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
         <>
           <div className="pc-top"><button type="button" className="pc-x" aria-label="Đóng" onClick={close}>×</button><b>Sóc đang đọc</b></div>
           <div className="pc-read">
-            <Soc state="think" size={150} />
-            <h3>{state.solving ? 'Sóc đang tự giải & đối chiếu…' : state.images.length ? `Sóc đang đọc ${state.images.length} ảnh…` : 'Sóc đang đọc lại ảnh…'}</h3>
+            <Soc state={reading.mood} size={150} gear={reading.mood === 'focus' ? ['glasses'] : undefined} />
+            <h3>{reading.title}</h3>
             {state.note && <p className="pc-note">{state.note}</p>}
-            <p role="status">{state.solving && state.items.length
-              ? `Đã đọc ${state.items.length} câu, Sóc đang tự giải và đối chiếu đáp án.`
-              : state.items.length ? `Đã thấy ${state.items.length} câu.` : 'Đang quét câu hỏi trên ảnh.'} Thường mất khoảng {Math.max(20, state.requestsTotal * 20)} giây.</p>
+            <p role="status">{reading.line}</p>
             <ul className="pc-thumbs is-read" aria-label="Ảnh đang đọc">
               {state.images.map((image, index) => (
                 <li key={image.id} className={'is-' + image.status}><img src={image.url} alt={`Ảnh ${index + 1}`} />
@@ -264,9 +262,10 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
               ))}
             </ul>
           </div>
-          <div className="pc-foot">
-            <button type="button" className="pc-send is-quiet" onClick={close}>Đóng, báo mình sau</button>
-            <button type="button" className="pc-all is-dark" onClick={cancelReading}>← Hủy, chọn ảnh lại</button>
+          <div className="pc-foot is-light">
+            {readyCount > 0 && <button type="button" className="pc-send" onClick={openReview}>{readyCount} câu đã sẵn sàng · Soát ngay</button>}
+            <button type="button" className="pc-send is-light" onClick={close}>Đóng, báo mình sau</button>
+            <button type="button" className="pc-all" onClick={cancelReading}>← Hủy, chọn ảnh lại</button>
           </div>
         </>
       )}
@@ -275,7 +274,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
         <>
           <div className="pc-top">
             <button type="button" className="pc-x" aria-label="Đóng" onClick={close}>×</button>
-            <b>{state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Kết quả đọc ảnh'}</b>
+            <b>{state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Chụp câu sai'}</b>
           </div>
           <div className="pc-rev">
             {state.activeJobs > 0 && (
@@ -286,12 +285,9 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
             )}
             {state.restored && <p className="pc-note" role="status">Đã khôi phục các câu bạn chưa lưu lần trước.</p>}
             {state.note && <p className="pc-note">{state.note}</p>}
-            {failureGroups.map(group => (
-              <div key={group.message} className="pc-fail" role="alert">
-                <span><b>Chưa đọc được {group.images} ảnh.</b> {group.message}</span>
-                <button type="button" onClick={() => void retryAll(group.ids)}>Thử lại</button>
-              </div>
-            ))}
+            {onlyFailures
+              ? <CaptureFailureScreen group={failureGroups[0]} thumbs={imageUrls(failureGroups[0].ids)} onRetry={ids => void retryAll(ids)} onManual={() => onManual()} onKeep={close} />
+              : failureGroups.map(group => <CaptureFailureRow key={group.kind + group.message} group={group} onRetry={ids => void retryAll(ids)} onManual={() => onManual()} />)}
             {state.unsent > 0 && <p className="pc-note" role="status">{state.unsent} ảnh chưa được gửi, gửi ở lần chụp sau.</p>}
             {state.items.length > 0 ? (
               <ReviewList items={state.items} onToggle={toggleItem} onPatch={patchItem} onRemove={removeItem} />
@@ -357,14 +353,11 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
       {tips && (
         <PhoneSheet title="Chụp sao cho Sóc đọc rõ" hideTitle onClose={() => { markTipsSeen(); setTips(false); }}>
           <div className="pc-tiphd"><Soc state="idle" size={54} /><div><b>Chụp sao cho Sóc đọc rõ</b><small>Chỉ hiện lần đầu · xem lại ở nút i</small></div></div>
-          <div className="pc-tipcards">
-            <div className="is-good"><SamplePage />Thẳng, đủ trang</div>
-            <div className="is-bad"><SamplePage bad />Nghiêng, mờ</div>
-          </div>
+          <ShotDoDont compact />
           <ul className="pc-tiplist">
             <li><em style={{ background: '#fff4d1' }}>1</em>Đủ sáng, không bị bóng hay loá màn hình</li>
             <li><em style={{ background: '#e6f1ff' }}>2</em>Cầm thẳng, trang nằm gọn trong khung</li>
-            <li><em style={{ background: '#ffe9ee' }}>3</em>Thấy rõ số câu và đáp án đúng/sai</li>
+            <li><em style={{ background: '#ffe9ee' }}>3</em>Thấy rõ số câu và đủ đáp án A–D</li>
           </ul>
           <button type="button" className="pc-send is-sheet" onClick={closeTips}>Hiểu rồi</button>
         </PhoneSheet>

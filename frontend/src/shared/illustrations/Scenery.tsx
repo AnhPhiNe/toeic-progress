@@ -194,3 +194,59 @@ export function Twinkle({ x, y, r, delay = 0 }: { x: number; y: number; r: numbe
   return <path className="il-tw" style={{ '--dl': `${delay}s`, transformOrigin: `${x}px ${y}px` } as CSSProperties}
     d={`M${x} ${y - r} L${x + r * .28} ${y - r * .28} L${x + r} ${y} L${x + r * .28} ${y + r * .28} L${x} ${y + r} L${x - r * .28} ${y + r * .28} L${x - r} ${y} L${x - r * .28} ${y - r * .28}Z`} fill="#fff6c9" />;
 }
+
+/** Red toadstool with white dots; (x, y) is its foot. */
+export function Mushroom({ x, y, s = 1 }: At) {
+  return (
+    <g transform={tr(x, y, s)}><rect x="-3" y="-10" width="6" height="11" rx="2.5" fill="#fff3e3" /><path d="M-11 -9 C-11 -22 11 -22 11 -9Z" fill="#ff6b6b" />
+      <circle cx="-4" cy="-15" r="2" fill="#fff" /><circle cx="4" cy="-13" r="1.6" fill="#fff" /></g>
+  );
+}
+
+/** Butterfly that flutters briefly (il-flut on an inner group, so the CSS animation never replaces its placement). */
+export function Butterfly({ x, y, s = 1, color = '#ffb36b' }: At & { color?: string }) {
+  return (
+    <g transform={tr(x, y, s)}><g className="il-flut">
+      <ellipse cx="-5" cy="-3" rx="5" ry="6" fill={color} transform="rotate(-20 -5 -3)" /><ellipse cx="5" cy="-3" rx="5" ry="6" fill={color} transform="rotate(20 5 -3)" />
+      <ellipse cx="-4" cy="5" rx="3.5" ry="4" fill={color} opacity=".8" /><ellipse cx="4" cy="5" rx="3.5" ry="4" fill={color} opacity=".8" /><rect x="-1" y="-6" width="2" height="12" rx="1" fill="#5b4632" />
+    </g></g>
+  );
+}
+
+/** Short wooden fence of `n` posts starting at (x, y). */
+export function Fence({ x, y, n, s = 1 }: { x: number; y: number; n: number; s?: number }) {
+  const w = (n - 1) * 14 + 3.5;
+  return (
+    <g transform={tr(x, y, s)}>
+      {Array.from({ length: n }, (_, i) => <rect key={i} x={i * 14} y="-14" width="3.5" height="16" rx="1" fill="#b98352" />)}
+      <line x1="0" y1="-9" x2={w} y2="-9" stroke="#b98352" strokeWidth="2.4" /><line x1="0" y1="-3" x2={w} y2="-3" stroke="#b98352" strokeWidth="2.4" />
+    </g>
+  );
+}
+
+/** Distant snowy range: soft peaks across [x0, x1] with their tops at about `top`, base at `base`. */
+export function SnowRange({ x0, x1, top, base, fill }: { x0: number; x1: number; top: number; base: number; fill: string }) {
+  const w = x1 - x0, h = base - top;
+  const peaks: Array<[number, number]> = [[.08, .55], [.22, .2], [.36, .6], [.5, 0], [.66, .45], [.8, .1], [.94, .5]];
+  const pts = peaks.map(([fx, fy]) => [x0 + w * fx, top + h * fy] as const);
+  let d = `M${x0 - 20} ${base} L${x0} ${top + h * .7}`;
+  pts.forEach(([px, py], i) => {
+    const prev = i ? pts[i - 1] : [x0, top + h * .7];
+    const mx = (prev[0] + px) / 2, my = Math.max(prev[1], py) + h * .35;
+    d += ` Q${mx - w * .02} ${my} ${mx} ${my - h * .02} Q${mx + w * .02} ${my} ${px} ${py}`;
+  });
+  d += ` L${x1 + 20} ${top + h * .6} L${x1 + 20} ${base}Z`;
+  const caps = pts.map(([px, py], i) => {
+    const c = h * .16;
+    return <path key={i} d={`M${px - c} ${py + c * .9} L${px - c * .4} ${py + c * .2} L${px} ${py} L${px + c * .45} ${py + c * .2} L${px + c * 1.1} ${py + c} L${px + c * .55} ${py + c * .7} L${px + c * .1} ${py + c * 1.05} L${px - c * .4} ${py + c * .6}Z`} fill="#fff" opacity=".9" />;
+  });
+  return <g><path d={d} fill={fill} />{caps}</g>;
+}
+
+/** A row of small pines along y (a forest band), deterministic per seed. */
+export function PineBand({ x0, x1, y, step, s = .5, seed = 1 }: { x0: number; x1: number; y: number; step: number; s?: number; seed?: number }) {
+  const rnd = seeded(seed);
+  const out: ReactNode[] = [];
+  for (let x = x0, i = 0; x < x1; x += step, i++) out.push(<TallPine key={i} x={+x.toFixed(1)} y={+(y + rnd() * 8).toFixed(1)} s={+(s * (.85 + rnd() * .5)).toFixed(3)} light="#7fb98a" dark="#5f9d70" />);
+  return <g>{out}</g>;
+}

@@ -34,7 +34,7 @@ test('on a phone a question is written by hand in a bottom sheet and saved', asy
   await expect(flow.getByRole('heading', { name: 'Sai vì sao?', exact: true })).toBeVisible();
   await flow.getByRole('button', { name: 'Bỏ qua phần Nghe', exact: true }).click();
   // No AI on this build: the item's main action writes by hand.
-  await expect(flow.getByRole('heading', { name: /^Part 5 · Tấm 1/ })).toBeVisible();
+  await expect(flow.getByRole('heading', { name: /^Part 5/ })).toBeVisible();
   await captureMore(flow, 'Ghi tay câu này');
   const card = flow.getByRole('group', { name: 'Ghi tay một câu' });
   await card.getByRole('button', { name: '107', exact: true }).click();

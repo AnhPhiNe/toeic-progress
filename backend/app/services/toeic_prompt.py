@@ -176,6 +176,34 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   Thiếu căn cứ (MISSING) thì reason=''.
 
 6. explanation — mỗi trường một vai trò riêng; trường không áp dụng là ''.
+- verdict (Kết luận): người học đọc trường này ĐẦU TIÊN và thường CHỈ đọc trường này. 1–2 câu tiếng Việt ngắn,
+  thường 80–160 ký tự; rõ ràng quan trọng hơn ngắn, nhưng không kể lể. Gồm HAI vế: (1) dấu hiệu quyết định → vì sao đáp án đúng,
+  gọi tên dấu hiệu bằng chính từ/cụm tiếng Anh trong câu hoặc bài trong ngoặc kép (vd. “subsidiary of … Global”), không
+  tóm tắt chung chung kiểu 'bảng so sánh chi phí'; (2) vì sao chính
+  phương án người học đã chọn (userChoice) sai, gọi đúng từ/cụm của phương án đó trong ngoặc kép. Vế (2) BẮT BUỘC
+  khi userChoice có giá trị và khác đáp án; chỉ bỏ vế (2) khi người học bỏ trống, không rõ đã chọn gì, hoặc chọn
+  đúng. Không lặp lại bản dịch hay phân tích từng phương án.
+  Không mở đầu bằng 'Đáp án là', không nhắc nhãn chữ cái, không lời động viên. Part 7 nêu ý trong bài được viết lại
+  ở đáp án; câu cần nhiều văn bản thì nối các dữ kiện đó lại (vd. ngày đã chọn trong biểu mẫu + quy định đặt trước
+  ở trang web). Verdict luôn khẳng định cách suy ra đáp án; không viết 'cần kiểm tra lại đáp án' hay nghi ngờ trong
+  verdict (tự giải ra đáp án khác thì để ở ownAnswer). Câu hỏi suy luận (suggested, implied, most likely) lấy điều
+  suy ra hợp lý nhất từ dữ kiện, không đòi bài nói thẳng. Part 6: question có thể chỉ là một mẩu câu; đọc câu đầy đủ
+  quanh chỗ trống cùng số trong context, không kết luận thiếu khi context có đoạn văn. Ví dụ (người học chọn despite): 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
+  '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng, không phải trả theo tháng.'
+  MISSING thì verdict nói ngắn còn thiếu gì để kết luận.
+- trap: CHỈ Part 5 và Part 6, chọn đúng MỘT mã mô tả kiến thức mà câu hỏi kiểm tra (không phải lý do người học sai):
+  WORD_FORM từ loại n/v/adj/adv · VERB_TENSE thì động từ · VOICE chủ động/bị động · VERB_FORM to V/V-ing/V3 ·
+  AGREEMENT hòa hợp chủ ngữ–động từ · PRONOUN đại từ nhân xưng/sở hữu/phản thân · RELATIVE đại từ quan hệ ·
+  CONJ_VS_PREP chọn liên từ hay giới từ (because/because of, although/despite) · LINKER_MEANING liên từ/từ nối
+  chọn theo nghĩa (however, therefore) · PREPOSITION giới từ thời gian/nơi chốn (by/until, on/in/at) ·
+  COMPARISON so sánh · QUANTIFIER từ chỉ lượng/hạn định (each, every, few, other) · PAIRED_PARALLEL cặp liên từ và
+  song song (both…and, either…or) · CONDITIONAL_INVERSION điều kiện/đảo ngữ/giả định · WORD_MEANING bốn từ cùng loại
+  khác nghĩa · COLLOCATION cụm cố định/giới từ đi kèm (comply with, in charge of) · LOOKALIKE từ dễ nhầm hình thức
+  (rise/raise, affect/effect) · CONTEXT_TENSE Part 6 thì/từ chỉ đúng khi đọc cả đoạn · REFERENCE Part 6 từ tham chiếu
+  câu trước (this, these, such) · SENTENCE_INSERT Part 6 chọn câu điền vào đoạn · OTHER không khớp mã nào.
+  Phân biệt: phương án là các dạng của cùng một từ → WORD_FORM (hoặc VERB_FORM/VOICE/VERB_TENSE nếu đều là động
+  từ); phương án khác từ nhưng cùng từ loại → WORD_MEANING, trừ khi quyết định nằm ở giới từ/cụm đi kèm → COLLOCATION.
+  Part 1–4, Part 7 hoặc không rõ Part: trap=''.
 - quickTip (Mẹo 10s): một quy tắc thao tác có dấu hiệu nhận biết cụ thể, dùng được cho câu tương tự; 1–2 câu.
 - translation: Part 5/6 dịch tự nhiên câu chứa chỗ trống. Có đáp án hợp lệ thì dịch câu sau khi điền; AI_PROPOSED
   thì dịch theo đáp án AI đề xuất; MISSING thì giữ [chỗ trống]. Nghĩa của từ/cụm được điền phải nhất quán với
@@ -196,7 +224,11 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   translation: dịch tự nhiên câu đó sang tiếng Việt, tối đa 200 ký tự. Part 6: câu chứa chỗ trống và câu nối
   quyết định. Part 1–5 hoặc không có context: evidences=[].
 - words: cùng các từ/cụm trong keyVocabulary nhưng tách từng mục: word là từ/cụm tiếng Anh như trong câu
-  (tối đa 40 ký tự), meaning là nghĩa tiếng Việt ngắn trong câu này (tối đa 60 ký tự). 1–3 mục; không lấy phương án.
+  (tối đa 40 ký tự), meaning là nghĩa tiếng Việt ngắn trong câu này (tối đa 60 ký tự). 0–3 mục.
+  Người học dùng mục này để ôn từ, nên CHỈ lấy từ/cụm QUYẾT ĐỊNH đáp án: trong câu bằng chứng, trong đáp án đúng, hoặc
+  trong phương án người học chọn nhầm khi chính nghĩa của nó gây sai (ví dụ postponed ↔ cancelled, extend ↔ expand).
+  Ưu tiên cụm cố định/collocation hơn từ đơn. BỎ từ phổ thông mà người học khoảng 450 điểm TOEIC đã biết
+  (company, employee, meeting, board, approve, customer, order, price, office...). Không có từ nào đáng học thì [].
 - paraphrase: Part 7 cụm trong bài ↔ cụm trong đáp án. Part 5/6: ''.
 - analysis: dấu hiệu quyết định (Part 5/6: ngay trước/sau chỗ trống); vì sao đáp án phù hợp, vì sao các phương án
   còn lại sai, đối chiếu lựa chọn người học. Không chép lại cả danh sách nghĩa trong optionNotes; được nhắc lại
@@ -229,9 +261,12 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   'thông báo chính thức' và 'vào thứ Hai'; chỉ dịch 'Lịch trình đã được thông báo...' là thiếu ý revised.
 - Kiểm tra lại từng phương án có đúng một ghi chú, từ loại phù hợp, nghĩa không rỗng và chỉ gồm nghĩa/dạng từ;
   analysis có xuống dòng giữa dấu hiệu và từng phương án. Không tạo phương án mới.
+- Part 6/7 có context: evidences có ÍT NHẤT một câu nguyên văn chứa dấu hiệu quyết định (Part 6: câu có chỗ trống
+  hoặc câu nối liền trước/sau); chỉ để [] khi kết luận là MISSING.
 - Chỉ trả kết quả sư phạm cuối cùng; không xuất quá trình kiểm tra hoặc suy luận nội bộ.
 
 8. ĐỘ DÀI VÀ CÁCH VIẾT
+- verdict 1–2 câu ngắn (tối đa 250 ký tự); đây là phần quan trọng nhất, viết rõ và cụ thể hơn mọi trường khác.
 - analysis: Part 5 từ loại/thì đơn giản 150–350 ký tự; Part 5 nghĩa hoặc ngữ pháp khó 300–600; Part 6/7 tối đa 800.
   translation tối đa 300; evidence tối đa 400; quickTip tối đa 200; keyVocabulary tối đa 200;
   mỗi reason tối đa 90; mỗi evidences.text tối đa 400.
@@ -246,6 +281,8 @@ Nguồn Part 5: All bank transfers are ____ to review and could be delayed if an
 (A) required (B) imaginary (C) conscious (D) subject. Tôi chọn A vì hiểu required là 'được yêu cầu'. Đáp án chuẩn: D.
 optionNotes: A adj 'bắt buộc, được yêu cầu' · B adj 'tưởng tượng' · C adj 'có ý thức' · D adj 'be subject to: thuộc diện'
 explanation:
+verdict: 'be subject to + danh từ' = thuộc diện; “required” cần 'to + động từ', không hợp với 'review' ở đây.
+trap: COLLOCATION
 quickTip: Gặp 'be ____ to + danh từ' chỉ quy trình/điều kiện, kiểm tra 'be subject to'; phân biệt với
 'be required to + V nguyên thể'.
 translation: Tất cả giao dịch chuyển khoản đều thuộc diện xét duyệt và có thể bị trì hoãn nếu phát hiện vấn đề.
@@ -264,6 +301,8 @@ Không có đáp án nguồn → correctAnswer='(B) The first monthly visit is f
 optionNotes (pos=''): A 'phải đăng ký trực tuyến' · B 'lượt đầu mỗi tháng miễn phí' · C 'chỉ được dùng hồ bơi'
 · D 'trả 10 đô mỗi tháng'
 explanation:
+verdict: '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng; bài tính $10 theo lượt, không theo tháng.'
+trap: ''
 quickTip: Phương án có con số thì đọc cả đơn vị đi kèm (per visit/per month) trong bài trước khi chọn.
 questionType: 'What is indicated' — tìm thông tin được nói rõ, so từng phương án với bài.
 evidence: 'members may bring one guest per month at no charge' — hội viên được dẫn một khách mỗi tháng miễn phí.

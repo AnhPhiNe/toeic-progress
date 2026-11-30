@@ -1,4 +1,5 @@
 import { cloud } from '@/shared/api/supabaseClient';
+import { noteErrorCode } from '@/shared/feedback/feedback';
 import { requestAISignIn } from '@/shared/lib/aiSignIn';
 export const apiAvailable = Boolean(import.meta.env.VITE_API_URL && cloud);
 
@@ -9,10 +10,22 @@ export class NetworkError extends Error {
 
 export class ApiRequestError extends Error {
   constructor(message: string, public readonly status: number, public readonly requestId?: string, public readonly retryAfter?: number,
-    public readonly code?: string) {
+    public readonly code?: string,
+    /** The server gave the AI use back because the failure was on its side (X-AI-Refunded). */
+    public readonly refunded = false) {
     super(message);
     this.name = 'ApiRequestError';
   }
+}
+
+/** When the learner can try again, in words: seconds/minutes for short waits, a clock time for long ones. */
+export function retryHint(seconds: number, now = new Date()): string {
+  if (seconds < 60) return `Thử lại sau ${seconds} giây.`;
+  if (seconds < 3600) return `Thử lại sau ${Math.ceil(seconds / 60)} phút.`;
+  const at = new Date(now.getTime() + seconds * 1000);
+  const time = `${at.getHours()}:${String(at.getMinutes()).padStart(2, '0')}`;
+  const sameDay = at.toDateString() === now.toDateString();
+  return `Mở lại lúc ${time}${sameDay ? ' hôm nay' : ' ngày mai'}.`;
 }
 
 export async function backendRequest<T>(path: string, method = 'GET', body?: unknown, expectedUserId?: string, isCurrent: () => boolean = () => true,
@@ -59,12 +72,13 @@ export async function backendRequest<T>(path: string, method = 'GET', body?: unk
     const maxDelay = path.startsWith('/api/v1/ai/extract') ? 86400 : 300;
     const retryAfter = Number.isInteger(seconds) && seconds > 0 && seconds <= maxDelay ? seconds : undefined;
     let message = typeof value?.detail === 'string' ? value.detail : 'Máy chủ chưa xử lý được yêu cầu.';
-    if (retryAfter) message += ` Thử lại sau ${retryAfter < 60 ? `${retryAfter} giây` : `${Math.ceil(retryAfter / 60)} phút`}.`;
-    if (response.status >= 500 && requestId) message += ` Mã hỗ trợ: ${requestId}.`;
+    if (retryAfter) message += ` ${retryHint(retryAfter)}`;
+    // The full id stays on the error for support; the message only carries a short, readable tail.
+    if (response.status >= 500 && requestId) { message += ` (mã ${requestId.slice(0, 8)})`; noteErrorCode(requestId.slice(0, 8)); }
     const errorCode = response.headers.get('X-Error-Code') || value?.code;
     const code = typeof errorCode === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(errorCode) ? errorCode : undefined;
     if (code === 'AI_LOGIN_REQUIRED') requestAISignIn();
-    throw new ApiRequestError(message, response.status, requestId, retryAfter, code);
+    throw new ApiRequestError(message, response.status, requestId, retryAfter, code, response.headers.get('X-AI-Refunded') === '1');
   }
   return value as T;
 }

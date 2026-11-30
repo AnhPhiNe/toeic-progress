@@ -1,0 +1,217 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Thẻ câu sai điện thoại · một màn, không tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#6f7a73;--line:#e6e9e6;--soft:#f3f5f2;
+--green:#46b35a;--green-d:#2f8a42;--green-l:#e7f6ea;--pink:#ff7a9c;--pink-d:#d6416a;--pink-l:#ffeef2;
+--blue-d:#136fb3;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:32px;display:flex;flex-direction:column;gap:22px}
+h1{font-weight:900;font-size:26px;letter-spacing:-.6px}
+.intro{font-weight:700;color:var(--mut);max-width:1200px;line-height:1.5}
+.frames{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.lbl{font-weight:900;font-size:15px;color:#5e6962}
+.lbl small{display:block;font-weight:700;font-size:13px;color:var(--mut);max-width:375px;line-height:1.4}
+.phone{width:375px;height:812px;background:#faf9f6;border-radius:38px;box-shadow:0 0 0 10px #2f3a33,0 20px 50px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.before{width:375px;height:812px;border-radius:38px;box-shadow:0 0 0 10px #8a948e;overflow:hidden;background:#fff}
+.before img{width:100%;display:block}
+/* header: one row */
+.hd{display:flex;align-items:center;gap:8px;padding:16px 14px 10px}
+.ib{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:20px;color:var(--ink);background:none;border:0}
+.ib.bg{background:#fff;box-shadow:0 0 0 2px var(--line)}
+.hd .t{flex:1;min-width:0}
+.hd .t b{display:block;font-weight:900;font-size:17px;line-height:1.15}
+.hd .t span{font-weight:800;font-size:12.5px;color:var(--mut)}
+.hd .t span i{font-style:normal;color:var(--pink-d)}
+.nav{display:flex;align-items:center;background:#fff;border-radius:14px;box-shadow:0 0 0 2px var(--line);height:40px}
+.nav button{border:0;background:none;width:32px;height:40px;font-weight:900;font-size:18px;color:var(--ink)}
+.nav span{font-weight:900;font-size:13px;color:var(--mut)}
+/* body */
+.bd{flex:1;overflow:hidden;padding:4px 16px 12px;display:flex;flex-direction:column;gap:11px}
+.q{font-weight:900;font-size:17px;line-height:1.38}
+.q u{text-decoration:none;display:inline-block;width:46px;border-bottom:3px solid var(--ink);transform:translateY(-3px)}
+.q .clue{background:#fff3c4;border-radius:5px;padding:0 3px}
+.opt{display:flex;gap:10px;padding:10px 12px;border-radius:16px;align-items:flex-start}
+.opt .lt{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;flex:none}
+.opt div{flex:1;min-width:0}
+.opt b{display:block;font-weight:900;font-size:15.5px;line-height:1.3}
+.opt small{display:block;font-weight:700;font-size:13px;color:#5c675f;margin-top:2px}
+.opt em{font-style:normal;font-weight:900;font-size:12px;white-space:nowrap}
+.opt.pick{background:var(--pink-l);box-shadow:0 0 0 2px #ffc2d1}.opt.pick .lt{background:var(--pink)}.opt.pick em{color:var(--pink-d)}
+.opt.ans{background:var(--green-l);box-shadow:0 0 0 2px #a9deb2}.opt.ans .lt{background:var(--green)}.opt.ans em{color:var(--green-d)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.more{border:0;background:none;font-family:var(--font);font-weight:900;font-size:13.5px;color:var(--blue-d);text-align:left;padding:0 4px}
+.verdict{border-radius:20px;background:linear-gradient(180deg,#fff6dc,#fff);box-shadow:0 0 0 2px #ffe39a;padding:12px 14px 13px 10px;display:flex;gap:10px}
+.soc{width:46px;height:46px;border-radius:50%;background:#ffe1b8;flex:none;display:grid;place-items:center;font-size:25px}
+.verdict p{font-weight:800;font-size:15px;line-height:1.42}
+.verdict mark{background:#ffe08a;border-radius:5px;padding:0 3px;color:inherit}
+.trap{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:5px 11px;border-radius:99px;background:#fff;box-shadow:0 0 0 2px #ffd36b;font-weight:900;font-size:12.5px;color:#8a5f00}
+.ev{background:#fff;border-radius:18px;box-shadow:0 0 0 2px #efeae4;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ev small{font-weight:900;font-size:11.5px;color:var(--mut);letter-spacing:.2px}
+.ev .en{font-weight:700;font-size:14.5px;line-height:1.5}
+.ev .en mark{background:#fff3c4;box-shadow:0 2px 0 #f2c84b;border-radius:5px;padding:0 2px;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ev .vi{font-weight:700;font-size:13px;color:var(--mut);line-height:1.4}
+.read{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:#eef6fd;color:var(--blue-d);font-family:var(--font);font-weight:900;font-size:14.5px;min-height:44px;box-shadow:0 0 0 2px #cfe6f8}
+.sec{font-weight:900;font-size:12.5px;color:var(--mut);letter-spacing:.2px}
+.w{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 13px;border-radius:15px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.w b{font-weight:900;font-size:15px;display:block}.w span{font-weight:700;font-size:12.5px;color:var(--mut)}
+.w button{margin-left:auto;border:0;border-radius:11px;background:var(--soft);font-family:var(--font);font-weight:900;font-size:12.5px;padding:8px 11px;color:#4d5850;white-space:nowrap}
+.full{border:0;background:var(--soft);border-radius:13px;align-self:flex-start;font-family:var(--font);font-weight:900;font-size:13.5px;padding:9px 13px;color:#4d5850}
+/* bottom bar: thin */
+.ft{display:flex;gap:10px;padding:10px 16px 18px;background:linear-gradient(180deg,rgba(250,249,246,0),#faf9f6 30%)}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;border:0;border-radius:15px;min-height:48px;font-family:var(--font);font-weight:900;font-size:15.5px;background:var(--b,var(--green));color:#fff;box-shadow:0 4px 0 var(--bd,var(--green-d))}
+.p6{background:#fff;border-radius:18px;box-shadow:0 0 0 2px #efeae4;padding:12px 14px}
+.p6 small{display:block;font-weight:900;font-size:11.5px;color:var(--pink-d);letter-spacing:.2px;margin-bottom:4px}
+.p6 p{font-weight:700;font-size:14px;line-height:1.55;color:#3f4a43}
+.p6 mark{background:#fff3c4;box-shadow:0 2px 0 #f2c84b;border-radius:5px;padding:0 2px;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.p6 .gap{display:inline-block;min-width:54px;text-align:center;border-radius:8px;background:var(--pink-l);box-shadow:0 0 0 2px var(--pink);color:var(--pink-d);font-weight:900;font-size:12.5px;padding:0 6px}
+.p6 .og{display:inline-block;min-width:40px;text-align:center;border-radius:7px;background:#eef0ed;color:#98a19b;font-weight:900;font-size:11.5px;padding:0 5px}
+.p6 .vi{font-size:12.5px;color:var(--mut);border-left:3px solid #f2c84b;padding-left:8px;margin-top:6px;line-height:1.4}
+.btn.white{--b:#fff;--bd:var(--line);color:var(--ink);box-shadow:0 0 0 2px var(--line),0 4px 0 var(--line)}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(30,36,32,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:78%;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.grab{width:44px;height:5px;border-radius:9px;background:#d5dad6;margin:9px auto 4px}
+.sh-hd{display:flex;align-items:center;gap:8px;padding:6px 16px 10px;border-bottom:2px solid #f1f2ef}
+.sh-hd b{font-weight:900;font-size:16px}
+.sh-hd .jump{margin-left:auto;font-weight:900;font-size:12.5px;padding:7px 11px;border-radius:99px;background:#fff6dc;color:#8a5f00}
+.sh-hd .x{width:36px;height:36px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-weight:900}
+.sh-bd{flex:1;overflow:hidden;padding:12px 18px;font-weight:700;font-size:14.5px;line-height:1.55;color:#3f4a43}
+.sh-bd h6{font-weight:900;font-size:12.5px;color:var(--pink-d);margin:12px 0 4px}
+.sh-bd h6:first-child{margin-top:0}
+.sh-bd mark{background:#fff3c4;box-shadow:0 2px 0 #f2c84b;border-radius:5px;padding:0 2px;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sh-bd .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#b07400;color:#fff;font-size:11px;font-weight:900;margin-right:3px;vertical-align:1px}
+.sh-bd .vi{display:block;border-left:3px solid #f2c84b;background:#fffaf0;padding:4px 9px;margin:4px 0;font-size:13px;color:var(--mut)}
+.phone.long{height:auto;overflow:visible}
+.phone.long .bd{overflow:visible}
+.fold-line{position:absolute;left:-14px;right:-14px;top:812px;border-top:3px dashed #e4572e;pointer-events:none}
+.fold-line span{position:absolute;right:16px;top:-24px;background:#e4572e;color:#fff;font-weight:900;font-size:11.5px;padding:2px 8px;border-radius:99px}
+.ft.sticky{position:sticky;bottom:0}
+.jumpto{border:0;background:none;font-family:var(--font);font-weight:900;font-size:12.5px;color:var(--blue-d);padding:4px 0 0}
+.whole{background:#fff;border-radius:18px;box-shadow:0 0 0 2px #efeae4;padding:12px 16px 16px;font-weight:700;font-size:14px;line-height:1.55;color:#3f4a43}
+.whole-hd{font-weight:900;font-size:15px;color:var(--ink);padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid #f1f2ef}
+.whole h6{font-weight:900;font-size:12.5px;color:var(--pink-d);margin:10px 0 3px}
+.whole p{margin-bottom:6px}
+.whole mark{background:#fff3c4;box-shadow:0 2px 0 #f2c84b;border-radius:5px;padding:0 2px;color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.whole mark.hot{box-shadow:0 0 0 2px #d99a00}
+.whole .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#b07400;color:#fff;font-size:11px;font-weight:900;margin-right:3px;vertical-align:1px}
+.back-up{position:absolute;right:16px;bottom:92px;border:0;border-radius:99px;background:#2f3a33;color:#fff;font-family:var(--font);font-weight:900;font-size:13.5px;padding:10px 15px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.cmp{background:#fff;border-radius:20px;padding:16px 18px;max-width:1200px;font-weight:700;font-size:14px;line-height:1.55}
+.cmp table{border-collapse:collapse;width:100%;margin-top:6px}.cmp td,.cmp th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{font-weight:900}
+</style></head><body>
+<h1>Thẻ câu sai trên điện thoại · một màn, không tab</h1>
+<p class="intro">Bỏ thanh tab. Mở thẻ là thấy ngay theo thứ tự: câu hỏi → bạn chọn / đáp án → kết luận của Sóc → bằng chứng → từ cần nhớ. Part 6 hiện cả đoạn ở đầu; Part 7 đặt “Toàn bài” ngay dưới kết luận và từ cần nhớ, cuộn xuống là đọc, không cần nút hay ngăn kéo. Tiêu đề gom về 1 hàng, thanh dưới chỉ còn “Đã thuộc” và “Câu sau”.</p>
+
+<div class="frames">
+
+<div class="col"><div class="lbl">Hiện tại · Part 7<small>Tiêu đề + hàng nút + tab chiếm ~40% màn; thẻ cũ mở ở tab Đoạn văn, người dùng không biết đáp án ở tab khác.</small></div>
+<div class="before"><img src="../stage1-ai/shots/phone-p7.png" alt="Ảnh chụp màn hiện tại"></div></div>
+
+<!-- P5 -->
+<div class="col"><div class="lbl">① Part 5<small>Không có đoạn văn: câu, đáp án, kết luận, từ vừa một màn.</small></div>
+<div class="phone">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 112 · Part 5</b><span>Ngữ pháp · <i>ôn hôm nay</i></span></div><div class="nav"><button>‹</button><span>1/5</span><button>›</button></div><button class="ib bg">⋯</button></div>
+<div class="bd">
+<p class="q">The new policy will take effect <u></u> <span class="clue">the board approves it</span>.</p>
+<div class="opts">
+<div class="opt pick"><span class="lt">C</span><div><b>despite</b><small>giới từ · mặc dù</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>once</b><small>liên từ · ngay khi</small></div><em>đáp án</em></div>
+</div>
+<button class="more">Xem cả 4 đáp án (A, D) ›</button>
+<div class="verdict"><div class="soc">🐿️</div><div><p>Sau chỗ trống là <mark>cả một mệnh đề</mark> nên cần liên từ; “despite” chỉ đi với danh từ.</p><span class="trap">🪤 Liên từ hay giới từ ▾</span></div></div>
+<div class="sec">Từ cần nhớ</div>
+<div class="w"><div><b>take effect</b><span>có hiệu lực</span></div><button>+ Ôn</button></div>
+<button class="full">Xem lời giải đầy đủ ▾</button>
+</div>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+<!-- P6 -->
+<div class="col"><div class="lbl">② Part 6 · hiện cả đoạn<small>Đoạn Part 6 ngắn nên hiện luôn: chỗ trống của câu này màu hồng, các chỗ trống khác xám, câu bằng chứng tô vàng kèm dịch. Không cần ngăn kéo.</small></div>
+<div class="phone">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 133 · Part 6</b><span>Ngữ pháp · <i>ôn hôm nay</i></span></div><div class="nav"><button>‹</button><span>2/5</span><button>›</button></div><button class="ib bg">⋯</button></div>
+<div class="bd">
+<div class="p6">
+<small>EMAIL · Parking lot repairs</small>
+<p>The east parking lot will be closed from May 3 to May 7 for resurfacing. <mark>During this period, please use the visitor lot on Pine Street.</mark> <span class="gap">133</span>, shuttle buses will run every ten minutes between the visitor lot and the main entrance. Staff who need a parking permit should <span class="og">134</span> the Facilities Office by May 1. <span class="og">135</span> We apologize for any <span class="og">136</span> this may cause.</p>
+<p class="vi">Trong thời gian này, vui lòng dùng bãi đỗ khách trên phố Pine.</p>
+</div>
+<div class="opts">
+<div class="opt pick"><span class="lt">A</span><div><b>However</b><small>chỉ ý trái ngược, câu sau không trái ý</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>In addition</b><small>bổ sung thêm một sắp xếp hỗ trợ</small></div><em>đáp án</em></div>
+</div>
+<button class="more">Xem cả 4 đáp án (C, D) ›</button>
+<div class="verdict"><div class="soc">🐿️</div><div><p>Câu sau <mark>thêm một tiện ích</mark> cho cùng sắp xếp, không trái ý câu trước, nên dùng “In addition”.</p><span class="trap">🪤 Từ nối theo nghĩa ▾</span></div></div>
+</div>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+<!-- P7 double: full length -->
+<div class="col"><div class="lbl">③ Part 7 · đoạn kép · cả chiều dài cuộn<small>Vạch đứt = hết màn đầu (812px). Trên vạch: câu hỏi, đáp án, kết luận, bằng chứng. Cuộn xuống: từ cần nhớ rồi “Toàn bài”, không cần bấm gì.</small></div>
+<div class="phone long">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 184 · Part 7</b><span>Đoạn kép · <i>ôn hôm nay</i></span></div><div class="nav"><button>‹</button><span>4/5</span><button>›</button></div><button class="ib bg">⋯</button></div>
+<div class="bd">
+<p class="q">Why will Mr. Ortiz most likely not receive a discount?</p>
+<div class="opts">
+<div class="opt pick"><span class="lt">A</span><div><b>His order is too small.</b><small>600 thẻ đã vượt mức 500</small></div><em>bạn chọn</em></div>
+<div class="opt ans"><span class="lt">B</span><div><b>He ordered after the deadline.</b><small>hạn 30/4, email gửi 2/5</small></div><em>đáp án</em></div>
+</div>
+<button class="more">Xem cả 4 đáp án (C, D) ›</button>
+<div class="verdict"><div class="soc">🐿️</div><div><p>Ưu đãi chỉ áp dụng <mark>trước 30/4</mark>, còn email đặt hàng gửi ngày 2/5.</p></div></div>
+<div class="ev">
+<div><small>① ĐOẠN 1 · QUẢNG CÁO</small><p class="en"><mark>Order 500 or more business cards before April 30 and receive 20% off.</mark></p><p class="vi">Đặt từ 500 thẻ trước 30/4 để được giảm 20%.</p><button class="jumpto">Xem trong bài ↓</button></div>
+<div><small>② ĐOẠN 2 · EMAIL</small><p class="en"><mark>Date: May 2</mark></p><button class="jumpto">Xem trong bài ↓</button></div>
+</div>
+<div class="sec">Từ cần nhớ</div>
+<div class="w"><div><b>place an order</b><span>đặt hàng</span></div><button>+ Ôn</button></div>
+<div class="w"><div><b>apply</b><span>được áp dụng</span></div><button>+ Ôn</button></div>
+<button class="full">Xem lời giải đầy đủ ▾</button>
+<div class="whole">
+<div class="whole-hd">Toàn bài</div>
+<h6>Đoạn 1 — Quảng cáo</h6>
+<p>Brightline Printing — Spring Offer</p>
+<p><mark><span class="n">1</span>Order 500 or more business cards before April 30 and receive 20% off.</mark> Free delivery on orders over $100.</p>
+<p>Visit www.brightline-print.com to place your order.</p>
+<h6>Đoạn 2 — Email</h6>
+<p>To: orders@brightline-print.com<br>From: Daniel Ortiz<br><mark><span class="n">2</span>Date: May 2</mark><br>Subject: Business card order</p>
+<p>Hello,<br>I would like to order 600 business cards for our new sales team. I understand the deadline for the spring discount has passed, but I hope the free delivery still applies, as the total is $140.</p>
+<p>Best regards,<br>Daniel Ortiz</p>
+</div>
+</div>
+<div class="fold-line"><span>hết màn đầu</span></div>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+<!-- P7 scrolled -->
+<div class="col"><div class="lbl">④ Đang đọc “Toàn bài”<small>Bấm “Xem trong bài ↓” hoặc cuộn xuống. Chip “↑ Kết luận” nổi lên để quay về đầu bằng một chạm.</small></div>
+<div class="phone">
+<div class="hd"><button class="ib">←</button><div class="t"><b>Câu 184 · Part 7</b><span>Đoạn kép · <i>ôn hôm nay</i></span></div><div class="nav"><button>‹</button><span>4/5</span><button>›</button></div><button class="ib bg">⋯</button></div>
+<div class="bd">
+<div class="whole">
+<div class="whole-hd">Toàn bài</div>
+<h6>Đoạn 1 — Quảng cáo</h6>
+<p>Brightline Printing — Spring Offer</p>
+<p><mark class="hot"><span class="n">1</span>Order 500 or more business cards before April 30 and receive 20% off.</mark> Free delivery on orders over $100.</p>
+<p>Visit www.brightline-print.com to place your order.</p>
+<h6>Đoạn 2 — Email</h6>
+<p>To: orders@brightline-print.com<br>From: Daniel Ortiz<br><mark><span class="n">2</span>Date: May 2</mark><br>Subject: Business card order</p>
+<p>Hello,<br>I would like to order 600 business cards for our new sales team. I understand the deadline for the spring discount has passed, but I hope the free delivery still applies, as the total is $140.</p>
+<p>Best regards,<br>Daniel Ortiz</p>
+</div>
+</div>
+<button class="back-up">↑ Kết luận</button>
+<div class="ft"><button class="btn">Hiểu rồi · Câu sau ›</button></div>
+</div></div>
+
+</div>
+
+<div class="cmp"><b>So với hiện tại</b>
+<table><tr><th>Phần</th><th>Hiện tại</th><th>Đề xuất</th></tr>
+<tr><td>Đầu màn</td><td>3 hàng: tiêu đề · “Tự làm lại” + ‹ 3/5 › · thanh tab (~340px)</td><td>1 hàng: ← tiêu đề · ‹ 3/5 › · ⋯ (~66px). “Tự làm lại” vào menu ⋯</td></tr>
+<tr><td>Đoạn văn</td><td>Một tab riêng; thẻ cũ mở ở đây, không thấy đáp án</td><td>Part 6: hiện cả đoạn ngay đầu màn. Part 7: “Toàn bài” nằm dưới kết luận; “Xem trong bài ↓” cuộn tới câu bằng chứng, “↑ Kết luận” để quay lại</td></tr>
+<tr><td>Đáp án</td><td>Ở tab “Câu hỏi &amp; Mẹo”</td><td>Luôn ở màn chính: bạn chọn + đáp án, “Xem cả 4 đáp án”</td></tr>
+<tr><td>Từ vựng</td><td>Tab riêng ở thẻ cũ</td><td>Ngay trong màn</td></tr>
+<tr><td>Cuối màn</td><td>Nút hồng to “Ôn câu này” + “Đã thuộc” (~200px)</td><td>Một nút “Hiểu rồi · Câu sau ›”: đánh dấu đã xem rồi sang thẻ tiếp. Từ và bẫy ôn riêng ở bước 3</td></tr>
+<tr><td>Thẻ cũ / chưa giải</td><td>Mở ở tab Đoạn văn</td><td>Cùng bố cục; chỗ khối Sóc là nút “Giải thích với AI ✨”</td></tr>
+</table></div>
+</body></html>

@@ -155,3 +155,9 @@
 .wd .rd-btn.rd-btn--white.cv-again { color: var(--pd); box-shadow: 0 0 0 2px var(--pk); }
 
 .cz-th img { object-fit: cover; object-position: top center; }
+/* Desktop empty zone: Sóc, what to do, one tip, one button (design/previews/capture-flow-v4 D1). */
+.cz:not(.is-phone) .cz-empty { flex-direction: column; gap: 6px; text-align: center; }
+.cz-empty .cz-tip { font-weight: 700; font-size: 12.5px; color: #79837c; }
+.cz-pick { margin-top: 4px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line, #eceee9), 0 3px 0 var(--rd-line, #eceee9);
+  font-family: var(--rd-font, inherit); font-weight: 900; font-size: 14px; padding: 9px 18px; color: var(--rd-ink, #2f3a33); cursor: pointer; }
+.cz-pick:hover:not(:disabled) { box-shadow: 0 0 0 1.5px #cfd5d0, 0 3px 0 #cfd5d0; }

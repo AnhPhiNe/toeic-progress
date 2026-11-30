@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { FeedbackHost } from '@/features/feedback/FeedbackDialog';
+import { PlansPage } from '@/features/plans/PlansPage';
+import { PlanContactHost } from '@/features/plans/PlanContact';
+import { onOpenPlans } from '@/features/plans/lib/plans';
 import { askConfirm, ConfirmHost } from '@/shared/components/ConfirmDialog';
 import { PREVIEW_TARGET, shownGoal } from '@/features/today/lib/goalSetup';
 import { generateUUID } from '@/shared/domain/uuid';
@@ -7,6 +11,10 @@ import { TodayPage } from '@/features/today/components/TodayPage';
 import { JourneyPage } from '@/features/journey/components/JourneyPage';
 import { PracticePage } from '@/features/pacing/components/PracticePage';
 import { ReviewSession } from '@/features/mistakes/components/ReviewSession';
+import { WordReviewSession } from '@/features/mistakes/components/WordReviewSession';
+import { dueWords, rateWord, withWordInfo, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
+import { emptyInfo, fetchWordInfo } from '@/features/mistakes/services/wordInfo';
+import { apiAvailable } from '@/shared/api/api';
 import { ProfilePage } from '@/features/awards/components/ProfilePage';
 import { computeBadges } from '@/features/awards/lib/badges';
 import { badgeValues, computeTierBadges, loadBest, unseenTiers } from '@/features/awards/lib/badgeTiers';
@@ -153,6 +161,8 @@ export const App: React.FC = () => {
   }, [refreshFromStorage]);
 
   const [activeTab, setActiveTab, goBack] = useRouteTab();
+  // "Xem gói" on the out-of-uses screen inside a capture opens Gói & lượt Sóc.
+  useEffect(() => onOpenPlans(() => setActiveTab('plans')), [setActiveTab]);
   const [notebookSourceFilter, setNotebookSourceFilter] = useState<{ owner: string | null; names?: string[]; part?: number } | null>(null);
   const [sessionMistakeRequest, setSessionMistakeRequest] = useState<{ id: string; owner: string | null; sourceName?: string; sessionId?: string; detailSessionId?: string } | null>(null);
   useEffect(() => { if (activeTab !== 'mistakes') { setNotebookSourceFilter(null); setSessionMistakeRequest(null); } }, [activeTab]);
@@ -185,6 +195,7 @@ export const App: React.FC = () => {
   const closePacingEditor = useCallback(() => setEditingPacing(null), []);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [reviewCards, setReviewCards] = useState<MistakeEntry[] | null>(null);
+  const [wordReview, setWordReview] = useState<ReviewWord[] | null>(null);
   const [savedTest, setSavedTest] = useState<StudySession | null>(null);
   const closeSavedTest = useCallback(() => setSavedTest(null), []);
   // "Nhờ Sóc xem đề này" on the result screen opens that test in Hành trình with the advice block in view.
@@ -388,6 +399,28 @@ export const App: React.FC = () => {
     return { before: before!, after: persisted, undo: () => setMistakes(undoMistakeGrade(before!, persisted, owner)) };
   };
 
+  // Vocabulary loop: today's due words, fixed when the sitting opens; each answer updates every card holding the word.
+  const openWordReview = () => {
+    const due = dueWords(loadMistakes(), getTodayDateString());
+    if (due.length) setWordReview(due);
+  };
+  const handleRateWord = (key: string, remembered: boolean) => {
+    if (getActiveAccountId() !== activeOwner) throw new Error('Tài khoản đã thay đổi. Hãy mở lại phiên ôn từ.');
+    const day = getTodayDateString();
+    const next = updateMistakes(current => current.map(m => rateWord(m, key, remembered, day)));
+    setMistakes(next);
+  };
+  // "Xem thêm" for a word being reviewed: written once by AI, then kept on every card holding the word.
+  const handleNeedWordInfo = async (word: ReviewWord) => {
+    const owner = activeOwner;
+    try {
+      const info = await fetchWordInfo(word.word, word.meaning, word.sentence);
+      if (emptyInfo(info) || getActiveAccountId() !== owner) return null;
+      setMistakes(updateMistakes(current => current.map(m => withWordInfo(m, word.key, info))));
+      return info;
+    } catch { return null; }
+  };
+
   // Mở phiên ôn: các thẻ được chọn, hoặc mọi thẻ đến hạn (có thể giới hạn số câu cho một phiên ngắn). Danh sách được chốt lúc mở.
   const openReview = (mistakeIds?: string[], limit?: number) => {
     const ids = mistakeIds ? new Set(mistakeIds) : null;
@@ -485,13 +518,15 @@ export const App: React.FC = () => {
   const showLeague = activeTab === 'league';
   const showConvert = activeTab === 'resources' && !isPhone;
   const showGuide = activeTab === 'guide' && !isPhone;
+  const showPlans = activeTab === 'plans' && !isPhone;
   // Phones: each tab with a redesigned phone page owns the whole screen.
-  const phonePageTab = isPhone && ['dashboard', 'history', 'analytics', 'exam-mode', 'mistakes', 'resources', 'guide'].includes(activeTab);
+  const phonePageTab = isPhone && ['dashboard', 'history', 'analytics', 'exam-mode', 'mistakes', 'resources', 'guide', 'plans'].includes(activeTab);
   const soc = useMemo(() => socLook(bundle, today), [bundle, today]);
   const socCoat = socIdentity(bundle.profile).coat;
   const newBadges = useMemo(() => activeTab === 'awards' ? 0 : unseenTiers(computeTierBadges(badgeValues(bundle, today), loadBest(activeOwner ?? null), computeBadges(bundle, today)), activeOwner ?? null), [bundle, today, activeOwner, activeTab]);
   const startTodayTask = (task: TodayTask) => {
-    if (task.kind === 'REVIEW_MISTAKES') {
+    if (task.kind === 'REVIEW_WORDS') openWordReview();
+    else if (task.kind === 'REVIEW_MISTAKES') {
       // The task's count is today's whole batch; cards already reviewed today come off it.
       const { left } = todayReviewPlan(loadMistakes(), today);
       openReview(undefined, left > 0 ? left : MISTAKE_BATCH_CAP);
@@ -500,8 +535,8 @@ export const App: React.FC = () => {
     else if (task.kind === 'FULL_TEST') openSessionLogger();
   };
   // First-visit page tips wait while anything else holds the screen.
-  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
-  const guidePage = <GuidePage onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
+  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
+  const guidePage = <GuidePage profile={profile} sessions={sessions} mistakes={mistakes} onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
   const updateProfile = (update: (current: UserProfile) => UserProfile) => {
     saveUserProfile(update(loadUserProfile()));
     setProfile(loadUserProfile());
@@ -594,6 +629,8 @@ export const App: React.FC = () => {
                 onOpenSessionLogger={() => openSessionLogger()}
                 onAddSuggestion={addSuggestedTask}
                 openRequest={journeyRequest}
+                onReviewCards={cards => { if (cards.length) setReviewCards(cards); }}
+                onReviewWords={openWordReview}
                 bundle={bundle}
                 activeTab={activeTab}
                 onNavigate={setActiveTab}
@@ -629,12 +666,14 @@ export const App: React.FC = () => {
                 onUpdateMistake={handleUpdateMistake}
                 onOpenSessionLogger={() => openSessionLogger()}
                 onStudyWords={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }}
+                onReviewWords={openWordReview}
               />
             )}
             {activeTab === 'resources' && (
               <ConvertPhone sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} onBack={goBack} />
             )}
             {activeTab === 'guide' && guidePage}
+            {activeTab === 'plans' && <PlansPage onBack={goBack} />}
           </div>
         ) : showToday ? (
           <TodayPage
@@ -647,8 +686,10 @@ export const App: React.FC = () => {
             onOpenSettings={() => setIsSettingsModalOpen(true)}
             onUpdateProfile={updateProfile}
             onOpenTest={openTestDetail}
+            onOpenJourney={() => setActiveTab('history')}
+            onOpenGuide={() => setActiveTab('guide')}
           />
-        ) : showGuide ? guidePage : showConvert ? (
+        ) : showGuide ? guidePage : showPlans ? <PlansPage onBack={goBack} /> : showConvert ? (
           <ConvertPage key={activeOwner ?? 'guest'} sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} />
         ) : showLeague ? (
           <RankPage league={league} signedIn={signedIn} gear={soc.worn} coat={socCoat}
@@ -682,6 +723,8 @@ export const App: React.FC = () => {
             onOpenSessionLogger={() => openSessionLogger()}
             onAddSuggestion={addSuggestedTask}
             openRequest={journeyRequest}
+            onReviewCards={cards => { if (cards.length) setReviewCards(cards); }}
+            onReviewWords={openWordReview}
             gear={soc.worn}
           />
         ) : showNotebook ? (
@@ -703,12 +746,15 @@ export const App: React.FC = () => {
               onUpdateMistake={handleUpdateMistake}
               onOpenSessionLogger={() => openSessionLogger()}
               onStudyWords={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }}
+                onReviewWords={openWordReview}
             />
           </main>
         ) : null}
 
       </div>
 
+      <FeedbackHost />
+      <PlanContactHost />
       <StreakCelebration streak={profile.currentStreak} studiedToday={hasStudiedToday} today={today} held={savedTest !== null || isSessionModalOpen || reviewCards !== null} />
       {/* Redesigned phone pages (and Hồ sơ của Sóc) have their own bottom nav; the old floating cue would cover it. */}
       {!(isPhone && (phonePageTab || activeTab === 'awards' || activeTab === 'league')) && <PageScrollCue activeTab={activeTab} />}
@@ -748,6 +794,10 @@ export const App: React.FC = () => {
 
       {aiSignInOpen && <AISignInPrompt onClose={() => setAISignInOpen(false)}
         onSignIn={() => { setAISignInOpen(false); void account.signInGoogle(); }} />}
+
+      {wordReview && <WordReviewSession words={wordReview} onRate={handleRateWord} onClose={() => setWordReview(null)}
+        onNeedInfo={apiAvailable ? handleNeedWordInfo : undefined}
+        onDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
 
       {reviewCards && (
         isPhone ? <ReviewModal cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake}

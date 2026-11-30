@@ -35,16 +35,15 @@ const restoreWrites = (page: Page) => page.evaluate(() => {
 test('marking mastered confirms a real save and failure never claims success', async ({ page }) => {
   await seed(page);
   await openCard(page, 'Reports 1 should');
-  await page.getByRole('button', { name: 'Đã thuộc', exact: true }).click();
+  await page.getByRole('button', { name: /^Hiểu rồi/ }).click();
   await expect(page.getByText('Đã chuyển sang Đã thuộc', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ôn lại từ đầu', exact: true })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!).mistakes[0].status)).toBe('MASTERED');
   await page.getByRole('button', { name: 'Đóng thông báo', exact: true }).click();
   await page.locator('.cd-back').click();
 
   await failWrites(page);
   await openCard(page, 'Reports 2 should');
-  await page.getByRole('button', { name: 'Đã thuộc', exact: true }).click();
+  await page.getByRole('button', { name: /^Hiểu rồi/ }).click();
   await expect(page.locator('.notebook-feedback.is-error')).toBeVisible();
   await expect(page.getByText('Đã chuyển sang Đã thuộc', { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!).mistakes[1].status)).toBe('NEEDS_REVIEW');

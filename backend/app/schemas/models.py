@@ -88,6 +88,18 @@ AnswerSource = Literal["PROVIDED", "AI_PROPOSED", "MISSING"]
 UserChoice = Literal["A", "B", "C", "D", ""]
 PageUserChoice = Literal["A", "B", "C", "D", "BLANK", ""]
 PartOfSpeech = Literal["n", "v", "adj", "adv", "prep", "conj", "pron", "det", ""]
+# Fixed Part 5/6 trap list (docs/TRAP_TAXONOMY.md). Codes are stored on cards: never rename or remove one, only add.
+# '' = not applicable (Part 1–4, 7) or an older card.
+TRAP_CODES = (
+    "WORD_FORM", "VERB_TENSE", "VOICE", "VERB_FORM", "AGREEMENT", "PRONOUN", "RELATIVE", "CONJ_VS_PREP",
+    "LINKER_MEANING", "PREPOSITION", "COMPARISON", "QUANTIFIER", "PAIRED_PARALLEL", "CONDITIONAL_INVERSION",
+    "WORD_MEANING", "COLLOCATION", "LOOKALIKE", "CONTEXT_TENSE", "REFERENCE", "SENTENCE_INSERT", "OTHER",
+)
+TrapCode = Literal[
+    "", "WORD_FORM", "VERB_TENSE", "VOICE", "VERB_FORM", "AGREEMENT", "PRONOUN", "RELATIVE", "CONJ_VS_PREP",
+    "LINKER_MEANING", "PREPOSITION", "COMPARISON", "QUANTIFIER", "PAIRED_PARALLEL", "CONDITIONAL_INVERSION",
+    "WORD_MEANING", "COLLOCATION", "LOOKALIKE", "CONTEXT_TENSE", "REFERENCE", "SENTENCE_INSERT", "OTHER",
+]
 
 
 class Payload(BaseModel):
@@ -273,6 +285,8 @@ class Mistake(Payload):
     reviewCount: int | None = Field(default=None, ge=0, le=1_000_000)
     lastReviewedAt: Instant | None = None
     savedWords: list[Annotated[str, Field(max_length=80)]] | None = Field(default=None, max_length=20)
+    # Vocabulary loop: each word's review schedule, or "Biết rồi" (known: never suggested again).
+    wordReviews: list["WordReview"] | None = Field(default=None, max_length=40)
     answerDoubt: Literal["", "A", "B", "C", "D"] | None = None
     optionNotes: list["OptionNote"] | None = Field(default=None, max_length=4)
     explanation: "Explanation | None" = None
@@ -635,6 +649,41 @@ class OptionNote(BaseModel):
     reason: str = Field(default="", max_length=160)
 
 
+class FamilyWord(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    word: str = Field(min_length=1, max_length=40)
+    pos: Literal["n", "v", "adj", "adv", ""] = ""
+    meaning: str = Field(default="", max_length=60)
+
+
+class WordInfo(BaseModel):
+    """"Xem thêm" on a word card: IPA from an open dictionary, the rest written once by AI (design/previews/extras-v1)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    ipa: str = Field(default="", max_length=60)
+    base: str = Field(default="", max_length=80)
+    synonyms: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default_factory=list, max_length=3)
+    family: list[FamilyWord] = Field(default_factory=list, max_length=3)
+    collocations: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(default_factory=list, max_length=3)
+
+
+class WordReview(BaseModel):
+    """One word from a card in the vocabulary loop: its spaced-repetition step, or known."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    word: str = Field(min_length=1, max_length=80)
+    stage: int = Field(default=0, ge=0, le=10)
+    next: Day | None = None
+    known: bool = False
+    reviews: int = Field(default=0, ge=0, le=100_000)
+    info: WordInfo | None = None
+
+    @field_validator("next", mode="before")
+    @classmethod
+    def parse_day(cls, value):
+        return date.fromisoformat(value) if isinstance(value, str) else value
+
+
 class Evidence(BaseModel):
     """One evidence sentence quoted verbatim from a Part 6/7 passage, with its Vietnamese translation."""
 
@@ -656,6 +705,10 @@ class Explanation(BaseModel):
     """Explanation sections; a section that does not apply is ''."""
 
     model_config = ConfigDict(extra="forbid")
+    # One-line conclusion shown first: why the answer is right and what tripped the learner. Older cards have ''.
+    verdict: str = Field(default="", max_length=300)
+    # Part 5/6 trap from TRAP_CODES; '' for other Parts and older cards.
+    trap: TrapCode = ""
     quickTip: str = Field(max_length=400)
     translation: str = Field(max_length=600)
     questionType: str = Field(max_length=300)
@@ -673,7 +726,7 @@ Mistake.model_rebuild()
 
 
 EXPLANATION_LABELS = (
-    ("translation", "Dịch ngữ cảnh"), ("questionType", "Dạng câu hỏi"), ("evidence", "Bằng chứng"),
+    ("verdict", "Kết luận"), ("translation", "Dịch ngữ cảnh"), ("questionType", "Dạng câu hỏi"), ("evidence", "Bằng chứng"),
     ("paraphrase", "Paraphrase"), ("analysis", "Phân tích"), ("keyVocabulary", "Từ vựng"), ("quickTip", "Mẹo 10s"),
 )
 
@@ -794,6 +847,8 @@ class OpenAIDraftOutput(DraftCore):
         ex = data.get("explanation")
         if isinstance(ex, dict):
             ex = dict(ex)
+            if isinstance(ex.get("verdict"), str) and len(ex["verdict"]) > 300:
+                ex["verdict"] = ex["verdict"][:300].rstrip()
             if isinstance(ex.get("evidences"), list):
                 kept_ev = []
                 for ev in ex["evidences"]:
@@ -828,6 +883,13 @@ class OpenAIDraftOutput(DraftCore):
                 ex["words"] = kept_w
             data["explanation"] = ex
         return data
+
+    @model_validator(mode="after")
+    def trap_only_for_part_5_6(self):
+        """The trap list covers Part 5/6 only; a trap on another Part would skew the trap statistics."""
+        if self.part not in (5, 6) and self.explanation.trap:
+            self.explanation.trap = ""
+        return self
 
     @model_validator(mode="after")
     def check_option_notes(self):

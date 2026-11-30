@@ -13,5 +13,6 @@ COPY app ./app
 
 EXPOSE 7860
 
-# Single worker on 512 MB hosts; raise WEB_CONCURRENCY=2 on 16 GB hosts (e.g., Hugging Face Spaces).
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --workers ${WEB_CONCURRENCY:-1} --limit-concurrency 64 --no-access-log"]
+# Single worker on 512 MB hosts; on Hugging Face Spaces (2 vCPU, 16 GB) set WEB_CONCURRENCY=2 and LIMIT_CONCURRENCY=200.
+# Spaces run the container as user 1000: the app only reads its files and writes nothing to disk.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --workers ${WEB_CONCURRENCY:-1} --limit-concurrency ${LIMIT_CONCURRENCY:-64} --no-access-log"]

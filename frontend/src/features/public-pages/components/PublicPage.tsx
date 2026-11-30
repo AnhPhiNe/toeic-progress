@@ -6,10 +6,11 @@ import { levelProgress } from '@/features/awards/lib/levels';
 import { ConvertPage } from '@/features/resources/components/ConvertPage';
 import { ConvertPhone } from '@/features/resources/components/ConvertPhone';
 import { Landing } from './Landing';
+import { AuthorPage } from './AuthorPage';
 import { MeadowStrip } from './PublicScenes';
 import './public.css';
 
-export type PublicPageKind = 'about' | 'privacy' | 'terms' | 'convert';
+export type PublicPageKind = 'about' | 'privacy' | 'terms' | 'convert' | 'author';
 
 export function publicPageFromPath(path: string): PublicPageKind | null {
   const normalized = path.replace(/\/+$/, '') || '/';
@@ -17,6 +18,7 @@ export function publicPageFromPath(path: string): PublicPageKind | null {
   if (normalized === '/chinh-sach-quyen-rieng-tu') return 'privacy';
   if (normalized === '/dieu-khoan') return 'terms';
   if (normalized === '/quy-doi-diem') return 'convert';
+  if (normalized === '/tac-gia') return 'author';
   return null;
 }
 
@@ -47,18 +49,31 @@ export const PublicFooter: React.FC = () => (
         <a href="/gioi-thieu">Giới thiệu</a><span aria-hidden="true">·</span>
         <a href="/quy-doi-diem">Quy đổi điểm</a><span aria-hidden="true">·</span>
         <a href="/chinh-sach-quyen-rieng-tu">Chính sách quyền riêng tư</a><span aria-hidden="true">·</span>
-        <a href="/dieu-khoan">Điều khoản</a>
+        <a href="/dieu-khoan">Điều khoản</a><span aria-hidden="true">·</span>
+        <a href="/tac-gia">Tác giả</a>
       </nav>
-      <p className="pub-foot__note">TOEIC Progress là công cụ theo dõi cá nhân, không liên kết với ETS và không cung cấp đề thi hoặc điểm TOEIC chính thức.</p>
+      <p className="pub-foot__note">TOEIC® là thương hiệu đã đăng ký của ETS. TOEIC Progress là công cụ theo dõi cá nhân, không liên kết với ETS và không cung cấp đề thi hoặc điểm TOEIC chính thức.</p>
     </div>
   </footer>
 );
 
 export const PublicPage: React.FC<{ kind: PublicPageKind }> = ({ kind }) => {
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const title = kind === 'about' ? 'Giới thiệu' : kind === 'convert' ? 'Quy đổi điểm TOEIC ↔ CEFR, IELTS, VSTEP' : kind === 'privacy' ? 'Chính sách quyền riêng tư' : 'Điều khoản sử dụng';
-  useEffect(() => { document.title = `${title} · TOEIC Progress`; }, [title]);
+  const title = kind === 'about' ? 'Giới thiệu' : kind === 'convert' ? 'Quy đổi điểm TOEIC ↔ CEFR, IELTS, VSTEP' : kind === 'privacy' ? 'Chính sách quyền riêng tư' : kind === 'author' ? 'Về tác giả' : 'Điều khoản sử dụng';
+  useEffect(() => { document.title = `${title} · toeic progress`; }, [title]);
   if (kind === 'about') return <div className="rd pub"><Landing brand={<PublicBrand />} /><PublicFooter /></div>;
+  if (kind === 'author') {
+    return (
+      <div className="rd pub">
+        <header className="pub-head">
+          <PublicBrand />
+          <a href="/" className="rd-btn rd-btn--white pub-head__app">Vào ứng dụng</a>
+        </header>
+        <AuthorPage />
+        <PublicFooter />
+      </div>
+    );
+  }
   if (kind === 'convert') {
     return (
       <div className="rd pub pub-conv">

@@ -7,14 +7,13 @@ import { MTN_H, MTN_W, verdict } from '../lib/summitTrail';
 import { ddmm } from '../lib/journeyData';
 import { hasChosenGoal, PREVIEW_TARGET } from '@/features/today/lib/goalSetup';
 import { SceneStage } from './SceneStage';
-import { SummitScene } from './SummitScene';
+import { HillScene } from './HillScene';
 
 interface Props {
   sessions: StudySession[];
   profile: UserProfile;
   today: string;
   onOpenTest: (id: string) => void;
-  onShowTests: () => void;
   /** Opens the score logger (the empty card's button). */
   onLog?: () => void;
   gear?: readonly string[];
@@ -51,7 +50,8 @@ export function useSummitData(sessions: StudySession[], profile: UserProfile, to
   const delta = latest && prev ? latest.score - prev.score : null;
   const first = everything[0];
   const bestBefore = latest ? Math.max(-Infinity, ...everything.slice(0, everything.findIndex(p => p.id === latest.id)).map(p => p.score)) : -Infinity;
-  return { metric, setMetric, split, target, goalChosen, effectiveGoal, T, hidden: series.hiddenCount, fc, latestIdx, latest, answer, force, delta, first, bestBefore, counted: counted.length };
+  const latestId = latestIdx >= 0 ? T[latestIdx].id : null;
+  return { metric, setMetric, split, target, goalChosen, effectiveGoal, T, all: everything, latestId, hidden: series.hiddenCount, fc, latestIdx, latest, answer, force, delta, first, bestBefore, counted: counted.length };
 }
 
 /** The sentence with the given parts (first occurrence of each, in order) in bold. */
@@ -69,8 +69,8 @@ function withBold(text: string, bold: string[]): ReactNode[] {
 }
 
 /** Desktop card: "MÌNH CÓ KỊP KHÔNG?" with the answer, the latest score and its Nghe / Đọc. */
-export function SummitCard({ data, phone, onLog, onShowTests }: { data: ReturnType<typeof useSummitData>; phone?: boolean; onLog?: () => void; onShowTests?: () => void; profileTarget?: number }) {
-  const { answer, latest, metric, setMetric, delta, first, target, goalChosen, effectiveGoal, split, hidden } = data;
+export function SummitCard({ data, phone, onLog }: { data: ReturnType<typeof useSummitData>; phone?: boolean; onLog?: () => void; profileTarget?: number }) {
+  const { answer, latest, metric, setMetric, delta, first, target, goalChosen, effectiveGoal, split } = data;
   const pill = delta === null ? <span className="sm-pill">Đề đầu tiên của bạn</span>
     : delta > 0 ? <span className="sm-pill is-up">▲ {delta} so với đề trước</span>
     : delta < 0 ? <span className="sm-pill is-dn">▼ {-delta} so với đề trước</span>
@@ -98,7 +98,6 @@ export function SummitCard({ data, phone, onLog, onShowTests }: { data: ReturnTy
             {growText && <div>Tăng từ đề đầu {growText}</div>}
           </div>}
         {metric !== 'total' && <p className="sm-note">Mình chia mục tiêu {effectiveGoal} theo điểm hiện tại của bạn: Nghe {split.listening}, Đọc {split.reading}.</p>}
-        {hidden > 0 && onShowTests && !phone && <button type="button" className="sm-hidden" onClick={onShowTests}>+{hidden} đề cũ hơn trong Các đề</button>}
       </> : <>
         <div className="sm-big">{goalChosen ? target : '—'}<span>{goalChosen ? `/${METRIC_MAX[metric]} · mục tiêu` : 'chưa đặt mục tiêu'}</span></div>
         {onLog && <button type="button" className="rd-btn sm-first" onClick={onLog}>+ Ghi điểm đề</button>}
@@ -117,27 +116,27 @@ export function MetricToggle({ metric, onChange }: { metric: ScoreMetric; onChan
   );
 }
 
-/** Điểm số tab, desktop (approved mockup design/previews/journey-v3/score-mountain-v3.html). */
-export function ScoreTab({ sessions, profile, today, onOpenTest, onShowTests, onLog, gear }: Props) {
+/** Điểm số tab, desktop: "Đồi xanh" (approved mockups design/previews/journey-v7, journey-v8). */
+export function ScoreTab({ sessions, profile, today, onOpenTest, onLog, gear }: Props) {
   const data = useSummitData(sessions, profile, today);
   const { T, latestIdx, bestBefore, target, fc } = data;
   const sit = latestIdx >= 0 ? T[latestIdx] : null;
   const excluded = T.find(p => p.excluded);
 
   let bubble: ReactNode = null;
-  if (fc?.kind === 'reached') bubble = <>Chạm đỉnh <b>{target}</b> rồi, cắm cờ thôi!</>;
+  if (fc?.kind === 'reached') bubble = <>Chạm cúp <b>{target}</b> rồi, giỏi quá!</>;
   else if (excluded) bubble = <>Đề {ddmm(excluded.date)} lệch hẳn nên mình chưa tính vào đà. Bấm <b>Vẫn tính đề này</b> nếu đó là điểm thật.</>;
-  else if (sit?.retake) bubble = <>Cọc mới nhất <b>{sit.score}</b> là đề làm lại, điểm có thể cao hơn thực tế một chút.</>;
-  else if (sit && bestBefore === -Infinity) bubble = <>Cọc đầu tiên <b>{sit.score}</b>, mình leo lên nhé!</>;
-  else if (sit && sit.score > bestBefore) bubble = <>Cọc mới nhất <b>{sit.score}</b>, cao nhất từ trước tới giờ!</>;
-  else if (sit && sit.score === bestBefore) bubble = <>Cọc mới nhất <b>{sit.score}</b>, bằng mức cao nhất từ trước tới giờ.</>;
-  else if (sit) bubble = <>Cọc mới nhất <b>{sit.score}</b>, mình leo tiếp nhé!</>;
+  else if (sit?.retake) bubble = <>Đề mới nhất <b>{sit.score}</b> là đề làm lại, điểm có thể cao hơn thực tế một chút.</>;
+  else if (sit && bestBefore === -Infinity) bubble = <>Đồi đầu tiên <b>{sit.score}</b>, mình đi tiếp nhé!</>;
+  else if (sit && sit.score > bestBefore) bubble = <>Đề mới nhất <b>{sit.score}</b>, cao nhất từ trước tới giờ!</>;
+  else if (sit && sit.score === bestBefore) bubble = <>Đề mới nhất <b>{sit.score}</b>, bằng mức cao nhất từ trước tới giờ.</>;
+  else if (sit) bubble = <>Đề mới nhất <b>{sit.score}</b>, mình đi tiếp nhé!</>;
 
   return (
-    <SceneStage height={MTN_H} minWidth={MTN_W} className="jr-mtn sm-stage">{W => (<>
-      <SummitScene variant="desk" W={W} H={MTN_H} points={T} hidden={data.hidden} target={target} latestIdx={latestIdx} ghost={data.counted < 2}
-        onOpenTest={onOpenTest} onForce={data.force} bubble={bubble} gear={gear} />
-      <SummitCard data={data} onLog={onLog} onShowTests={onShowTests} profileTarget={profile.targetScore} />
+    <SceneStage height={MTN_H} minWidth={MTN_W} className="jr-mtn sm-stage is-hills">{W => (<>
+      <HillScene variant="desk" W={W} H={MTN_H} points={data.all} latestId={data.latestId} target={target} ghost={data.counted < 2}
+        examDate={profile.examDate} onOpenTest={onOpenTest} onForce={data.force} bubble={bubble} gear={gear} />
+      <SummitCard data={data} onLog={onLog} profileTarget={profile.targetScore} />
       <MetricToggle metric={data.metric} onChange={data.setMetric} />
     </>)}</SceneStage>
   );

@@ -6,8 +6,6 @@
 .rr .rr-wake:focus-visible { outline: 3px solid #8a7aa0; outline-offset: 2px; }
 .rr-coin { animation: rr-pop .45s var(--d, 0s) cubic-bezier(.3, 1.6, .5, 1) backwards; transform-box: fill-box; transform-origin: center; }
 @keyframes rr-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-.rr-flag { animation: rr-plant .4s var(--d, 0s) cubic-bezier(.3, 1.6, .6, 1) backwards; transform-box: fill-box; transform-origin: 0% 100%; }
-@keyframes rr-plant { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
 .rr-walked { stroke-dasharray: 4000; animation: rr-draw 1.2s .2s ease-out backwards; }
 @keyframes rr-draw { from { stroke-dashoffset: 4000; } to { stroke-dashoffset: 0; } }
 .rr-confetti rect { animation: rr-conf 1.8s var(--dl) ease-in both; }
@@ -24,7 +22,16 @@
 
 .rr.is-hidden .rr-world { visibility: hidden; }
 
+/* the latest test was below the best (DropNote) */
+.rr-drop { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; padding: 6px 12px; border-radius: 12px; background: #fff0f3;
+  box-shadow: 0 2px 0 #ffd3de; font-weight: 800; font-size: 13.5px; color: #c23c63; }
+.rr-drop button { border: 0; background: none; padding: 0; font: 900 13.5px var(--rd-font); color: var(--rd-blue); cursor: pointer; }
+.rr-drop button:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; border-radius: 4px; }
+.tp .rr-drop { font-size: 12.5px; margin-top: 8px; padding: 5px 10px; }
+.tp .rr-drop button { font-size: 12.5px; pointer-events: auto; min-height: 32px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .rr-coin, .rr-flag, .rr-walked, .rr-confetti rect { animation: none; }
+  .rr-coin, .rr-walked, .rr-confetti rect { animation: none; }
   .rr-confetti { display: none; }
 }
+.rr-sign:has(+ .rr-drop)::after { display: none; }

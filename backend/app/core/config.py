@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     api_limits_enabled: bool = False  # Enable after applying the runtime migration; required when deployed.
     allowed_hosts: list[str] = []
     render_external_hostname: str = ""
+    # Set by Hugging Face Spaces (e.g. "anhfeee-toeictracker.hf.space").
+    space_host: str = ""
     ingress_ip_minute_limit: int = Field(default=120, ge=1, le=10000)
     # Behind a hosting proxy every request arrives from the proxy's address, so per-IP limits
     # would be shared by all users. Name a header the edge overwrites (e.g. cf-connecting-ip)
@@ -46,6 +48,9 @@ class Settings(BaseSettings):
     client_ip_header: str = Field(default="", max_length=64, pattern=r"^[A-Za-z0-9-]*$")
     # Only set true in production when traffic connects directly to the app without a reverse proxy.
     trust_socket_ip: bool = False
+    # Hugging Face Spaces: the edge appends the visitor's IP as the LAST X-Forwarded-For entry and keeps
+    # whatever the client sent in front of it, so only that last entry is trusted (verified 2026-11-30).
+    client_ip_forwarded_last: bool = False
     # Temporarily exposes /debug/client-ip so the operator can verify the header above.
     client_ip_debug: bool = False
     max_concurrent_requests: int = Field(default=24, ge=1, le=256)
@@ -70,7 +75,7 @@ class Settings(BaseSettings):
     turnstile_hostnames: list[str] = ["localhost", "127.0.0.1"]
     rate_limit_secret: str = Field(default="", repr=False)
     ai_guest_limit: int = Field(default=3, ge=0, le=100)
-    ai_account_monthly_limit: int = Field(default=10, ge=0, le=1000)
+    ai_account_monthly_limit: int = Field(default=5, ge=0, le=1000)
     # Monthly cap for an active 'plus' plan (user_plans) without its own ai_monthly_limit.
     ai_plus_monthly_limit: int = Field(default=100, ge=0, le=10000)
     ai_global_daily_limit: int = Field(default=20, ge=0, le=10000)
@@ -177,6 +182,8 @@ class Settings(BaseSettings):
             return self.allowed_hosts
         if self.render_external_hostname:
             return [self.render_external_hostname]
+        if self.space_host:
+            return [self.space_host]
         return ["localhost", "127.0.0.1", "testserver"] if self.environment == "development" else []
 
     def validate_deployment(self) -> None:
@@ -216,7 +223,8 @@ class Settings(BaseSettings):
             missing.append("CORS_ORIGINS")
         if self.environment == "production" and self.client_ip_debug:
             missing.append("CLIENT_IP_DEBUG=false in production")
-        if self.environment == "production" and not self.trust_socket_ip and not self.client_ip_header:
+        if (self.environment == "production" and not self.trust_socket_ip and not self.client_ip_header
+                and not self.client_ip_forwarded_last):
             missing.append("CLIENT_IP_HEADER (required behind hosting proxy in production)")
         if self.ai_enabled and (
             not self.ai_ready

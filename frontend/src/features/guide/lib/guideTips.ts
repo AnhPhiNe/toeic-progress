@@ -1,22 +1,41 @@
 /** First-visit page tips and the "Cách dùng app" page. Sketch: design/previews/mock-guide.html */
 
-export type TipId = 'journey' | 'practice' | 'notebook';
-export const TIP_IDS: readonly TipId[] = ['journey', 'practice', 'notebook'];
+export type TipId = 'today' | 'journey' | 'practice' | 'notebook' | 'capture' | 'words';
+export const TIP_IDS: readonly TipId[] = ['today', 'journey', 'practice', 'notebook', 'capture', 'words'];
+/** The spotlight tips of the four main pages (counted on "Cách dùng app"); capture and words are small one-off hints. */
+export const PAGE_TIP_IDS: readonly TipId[] = ['today', 'journey', 'practice', 'notebook'];
 
-export interface TipCopy {
+export interface TipStep {
+  /** The control lit up: the element marked data-guide="<target>". */
+  target: string;
   /** Sentence before and after the bold words. */
   before: string;
   bold: string;
   after: string;
-  /** "Hiểu rồi" colour, taken from the page's own main control. */
+}
+
+export interface TipCopy {
+  /** One or two steps (design/previews/guide-v2/spotlight.html). */
+  steps: TipStep[];
+  /** Button colour, taken from the page's own main control. */
   ok: string;
   okLip: string;
 }
 
-export const TIPS: Record<TipId, TipCopy> = {
-  journey: { before: 'Mỗi ', bold: 'cọc', after: ' là một đề bạn đã ghi. Chạm vào cọc để xem điểm từng phần.', ok: '#e0a400', okLip: '#b98700' },
-  practice: { before: 'Chọn một chiếc bánh (một Part), rồi ', bold: 'Bật lò', after: ' để bấm giờ. Làm đề ở sách hay web nào cũng được.', ok: '#ff7a3d', okLip: '#d9533f' },
-  notebook: { before: 'Chữa đề xong, ', bold: 'chụp trang chữa bài', after: '. Sóc tách từng câu sai thành thẻ để ôn lại.', ok: '#ff7a9c', okLip: '#d6416a' }
+export type PageTipId = 'today' | 'journey' | 'practice' | 'notebook';
+
+export const TIPS: Record<PageTipId, TipCopy> = {
+  today: { ok: '#46b35a', okLip: '#2f8a42', steps: [
+    { target: 'today', before: 'Mỗi ', bold: 'đồng xu', after: ' là một mốc điểm trên đường tới cúp. Bạn đang đứng ở đây, ghi thêm đề là Sóc bước tiếp.' },
+    { target: 'today-next', before: '', bold: 'Việc tiếp theo', after: ' Sóc chọn cho hôm nay. Bấm Bắt đầu, làm xong là giữ được chuỗi ngày.' }] },
+  journey: { ok: '#e0a400', okLip: '#b98700', steps: [
+    { target: 'journey', before: 'Mỗi ', bold: 'quả đồi', after: ' là một đề, đồi càng cao điểm càng cao. Chạm đồng xu để xem điểm từng phần.' },
+    { target: 'journey-progress', before: 'Tab ', bold: 'Tiến bộ', after: ' cho biết bẫy nào bạn đã đỡ, bẫy nào đang mắc nhiều hơn.' }] },
+  practice: { ok: '#ff7a3d', okLip: '#d9533f', steps: [
+    { target: 'practice', before: 'Chọn một chiếc bánh (một Part), rồi ', bold: 'Bật lò', after: ' để bấm giờ. Làm đề ở sách hay web nào cũng được.' }] },
+  notebook: { ok: '#ff7a9c', okLip: '#d6416a', steps: [
+    { target: 'notebook', before: 'Chữa đề xong, bấm ', bold: 'Chụp câu sai', after: '. Sóc biến mỗi câu sai thành thẻ có lời giải.' },
+    { target: 'notebook-review', before: 'Thẻ đến hạn hiện ở đây. ', bold: 'Ôn vài câu mỗi ngày', after: ' để không sai lại bẫy cũ.' }] }
 };
 
 const seenKey = (owner: string | null) => `rd_guide_tips_seen_v1:${owner ?? 'guest'}`;
