@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { FeedbackHost } from '@/features/feedback/FeedbackDialog';
 import { askConfirm, ConfirmHost } from '@/shared/components/ConfirmDialog';
 import { PREVIEW_TARGET, shownGoal } from '@/features/today/lib/goalSetup';
 import { generateUUID } from '@/shared/domain/uuid';
@@ -732,6 +733,7 @@ export const App: React.FC = () => {
 
       </div>
 
+      <FeedbackHost />
       <StreakCelebration streak={profile.currentStreak} studiedToday={hasStudiedToday} today={today} held={savedTest !== null || isSessionModalOpen || reviewCards !== null} />
       {/* Redesigned phone pages (and Hồ sơ của Sóc) have their own bottom nav; the old floating cue would cover it. */}
       {!(isPhone && (phonePageTab || activeTab === 'awards' || activeTab === 'league')) && <PageScrollCue activeTab={activeTab} />}

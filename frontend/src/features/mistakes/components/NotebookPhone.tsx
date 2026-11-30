@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { codeInMessage, openFeedback } from '@/shared/feedback/feedback';
 import { PhoneAvatarButton, PhoneSheet } from '@/app/components/phone';
 import { PageTip } from '@/features/guide/PageTip';
 import type { MistakeUndoAction } from '../lib/mistakeUndo';
@@ -204,6 +205,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
           <div key={feedback.id} className={'pn-toast' + (feedback.error ? ' is-error' : '')}>
             {feedback.error ? <b aria-hidden="true">!</b> : <SuccessMark />}
             <p>{feedback.message}</p>
+            {feedback.error && <button type="button" className="fbk-report" onClick={() => openFeedback({ kind: 'bug', code: codeInMessage(feedback.message) ?? undefined })}>Báo lỗi</button>}
             {feedback.undo && feedback.owner === getActiveAccountId() && <button type="button" onClick={undoDelete}>Hoàn tác</button>}
             <button type="button" aria-label="Đóng thông báo" className="pn-toast__x" onClick={() => setFeedback(null)}>×</button>
           </div>

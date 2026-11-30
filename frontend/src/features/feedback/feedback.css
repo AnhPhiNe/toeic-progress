@@ -1,0 +1,36 @@
+/* Góp ý & báo lỗi (FeedbackDialog.tsx; mockup design/previews/extras-v1) */
+.fbk-dim { position: fixed; inset: 0; z-index: 70; background: rgba(30, 36, 32, .42); display: grid; place-items: center; padding: 24px; }
+.fbk { width: min(520px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; background: #fff; border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+  padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; font-family: var(--rd-font); color: var(--rd-ink); }
+.fbk-h { display: flex; align-items: center; gap: 12px; }
+.fbk-h div { flex: 1; min-width: 0; }
+.fbk-h h3 { margin: 0; font-weight: 900; font-size: 19px; }
+.fbk-h p { margin: 2px 0 0; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
+.fbk-x { width: 40px; height: 40px; border: 0; border-radius: 12px; background: #f1f3ef; font-weight: 900; cursor: pointer; flex: none; }
+.fbk-kinds { display: flex; gap: 8px; }
+.fbk-kinds button { flex: 1; min-height: 44px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); font: 900 14px var(--rd-font); color: var(--rd-ink); cursor: pointer; }
+.fbk-kinds button[aria-pressed='true'] { box-shadow: 0 0 0 2.5px #ff7a9c; background: #fff0f3; color: #d6416a; }
+.fbk-field { display: flex; flex-direction: column; gap: 5px; font-weight: 900; font-size: 13px; }
+.fbk-field em { font-style: normal; font-weight: 700; color: var(--rd-mut); margin-left: 4px; }
+.fbk-field textarea, .fbk-field input { width: 100%; border: 0; border-radius: 14px; box-shadow: 0 0 0 1.5px #d5dcd6; padding: 11px 14px; font: 700 15px/1.5 var(--rd-font); color: var(--rd-ink); resize: vertical; background: #fff; }
+.fbk-field textarea:focus, .fbk-field input:focus { outline: none; box-shadow: 0 0 0 2.5px var(--rd-blue); }
+.fbk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.fbk-check { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; font-size: 13.5px; line-height: 1.45; color: #4d5850; cursor: pointer; }
+.fbk-check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--rd-green); flex: none; }
+.fbk-check b { font-weight: 900; color: var(--rd-ink); }
+.fbk-mail { border-radius: 16px; background: #fff4d6; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.fbk-mail p { margin: 0; font-weight: 800; font-size: 13.5px; color: #5a4a20; line-height: 1.45; }
+.fbk-mail a { align-self: flex-start; text-decoration: none; }
+.fbk-send { min-height: 50px; }
+.fbk-send:disabled { opacity: .55; cursor: not-allowed; }
+.fbk-alt { margin: 0; text-align: center; font-weight: 800; font-size: 13.5px; color: var(--rd-mut); }
+.fbk-alt a { color: var(--rd-blue); font-weight: 900; }
+.fbk-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 10px 0; }
+.fbk-done h3 { margin: 0; font-weight: 900; font-size: 22px; }
+.fbk-done p { margin: 0; font-weight: 700; font-size: 14.5px; color: #56615a; }
+.fbk-done .rd-btn { align-self: stretch; margin-top: 8px; }
+.fbk-dim.is-phone { place-items: end stretch; padding: 0; }
+.fbk-dim.is-phone .fbk { width: 100%; border-radius: 26px 26px 0 0; max-height: 92dvh; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+/* "Báo lỗi này" beside an error */
+.fbk-report { border: 0; background: none; padding: 0; font: 900 13px var(--rd-font); color: var(--rd-blue); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
+.fbk-report:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; border-radius: 4px; }

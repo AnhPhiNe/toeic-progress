@@ -1,7 +1,5 @@
 import { Soc } from '@/shared/ui/soc/Soc';
-
-/** Public contact of the author (shown on /tac-gia; the author chose to publish it). */
-export const AUTHOR_EMAIL = 'phina1011@gmail.com';
+import { AUTHOR_EMAIL } from '@/shared/feedback/feedback';
 
 const PERKS = [
   ['📸', 'Chụp câu sai, Sóc giải thích bằng tiếng Việt dễ hiểu'],

@@ -1,4 +1,5 @@
 import { cloud } from '@/shared/api/supabaseClient';
+import { noteErrorCode } from '@/shared/feedback/feedback';
 import { requestAISignIn } from '@/shared/lib/aiSignIn';
 export const apiAvailable = Boolean(import.meta.env.VITE_API_URL && cloud);
 
@@ -71,7 +72,7 @@ export async function backendRequest<T>(path: string, method = 'GET', body?: unk
     let message = typeof value?.detail === 'string' ? value.detail : 'Máy chủ chưa xử lý được yêu cầu.';
     if (retryAfter) message += ` ${retryHint(retryAfter)}`;
     // The full id stays on the error for support; the message only carries a short, readable tail.
-    if (response.status >= 500 && requestId) message += ` (mã ${requestId.slice(0, 8)})`;
+    if (response.status >= 500 && requestId) { message += ` (mã ${requestId.slice(0, 8)})`; noteErrorCode(requestId.slice(0, 8)); }
     const errorCode = response.headers.get('X-Error-Code') || value?.code;
     const code = typeof errorCode === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(errorCode) ? errorCode : undefined;
     if (code === 'AI_LOGIN_REQUIRED') requestAISignIn();

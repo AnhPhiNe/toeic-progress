@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useCallback, useEffect, useId, useSyncExternalStore } from 'react';
+import { codeInMessage, openFeedback } from '@/shared/feedback/feedback';
 import { ImagePlus, MoreHorizontal, X, AlertCircle } from 'lucide-react';
 import type { MistakeEntry, ErrorCategory, StudySession } from '@/shared/types';
 import { ERROR_CATEGORY_LABELS } from '@/shared/types';
@@ -314,6 +315,7 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
         {feedback && <div key={feedback.id} className={`notebook-feedback ${feedback.error ? 'is-error' : ''}`}>
           {feedback.error ? <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" /> : <SuccessMark />}
           <p className="min-w-0 flex-1 text-sm font-semibold">{feedback.message}</p>
+          {feedback.error && <button type="button" className="fbk-report" onClick={() => openFeedback({ kind: 'bug', code: codeInMessage(feedback.message) ?? undefined })}>Báo lỗi này</button>}
           {feedback.undo && feedback.owner === getActiveAccountId() && <button type="button" onClick={undoDelete}
             className="min-h-11 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-extrabold text-blue-700 underline dark:text-blue-300">Hoàn tác</button>}
           <button type="button" aria-label="Đóng thông báo" onClick={() => setFeedback(null)} className="flex min-h-9 min-w-9 items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-4 w-4" aria-hidden="true" /></button>

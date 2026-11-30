@@ -1,5 +1,6 @@
 import { Soc } from '@/shared/ui/soc/Soc';
 import { retryHint } from '@/shared/api/api';
+import { openFeedback } from '@/shared/feedback/feedback';
 import { requestAISignIn } from '@/shared/lib/aiSignIn';
 import { canRetry, type AIFailureKind } from '@/features/mistakes/lib/aiFailure';
 import type { CaptureFailure } from '@/features/mistakes/services/captureSession';
@@ -68,6 +69,7 @@ export function CaptureFailureScreen({ group, thumbs, onRetry, onManual, onKeep 
           <button type="button" className="rd-btn rd-btn--white" onClick={onManual}>Nhập tay câu sai</button>
         </>}
       </div>
+      {(group.kind === 'server' || group.kind === 'other' || group.kind === 'busy') && <button type="button" className="fbk-report" onClick={() => openFeedback({ kind: 'bug' })}>Vẫn lỗi? Báo cho mình</button>}
     </div>
   );
 }
