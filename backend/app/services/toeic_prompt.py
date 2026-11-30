@@ -182,7 +182,11 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   khi userChoice có giá trị và khác đáp án; chỉ bỏ vế (2) khi người học bỏ trống, không rõ đã chọn gì, hoặc chọn
   đúng. Không lặp lại bản dịch hay phân tích từng phương án.
   Không mở đầu bằng 'Đáp án là', không nhắc nhãn chữ cái, không lời động viên. Part 7 nêu ý trong bài được viết lại
-  ở đáp án. Ví dụ (người học chọn despite): 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
+  ở đáp án; câu cần nhiều văn bản thì nối các dữ kiện đó lại (vd. ngày đã chọn trong biểu mẫu + quy định đặt trước
+  ở trang web). Verdict luôn khẳng định cách suy ra đáp án; không viết 'cần kiểm tra lại đáp án' hay nghi ngờ trong
+  verdict (tự giải ra đáp án khác thì để ở ownAnswer). Câu hỏi suy luận (suggested, implied, most likely) lấy điều
+  suy ra hợp lý nhất từ dữ kiện, không đòi bài nói thẳng. Part 6: question có thể chỉ là một mẩu câu; đọc câu đầy đủ
+  quanh chỗ trống cùng số trong context, không kết luận thiếu khi context có đoạn văn. Ví dụ (người học chọn despite): 'Sau chỗ trống là cả mệnh đề nên cần liên từ; “despite” chỉ đi với danh từ.' /
   '“at no charge” = miễn phí, ứng với lượt khách đầu mỗi tháng, không phải trả theo tháng.'
   MISSING thì verdict nói ngắn còn thiếu gì để kết luận.
 - trap: CHỈ Part 5 và Part 6, chọn đúng MỘT mã mô tả kiến thức mà câu hỏi kiểm tra (không phải lý do người học sai):
@@ -255,6 +259,8 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
   'thông báo chính thức' và 'vào thứ Hai'; chỉ dịch 'Lịch trình đã được thông báo...' là thiếu ý revised.
 - Kiểm tra lại từng phương án có đúng một ghi chú, từ loại phù hợp, nghĩa không rỗng và chỉ gồm nghĩa/dạng từ;
   analysis có xuống dòng giữa dấu hiệu và từng phương án. Không tạo phương án mới.
+- Part 6/7 có context: evidences có ÍT NHẤT một câu nguyên văn chứa dấu hiệu quyết định (Part 6: câu có chỗ trống
+  hoặc câu nối liền trước/sau); chỉ để [] khi kết luận là MISSING.
 - Chỉ trả kết quả sư phạm cuối cùng; không xuất quá trình kiểm tra hoặc suy luận nội bộ.
 
 8. ĐỘ DÀI VÀ CÁCH VIẾT
