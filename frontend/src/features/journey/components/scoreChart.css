@@ -41,6 +41,11 @@
 .sc-date.sc-ghost { fill: #b8beb9; }
 .sc-q { font-weight: 900; font-size: 15px; fill: #b8beb9; }
 .sc-deco { pointer-events: none; }
+.sc-pill rect { fill: #e9f7ec; stroke: #fff; stroke-width: 2.5; }
+.sc-pill text { font-weight: 900; font-size: 12.5px; fill: #2f8a42; }
+.sc-pill.is-dn rect { fill: #fff0f3; }
+.sc-pill.is-dn text { fill: #d6416a; }
+.sc-card--phone .sc-pill text { font-size: 13px; }
 .sc-coin { cursor: pointer; outline: none; }
 .sc-coin:focus-visible circle:nth-child(2) { stroke: #1c8fe3; stroke-width: 3; }
 .sc-coin:hover circle:last-of-type { filter: brightness(1.04); }

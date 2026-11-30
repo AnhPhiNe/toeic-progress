@@ -36,12 +36,14 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
     await expect(page.locator('.sc-rec')).toHaveText('⭐ Kỷ lục mới');
     if (device === 'desktop') await expect(page.getByRole('button', { name: 'Xem Tiến bộ ›' })).toBeVisible();
 
+    await expect(page.locator('.sc-pill')).toHaveText('▲20');
     await page.getByRole('group', { name: 'Xem điểm' }).getByRole('button', { name: 'Nghe' }).click();
     await expect(page.getByRole('group', { name: /^Biểu đồ điểm tới \d+: 3 đề, mới nhất 400$/ })).toBeVisible();
     await page.getByRole('group', { name: 'Xem điểm' }).getByRole('button', { name: 'Tổng' }).click();
 
     await page.getByRole('button', { name: '27/11 · ETS Mountain 2: 770' }).click();
     await expect(page.getByRole('button', { name: '27/11 · ETS Mountain 2: 770' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.sc-pill')).toHaveText('▲25');
     if (device === 'desktop') {
       await expect(page.getByText('ETS Mountain 2 · 770')).toBeVisible();
       await page.getByRole('button', { name: 'Xem đề ›' }).click();
@@ -53,6 +55,7 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
     await page.setViewportSize(size);
     await seed(page, [[745, '2026-11-12', 395], [665, '2026-11-25', 335]]);
     await expect(page.getByText('Đang chững')).toBeVisible();
+    await expect(page.locator('.sc-pill.is-dn')).toHaveText('▼80');
     await expect(page.getByText('Đề mới thấp hơn đề trước 80 điểm, chủ yếu ở Nghe.')).toBeVisible();
     await expect(page.getByText('Đề tiếp theo').or(page.getByText('Đề tới'))).toBeVisible();
     if (device === 'desktop') {
