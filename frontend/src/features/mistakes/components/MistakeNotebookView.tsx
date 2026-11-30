@@ -126,12 +126,14 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
       notify('Đã khôi phục thẻ');
     } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa khôi phục được thẻ.', true); }
   };
-  const markMastered = (id: string) => {
+  /** False when the card could not be saved (the card stays open so the learner can retry). */
+  const markMastered = (id: string): boolean => {
     try {
       onMarkMastered(id);
       const saved = loadMistakes().find(mistake => mistake.id === id);
       if (saved?.status === 'MASTERED' && canReview(saved)) notify('Đã chuyển sang Đã thuộc');
-    } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa lưu được trạng thái thẻ.', true); }
+      return true;
+    } catch (reason) { notify(reason instanceof Error ? reason.message : 'Chưa lưu được trạng thái thẻ.', true); return false; }
   };
   const closeEntry = useCallback(() => { setEntry(undefined); setManualOpen(false); setManualInitialRaw(''); setReusedReading(null); setSessionSource(undefined); }, []);
   /** Computers: a new card starts from a screenshot (`entry === null` opens the capture dialog); phones keep the old form. */

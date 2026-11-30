@@ -24,7 +24,8 @@ export interface CardNavProps {
 export interface MistakeDetailActions {
   onEdit: () => void;
   onDelete: () => void;
-  onMarkMastered: () => void;
+  /** False when saving failed: the card stays open instead of moving on. */
+  onMarkMastered: () => boolean | void;
   onReopen: () => void;
   onReview: () => void;
   onExplain: () => void;
@@ -157,7 +158,7 @@ function Actions({ m, actions, nav, onBack, blind, onToggleBlind, canBlind }: {
   const reviewable = canReview(m);
   const mastered = m.status === 'MASTERED';
   const understood = () => {
-    if (!mastered && reviewable) actions.onMarkMastered();
+    if (!mastered && reviewable && actions.onMarkMastered() === false) return;
     if (nav?.onNext) nav.onNext(); else onBack();
   };
   return (

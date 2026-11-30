@@ -108,7 +108,7 @@ export function CardDetailPhone({
   const pick = m.userMistake?.trim();
   const ans = m.correctAnswer?.trim();
   const understood = () => {
-    if (!mastered && reviewable) actions.onMarkMastered();
+    if (!mastered && reviewable && actions.onMarkMastered() === false) return;
     if (nav?.onNext) nav.onNext(); else onBack();
   };
   const run = (action: () => void) => () => { setMenu(false); action(); };

@@ -182,6 +182,22 @@ test.describe('phone 390x844', () => {
     await expect.poll(async () => (await stored(page, 'p5')).status).toBe('MASTERED');
   });
 
+  test('"Hiểu rồi" that cannot be saved keeps the card open and says so', async ({ page }) => {
+    await seed(page);
+    await open(page, '.pn-row', /widespread/);
+    await page.evaluate(() => {
+      const real = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key: string, value: string) {
+        if (key.includes('bundle') || key.includes('mistake')) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+        return real.call(this, key, value);
+      };
+    });
+    await page.getByRole('button', { name: 'Hiểu rồi · Câu sau ›', exact: true }).click();
+    await expect(page.getByText('widespread').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hiểu rồi · Câu sau ›', exact: true })).toBeVisible();
+    expect((await stored(page, 'p5')).status).not.toBe('MASTERED');
+  });
+
   test('triple-passage Part 7: evidences under the answers, "xem trong bài" scrolls to it in Toàn bài, ↑ Kết luận returns', async ({ page }) => {
     await seed(page);
     await open(page, '.pn-row', /Ortiz/);
