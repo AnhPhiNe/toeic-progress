@@ -177,7 +177,9 @@ Giải thích cụ thể theo câu hỏi; không chỉ lặp lại 'đọc kỹ 
 
 6. explanation — mỗi trường một vai trò riêng; trường không áp dụng là ''.
 - verdict (Kết luận): người học đọc trường này ĐẦU TIÊN và thường CHỈ đọc trường này. 1–2 câu tiếng Việt ngắn,
-  thường 80–160 ký tự; rõ ràng quan trọng hơn ngắn, nhưng không kể lể. Gồm HAI vế: (1) dấu hiệu quyết định → vì sao đáp án đúng; (2) vì sao chính
+  thường 80–160 ký tự; rõ ràng quan trọng hơn ngắn, nhưng không kể lể. Gồm HAI vế: (1) dấu hiệu quyết định → vì sao đáp án đúng,
+  gọi tên dấu hiệu bằng chính từ/cụm tiếng Anh trong câu hoặc bài trong ngoặc kép (vd. “subsidiary of … Global”), không
+  tóm tắt chung chung kiểu 'bảng so sánh chi phí'; (2) vì sao chính
   phương án người học đã chọn (userChoice) sai, gọi đúng từ/cụm của phương án đó trong ngoặc kép. Vế (2) BẮT BUỘC
   khi userChoice có giá trị và khác đáp án; chỉ bỏ vế (2) khi người học bỏ trống, không rõ đã chọn gì, hoặc chọn
   đúng. Không lặp lại bản dịch hay phân tích từng phương án.
