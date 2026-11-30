@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     api_limits_enabled: bool = False  # Enable after applying the runtime migration; required when deployed.
     allowed_hosts: list[str] = []
     render_external_hostname: str = ""
+    # Set by Hugging Face Spaces (e.g. "anhfeee-toeictracker.hf.space").
+    space_host: str = ""
     ingress_ip_minute_limit: int = Field(default=120, ge=1, le=10000)
     # Behind a hosting proxy every request arrives from the proxy's address, so per-IP limits
     # would be shared by all users. Name a header the edge overwrites (e.g. cf-connecting-ip)
@@ -177,6 +179,8 @@ class Settings(BaseSettings):
             return self.allowed_hosts
         if self.render_external_hostname:
             return [self.render_external_hostname]
+        if self.space_host:
+            return [self.space_host]
         return ["localhost", "127.0.0.1", "testserver"] if self.environment == "development" else []
 
     def validate_deployment(self) -> None:

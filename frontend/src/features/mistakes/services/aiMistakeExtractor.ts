@@ -36,6 +36,9 @@ export interface AIConfiguration {
   maxResultImageBytes?: number;
 }
 
+/** Production APIs whose /health the site reads through its own /api/ai-status rewrite (frontend/vercel.json). */
+const PROXIED_APIS = ['https://anhfeee-toeictracker.hf.space', 'https://toeic-progress-api.onrender.com'];
+
 export async function getAIConfiguration(): Promise<AIConfiguration> {
   if (!apiAvailable) throw new Error('Phân tích AI chưa được cấu hình cho phiên bản này. Bạn vẫn có thể lưu thủ công.');
   const message = 'Chưa kết nối được máy chủ phân tích AI. Hãy thử kết nối lại; bạn vẫn có thể lưu thủ công.';
@@ -45,7 +48,7 @@ export async function getAIConfiguration(): Promise<AIConfiguration> {
   // load recipient consent. Local/preview/staging configurations stay direct.
   const statusURL = typeof window !== 'undefined'
     && window.location.hostname === 'toeictracking.vercel.app'
-    && apiBase === 'https://toeic-progress-api.onrender.com'
+    && PROXIED_APIS.includes(apiBase)
     ? '/api/ai-status' : `${apiBase}/health`;
   // Retry only the public GET probe. Never retry the paid extraction POST.
   // One deadline covers every attempt, including a Render cold start.

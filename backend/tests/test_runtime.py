@@ -87,6 +87,11 @@ def test_tracker_beta_accepts_config_and_hides_development_docs():
     assert deployed_settings(allowed_hosts=[], render_external_hostname="api.onrender.com").effective_allowed_hosts == [
         "api.onrender.com"
     ]
+    # Hugging Face Spaces set SPACE_HOST; an explicit ALLOWED_HOSTS still wins.
+    assert deployed_settings(allowed_hosts=[], space_host="anhfeee-toeictracker.hf.space").effective_allowed_hosts == [
+        "anhfeee-toeictracker.hf.space"
+    ]
+    assert deployed_settings(allowed_hosts=["api.example.test"], space_host="x.hf.space").effective_allowed_hosts == ["api.example.test"]
     deployed_settings(client_ip_header="", trust_socket_ip=True).validate_deployment()
 
 
