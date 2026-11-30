@@ -123,7 +123,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
       <RoadScene
         variant="phone"
         steps={road.steps} cur={road.cur} best={road.best} done={road.done} estimate={road.estimate} lit={welcome.lit}
-        proj={road.proj} walkFrom={road.walkFrom}
+        proj={road.proj} walkFrom={road.walkFrom} pace={road.pace} late={road.late}
         target={shownTarget} cupLabel={chosen || climbing ? undefined : '?'} gear={soc.worn} rest={rest} onWake={wake}
         top={size.head + 10} base={base}
         onEditGoal={canEdit ? el => goalEdit.open(el as SVGElement) : undefined}
@@ -166,7 +166,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         {welcome.greeting ? <h1>Chào bạn!<br /><em>Mình là Sóc</em></h1> : coatStep ? <h1>Sóc của bạn<br /><em>trông thế nào?</em></h1> : climbing
           ? (finished
             ? <h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1>
-            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} className="tp-sign" />{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}{onNavigate && !road.drop && <NewcomerChip className="tp-chip-new" profile={profile} sessions={sessions} mistakes={mistakes} onOpen={() => onNavigate('guide')} />}</>)
+            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1>{road.hint && !road.drop && <RoadSign text={road.hint} late={road.late} className="tp-sign" />}{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}{onNavigate && !road.drop && <NewcomerChip className="tp-chip-new" profile={profile} sessions={sessions} mistakes={mistakes} onOpen={() => onNavigate('guide')} />}</>)
           : mode === 'choose'
             ? <h1>Bạn muốn lên<br /><em>cúp bao nhiêu?</em></h1>
             : <h1>Đường tới<br /><em>cúp {target}</em> đã sẵn sàng</h1>}

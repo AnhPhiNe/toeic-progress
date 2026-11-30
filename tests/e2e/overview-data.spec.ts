@@ -30,8 +30,8 @@ test('weekly study days include vocabulary and measured practice but not shield 
     localStorage.setItem('toeic_progress_bundle_v3', JSON.stringify(data));
   });
   await page.reload();
-  const titles = await page.locator('section[aria-label^="Chuỗi"] svg title').allTextContents();
+  const titles = await page.locator('section[aria-label^="Chuỗi"] .td-sk-days li').evaluateAll(els => els.map(el => el.getAttribute('title') ?? ''));
   // Mon-Wed studied (vocabulary twice, one measured Part 5 run). The deleted vocabulary entry on Thu is not a study day;
   // Thu and the shield date today show as rest days, never as studied; Sat and Sun have not come yet.
-  expect(titles).toEqual(['T2: đã học', 'T3: đã học', 'T4: đã học', 'Ngày nghỉ giữ chuỗi', 'Ngày nghỉ giữ chuỗi', 'T7', 'CN']);
+  expect(titles).toEqual(['T2: đã học', 'T3: đã học', 'T4: đã học', 'T5: ngày nghỉ giữ chuỗi', 'Nay: ngày nghỉ giữ chuỗi', 'T7', 'CN']);
 });

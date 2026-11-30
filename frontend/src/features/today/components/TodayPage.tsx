@@ -108,6 +108,8 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
         estimate={road.estimate}
         proj={road.proj}
         walkFrom={road.walkFrom}
+        pace={road.pace}
+        late={road.late}
         target={chosen || climbing ? target : PREVIEW_TARGET}
         cupLabel={chosen || climbing ? undefined : '?'}
         gear={gear}
@@ -143,7 +145,7 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
           </div>
           {plan.status === 'done'
             ? <><h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1><p>Điểm cao nhất {climbing.best} ·<button type="button" className="td-edit" onClick={e => goalEdit.open(e.currentTarget)}>Đặt mục tiêu mới</button></p></>
-            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1><RoadSign text={road.sign} late={road.late} />{road.drop && <DropNote score={road.drop.score} best={road.drop.best} onOpen={onOpenJourney} />}</>}
+            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1>{road.hint && !road.drop && <RoadSign text={road.hint} late={road.late} />}{road.drop && <DropNote score={road.drop.score} best={road.drop.best} onOpen={onOpenJourney} />}</>}
         </> : <>
           <div className="td-row">
             <div className="td-dots" aria-hidden="true">{stairDots.map(i => <i key={i} />)}</div>

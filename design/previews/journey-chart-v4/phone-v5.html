@@ -1,0 +1,53 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Hành trình · biểu đồ điện thoại v5</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:30px;width:1260px}
+h1{font-weight:900;font-size:24px;letter-spacing:-.5px}
+.intro{font-weight:700;color:var(--mut);line-height:1.55;margin:6px 0 20px;max-width:1180px}.intro b{color:var(--ink)}
+.row{display:flex;gap:30px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px}.lbl{font-weight:900;font-size:15px}
+.card{width:343px;background:#fff;border-radius:24px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #ecebe6;padding:12px 0 12px}
+.hd{display:flex;align-items:center;padding:0 14px}.hd b{font-weight:900;font-size:15px}
+.tabs{margin-left:auto;display:flex;gap:3px;background:#f1f3ef;border-radius:12px;padding:3px}.tabs span{padding:5px 10px;border-radius:9px;font-weight:900;font-size:12.5px;color:var(--mut)}.tabs span.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e3e6e0}
+.det{display:flex;align-items:center;gap:8px;margin:4px 12px 0;padding:10px 12px;border-radius:14px;background:#f7f8f5;font-weight:800;font-size:12.5px;color:var(--mut)}
+.det b{font-weight:900;color:var(--ink)}
+.hint{text-align:center;font-weight:800;font-size:12px;color:#a3aba5;margin-top:8px}
+img.before{width:343px;border-radius:24px;box-shadow:0 0 0 1.5px var(--line)}
+</style></head><body>
+<h1>Biểu đồ trên điện thoại · trước / sau</h1>
+<p class="intro">Sau: trục co theo điểm thật (không còn khoảng trống 620–850), <b>4 đề gần nhất</b> giãn rộng, <b>số to 14–17px đậm</b> ngay trên đồng xu, ngày 12px đậm hơn, <b>đường thẳng</b> giữa các đề (dễ so cao thấp), bỏ nền chấm và lấp lánh; mục tiêu chỉ còn vạch vàng mảnh có nhãn 🏆 800. Vuốt ngang để xem đề cũ.</p>
+<div class="row">
+ <div class="col"><div class="lbl">Trước (v4)</div><img class="before" id="b1"></div>
+ <div class="col"><div class="lbl">Sau · dữ liệu của bạn</div><div class="card" id="a1"></div></div>
+ <div class="col"><div class="lbl">Sau · đang lên</div><div class="card" id="a2"></div></div>
+</div>
+<script>
+function pc(pts,{target=800,proj,more}={}){const W=343,H=300,pl=26,pr=26,pt=46,pb=46;
+ const tot=pts.map(p=>p.l+p.r),best=Math.max(...tot);
+ const lo=Math.floor((Math.min(...tot)-30)/10)*10, hi=Math.max(target,best)+25;
+ const slots=pts.length+(proj?1:0)+(pts.length<3?1:0);
+ const x=i=>pl+(W-pl-pr)*(slots<2?.5:i/(slots-1)), y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+ let s=`<svg width="${W}" height="${H}"><defs><linearGradient id="g${pts.length}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46b35a" stop-opacity=".22"/><stop offset="1" stop-color="#46b35a" stop-opacity="0"/></linearGradient></defs>`;
+ s+=`<rect x="0" y="${pt-26}" width="${W}" height="${y(target)-pt+26}" fill="#fff6da" opacity=".55"/><line x1="10" x2="${W-10}" y1="${y(target)}" y2="${y(target)}" stroke="#e0a400" stroke-width="2" stroke-dasharray="6 5"/>`;
+ s+=`<g transform="translate(${W-76} ${y(target)-28})"><rect width="64" height="22" rx="11" fill="#ffc83d"/><text x="32" y="15.5" text-anchor="middle" font-weight="900" font-size="12.5" fill="#5a3d00">🏆 ${target}</text></g>`;
+ const P=tot.map((v,i)=>[x(i),y(v)]);
+ s+=`<path d="M${P.map(p=>p.join(' ')).join(' L')} L${P[P.length-1][0]} ${H-pb+6} L${P[0][0]} ${H-pb+6}Z" fill="url(#g${pts.length})"/>`;
+ s+=`<path d="M${P.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#46b35a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+ if(proj){const i=pts.length-1,j=pts.length;s+=`<path d="M${x(i)} ${y(tot[i])} L${x(j)} ${y(target)}" stroke="#46b35a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="${x(j)}" cy="${y(target)}" r="8" fill="#fff" stroke="#46b35a" stroke-width="3"/><text x="${x(j)}" y="${H-pb+24}" text-anchor="middle" font-weight="900" font-size="12" fill="#2f8a42">~${proj}</text>`}
+ if(pts.length<3){const j=pts.length;s+=`<circle cx="${x(j)}" cy="${y(tot[j-1])}" r="14" fill="none" stroke="#cfd3cc" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${x(j)}" y="${y(tot[j-1])+5}" text-anchor="middle" font-weight="900" font-size="14" fill="#b8beb9">?</text><text x="${x(j)}" y="${H-pb+24}" text-anchor="middle" font-weight="800" font-size="11.5" fill="#b8beb9">Đề tới</text>`}
+ tot.forEach((v,i)=>{const last=i===tot.length-1,r=last?19:14,down=i&&v<tot[i-1],rec=i&&v===best&&tot.slice(0,i).every(u=>u<v);
+  if(last) s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${r+8}" fill="${down?'#ff7a9c':'#46b35a'}" opacity=".15"/>`;
+  s+=`<circle cx="${x(i)}" cy="${y(v)+3}" r="${r}" fill="${down?'#e0577d':'#d99a00'}"/><circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${down?'#ff8fab':'#ffc83d'}"/>`;
+  s+=`<text x="${x(i)}" y="${y(v)-r-9}" text-anchor="middle" font-weight="900" font-size="${last?17:14}" fill="${down?'#d6416a':'#2f3a33'}">${v}</text>`;
+  if(rec) s+=`<text x="${x(i)+r}" y="${y(v)-r+2}" font-size="13">⭐</text>`;
+  s+=`<text x="${x(i)}" y="${H-pb+24}" text-anchor="middle" font-weight="${last?900:800}" font-size="12" fill="${last?'#2f3a33':'#6b746e'}">${pts[i].d}</text>`;});
+ return s+`</svg>`}
+function card(id,pts,o){const L=pts.length-1,p=pts[L],q=pts[L-1],t=p.l+p.r,ch=(a,b)=>`<em style="font-style:normal;font-weight:900;color:${a<b?'#d6416a':'#2f8a42'}">${a<b?'▼':'▲'}${Math.abs(a-b)}</em>`;
+ document.getElementById(id).innerHTML=`<div class="hd"><b>Điểm từng đề</b><div class="tabs"><span class="on">Tổng</span><span>Nghe</span><span>Đọc</span></div></div>${pc(pts,o)}
+ <div class="det"><b style="font-size:15px">${t}</b><span>${p.d}</span><span style="margin-left:auto">Nghe <b style="color:#1a6fb5">${p.l}</b> ${ch(p.l,q.l)}</span><span>Đọc <b style="color:#6a4fd0">${p.r}</b> ${ch(p.r,q.r)}</span></div>${o.more?`<p class="hint">← Vuốt để xem ${o.more} đề trước</p>`:''}`}
+const two=[{d:'12/11',l:395,r:350},{d:'25/11',l:335,r:330}];
+const eight=[[620,'20/09'],[655,'01/10'],[640,'08/10'],[690,'15/10'],[705,'26/10'],[695,'05/11'],[730,'15/11'],[760,'25/11']].map(([v,d])=>({d,l:Math.round(v*.53),r:v-Math.round(v*.53)}));
+card('a1',two,{});card('a2',eight.slice(4),{proj:'20/12',more:4});
+document.getElementById('b1').src='before-crop.png';
+</script></body></html>

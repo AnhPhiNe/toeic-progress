@@ -184,3 +184,17 @@ describe('Mẻ tự do', () => {
     expect(dishOf('POMODORO')).toBe('croissant');
   });
 });
+describe('paceMarks and timeTag (Luyện tập v2)', () => {
+  it('marks when each step should be done, in easy numbers, ending at the set time', async () => {
+    const { paceMarks } = await import('./bakery');
+    expect(paceMarks(16, 'PART_6', 480)).toEqual([{ to: 3, at: 90 }, { to: 6, at: 180 }, { to: 9, at: 270 }, { to: 12, at: 360 }, { to: 16, at: 480 }]);
+    expect(paceMarks(54, 'PART_7', 3300).map(m => m.at)).toEqual([600, 1230, 1830, 2430, 3300]);
+    expect(paceMarks(100, 'FULL_READING', 4500)).toEqual([{ to: 30, at: 720 }, { to: 46, at: 1200 }, { to: 100, at: 4500 }]);
+  });
+  it('tags a run as record, in time or over time', async () => {
+    const { timeTag } = await import('./bakery');
+    expect(timeTag(8, 545, true)).toEqual({ kind: 'record', text: '🏆 Kỷ lục' });
+    expect(timeTag(12, 665, false)).toEqual({ kind: 'early', text: 'Kịp giờ' });
+    expect(timeTag(8, 545, false)).toEqual({ kind: 'late', text: 'Quá giờ 1′05' });
+  });
+});

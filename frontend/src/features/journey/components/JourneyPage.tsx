@@ -66,7 +66,7 @@ export function JourneyPage({ sessions, mistakes, profile, today, initialTab = '
           ))}
         </div>
       </div>
-      {tab === 'score' && <ScoreTab sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onLog={onOpenSessionLogger} gear={gear} />}
+      {tab === 'score' && <ScoreTab sessions={sessions} profile={profile} today={today} onOpenTest={openTest} onLog={onOpenSessionLogger} onTab={setTab} />}
       {tab === 'progress' && <ProgressTab sessions={sessions} mistakes={mistakes} today={today} onReviewCards={onReviewCards} onReviewWords={onReviewWords} onOpenSessionLogger={onOpenSessionLogger} />}
       {tab === 'parts' && <PartsTab sessions={sessions} mistakes={mistakes} onOpenNotebook={onOpenNotebook} onPractice={onPractice} onOpenSessionLogger={onOpenSessionLogger} gear={gear} />}
       {tab === 'tests' && <TestsTab sessions={sessions} onOpenTest={openTest} onOpenSessionLogger={onOpenSessionLogger} />}

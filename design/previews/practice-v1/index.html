@@ -1,0 +1,173 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Luyện tập · 2 hướng (máy tính)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:30px;width:1300px;display:flex;flex-direction:column;gap:22px}
+h1.t{font-weight:900;font-size:25px;letter-spacing:-.5px}
+.intro{font-weight:700;color:var(--mut);line-height:1.55;max-width:1220px}.intro b{color:var(--ink)}
+.lbl{font-weight:900;font-size:17px}.lbl small{display:block;font-weight:700;font-size:13.5px;color:var(--mut);line-height:1.45;margin-top:2px;max-width:1220px}
+.page{width:1240px;border-radius:30px;box-shadow:0 12px 34px rgba(0,0,0,.1);padding:26px 30px;display:flex;flex-direction:column;gap:16px}
+.hd{display:flex;align-items:flex-end;gap:14px}.hd h2{font-weight:900;font-size:31px;letter-spacing:-.6px}.hd p{font-weight:700;font-size:14px;color:var(--mut);margin-top:2px}
+.pill{margin-left:auto;border-radius:16px;padding:8px 14px;font-weight:800;font-size:14px;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 3px 0 #ecebe6}.pill b{font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.card{background:#fff;border-radius:26px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #ecebe6;overflow:hidden}
+.k{font-weight:900;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pk{border-radius:18px;padding:12px 14px;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 4px 0 #ecebe6;display:flex;flex-direction:column;gap:2px;position:relative}
+.pk b{font-weight:900;font-size:16px}.pk span{font-weight:800;font-size:12.5px;color:var(--mut)}
+.pk .rec{margin-top:6px;font-weight:900;font-size:12.5px}
+.go{display:flex;gap:12px;align-items:center}
+.btn{flex:1;border-radius:18px;padding:16px;text-align:center;font-weight:900;font-size:19px;color:#fff}
+.step{display:flex;align-items:center;gap:6px;border-radius:18px;padding:7px 8px;background:#fff;box-shadow:0 0 0 1.5px var(--line)}
+.step i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:19px}
+.step b{width:44px;text-align:center;font-weight:900}
+.foot{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;color:var(--mut)}.foot .q{border-radius:13px;padding:7px 12px;background:#fff;box-shadow:0 0 0 1.5px var(--line);color:var(--ink);font-weight:900}
+.side{display:flex;flex-direction:column;gap:16px}
+.box{padding:16px 18px}
+.box h3{font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px}.box h3 small{margin-left:auto;font-weight:900;font-size:12px;border-radius:10px;padding:3px 8px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1.5px solid #f3f4f1;font-weight:800;font-size:13.5px}
+.row:first-of-type{border-top:0}
+.row em{font-style:normal;margin-left:auto;font-weight:900}
+.hist{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1.5px solid #f3f4f1}.hist:first-of-type{border-top:0}
+.hist b{font-weight:900;font-size:14px;display:block}.hist small{font-weight:800;font-size:12px;color:var(--mut)}
+.hist .tag{margin-left:auto;border-radius:10px;padding:3px 8px;font-weight:900;font-size:12px}
+.note{font-weight:700;font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.45}
+/* ---------- A: bakery, tidied ---------- */
+.A{background:#fff8f5}
+.A .btn{background:#8b6cf0;box-shadow:0 5px 0 #6a4fd0}
+.A .step i{background:#fff0f3;color:#e0577d}
+.A .hd h2 em{font-style:normal;color:#8b6cf0}
+.aw{height:30px;background:repeating-linear-gradient(90deg,#ff8fab 0 46px,#fff 46px 92px);border-radius:0 0 18px 18px;mask:radial-gradient(23px 14px at 23px 16px,#000 98%,transparent) 0 0/46px 30px repeat-x;-webkit-mask:radial-gradient(23px 16px at 23px 14px,#000 98%,transparent) 0 0/46px 30px repeat-x}
+.hero{display:flex;align-items:center;gap:18px;padding:6px 22px 18px}
+.hero .dish{width:118px;height:96px;flex:none}
+.hero .txt{flex:1}
+.hero .txt b.big{display:block;font-weight:900;font-size:24px;letter-spacing:-.4px}
+.hero .txt span{font-weight:800;font-size:14px;color:var(--mut)}
+.bub{margin-top:10px;display:inline-block;border-radius:16px;padding:9px 13px;background:#fff6f8;font-weight:700;font-size:14px;color:#56615a;box-shadow:0 0 0 1.5px #ffe1e9}
+.bub b{color:#8b6cf0}
+.A .pk.on{box-shadow:0 0 0 2.5px #ffc83d,0 4px 0 #f1c450;background:#fffbea}
+.A .pk .rec{color:#b07a00}.A .pk .rec.none{color:#b8beb9;font-weight:800}
+.A .sec{padding:16px 22px;border-top:2px dashed #ffe1e9;display:flex;flex-direction:column;gap:14px}
+.A .row .n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:12px;background:#fff0f3;color:#e0577d}
+.A .row em{color:#2f8a42}
+.A .box h3 small{background:#fff1c4;color:#9a6b00}
+.ico{width:34px;height:34px;flex:none}
+.A .grid{align-items:stretch}.A .grid>.card{display:flex;flex-direction:column}
+.A .side>.card:last-child{flex:1}
+.A .row{padding:7px 0}
+.A .box h3 a{margin-left:auto;font-weight:900;font-size:12.5px;color:#1c8fe3;text-decoration:none}
+.A .hist .ico{width:28px;height:28px}
+/* ---------- B: stopwatch / track ---------- */
+.B{background:#f3f8fb}
+.B .hd h2 em{font-style:normal;color:#1c8fe3}
+.B .btn{background:#1c8fe3;box-shadow:0 5px 0 #1468b0}
+.B .step i{background:#e7f3fd;color:#1c8fe3}
+.trk{position:relative;padding:20px 22px;display:flex;gap:22px;align-items:center;background:linear-gradient(180deg,#eaf6ff,#fff 85%)}
+.trk::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18px;background:repeating-linear-gradient(90deg,#e6ecef 0 22px,#fff 22px 44px);opacity:.9}
+.dial{width:170px;height:170px;flex:none;position:relative;z-index:1}
+.B .txt{flex:1;z-index:1}
+.B .txt b.big{display:block;font-weight:900;font-size:26px;letter-spacing:-.4px}
+.B .txt span{font-weight:800;font-size:14px;color:var(--mut)}
+.pb{display:inline-flex;gap:10px;margin-top:12px}
+.pb div{border-radius:14px;padding:8px 12px;background:#fff;box-shadow:0 0 0 1.5px #dcebf6;font-weight:800;font-size:12px;color:var(--mut)}
+.pb div b{display:block;font-weight:900;font-size:18px;color:var(--ink)}
+.B .sec{padding:16px 22px 18px;display:flex;flex-direction:column;gap:14px}
+.B .pk .ln{position:absolute;right:12px;top:10px;font-weight:900;font-size:11px;color:#9fb6c6}
+.B .pk.on{box-shadow:0 0 0 2.5px #1c8fe3,0 4px 0 #9ccbef;background:#f2f9ff}
+.B .pk .rec{color:#1468b0}.B .pk .rec.none{color:#b8beb9;font-weight:800}
+.B .box h3 small{background:#e7f3fd;color:#1468b0}
+.cp{position:relative;padding-left:26px}
+.cp::before{content:'';position:absolute;left:9px;top:12px;bottom:12px;width:4px;border-radius:2px;background:repeating-linear-gradient(180deg,#cfe3f1 0 8px,transparent 8px 14px)}
+.cp .row{border-top:0;padding:7px 0;position:relative}
+.cp .row::before{content:'';position:absolute;left:-22px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #1c8fe3}
+.cp .row:last-child::before{background:#ffc83d;box-shadow:0 0 0 3px #d99a00}
+.B .row em{color:#1468b0}
+.notes{background:#fff;border-radius:22px;padding:18px 22px;width:1240px;font-weight:700;font-size:14px;line-height:1.6;color:#4d5850}.notes b{color:var(--ink)}.notes li{margin-left:18px;margin-bottom:4px}
+</style></head><body>
+<h1 class="t">Luyện tập · 2 hướng trên máy tính</h1>
+<p class="intro">Chung cho cả hai: <b>bỏ Mẻ tự do</b> (còn 4 Part), tiêu đề và gợi ý cùng nói một Part, <b>"Chưa có kỷ lục" không lặp</b> trên từng thẻ, nhịp làm bài ghi thẳng mốc giờ (<b>Câu 1–3 · xong trước 1′30</b>) thay vì "trộn bột / cho vào lò", và "Mẻ bánh gần đây" thành <b>lần luyện gần đây</b> với thời gian, số câu sai, so với kỷ lục. Dữ liệu ví dụ: gợi ý Part 6, đã có kỷ lục Part 5.</p>
+
+<div class="lbl">A · Lò bánh, làm gọn <small>Giữ mái hiên hồng, bánh và Sóc đầu bếp, nhưng tranh nhỏ lại thành một dải; chữ nói thẳng. Nút vẫn là "Bật lò". Ít thay code nhất (giữ BakeryArt).</small></div>
+<div class="page A" id="A">
+ <div class="hd"><div><h2>Hôm nay luyện <em>Part 6</em> nhé?</h2><p>Sóc gợi ý vì đây là Part bạn sai nhiều nhất.</p></div><div class="pill">🧁 Tuần này <b>2</b> lần</div></div>
+ <div class="grid">
+  <div class="card">
+   <svg width="100%" height="34" viewBox="0 0 828 34" preserveAspectRatio="none" style="display:block"><path d="M0 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M46 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M92 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M138 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M184 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M230 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M276 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M322 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M368 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M414 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M460 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M506 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M552 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M598 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M644 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M690 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M736 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#ff8fab"/><path d="M782 0 h46 v20 a23 12 0 0 1 -46 0Z" fill="#fff"/><path d="M0 0 H828" stroke="#ff8fab" stroke-width="6"/></svg>
+   <div class="hero">
+    <svg class="dish" viewBox="0 0 118 96"><ellipse cx="59" cy="84" rx="52" ry="9" fill="#ffe1e9"/><rect x="20" y="78" width="78" height="6" rx="3" fill="#e6dff8"/>
+     <g fill="#e9b26b" stroke="#c98a3b" stroke-width="2"><ellipse cx="59" cy="70" rx="40" ry="9"/><ellipse cx="59" cy="58" rx="40" ry="9"/><ellipse cx="59" cy="46" rx="40" ry="9"/></g>
+     <g fill="#6b4226"><circle cx="45" cy="44" r="3"/><circle cx="62" cy="47" r="3"/><circle cx="74" cy="43" r="2.6"/><circle cx="52" cy="41" r="2"/></g>
+     <path d="M48 28 q4 -8 0 -14 M60 26 q4 -8 0 -14 M72 28 q4 -8 0 -14" stroke="#d5c8bd" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div class="txt"><b class="big">Part 6 · 16 câu · 8 phút</b><span>Bánh quy · 30 giây mỗi câu</span><br>
+     <div class="bub">Chưa có kỷ lục Part 6. Làm xong là có <b>kỷ lục đầu tiên</b>!</div></div>
+    <img src="../journey-v4/soc/yay.svg" style="width:92px;flex:none">
+   </div>
+   <div class="sec">
+    <span class="k">Chọn Part</span>
+    <div class="picks">
+     <div class="pk"><svg class="ico" viewBox="0 0 34 34"><path d="M7 16h20l-3 14H10z" fill="#ffb3c6"/><circle cx="17" cy="12" r="8" fill="#fff1f4" stroke="#ff8fab" stroke-width="2"/><circle cx="17" cy="4" r="2.5" fill="#e0577d"/></svg><b>Part 5</b><span>30 câu · 12′</span><span class="rec">🏆 9′40</span></div>
+     <div class="pk on"><svg class="ico" viewBox="0 0 34 34"><g fill="#e9b26b" stroke="#c98a3b" stroke-width="1.5"><ellipse cx="17" cy="24" rx="13" ry="4"/><ellipse cx="17" cy="18" rx="13" ry="4"/><ellipse cx="17" cy="12" rx="13" ry="4"/></g></svg><b>Part 6</b><span>16 câu · 8′</span><span class="rec none">Chưa làm</span></div>
+     <div class="pk"><svg class="ico" viewBox="0 0 34 34"><path d="M4 26 L17 8 L30 26Z" fill="#fff1c4" stroke="#e0a400" stroke-width="2"/><path d="M4 26h26v4H4z" fill="#ff8fab"/></svg><b>Part 7</b><span>54 câu · 55′</span><span class="rec none">Chưa làm</span></div>
+     <div class="pk"><svg class="ico" viewBox="0 0 34 34"><rect x="6" y="18" width="22" height="10" rx="2" fill="#ffd1dc"/><rect x="9" y="10" width="16" height="9" rx="2" fill="#fff1c4"/><path d="M17 3v6" stroke="#e0577d" stroke-width="2.5" stroke-linecap="round"/></svg><b>Cả phần Đọc</b><span>100 câu · 75′</span><span class="rec none">Chưa làm</span></div>
+    </div>
+    <div class="go"><div class="btn">🔥 Bật lò · 8 phút</div><div class="step"><i>−</i><b>8p</b><i>+</i></div></div>
+    <div class="foot"><span class="q">Chỉ ghi kết quả</span><span style="margin-left:auto">Phần Nghe chạy theo audio: dùng "Chỉ ghi kết quả".</span></div>
+   </div>
+  </div>
+  <div class="side">
+   <div class="card box"><h3>Nhịp làm bài <small>30 giây/câu</small></h3>
+    <div class="row"><span class="n">1</span>Câu 1–3<em>xong trước 1′30</em></div>
+    <div class="row"><span class="n">2</span>Câu 4–6<em>3′00</em></div>
+    <div class="row"><span class="n">3</span>Câu 7–9<em>4′30</em></div>
+    <div class="row"><span class="n">4</span>Câu 10–12<em>6′00</em></div>
+    <div class="row"><span class="n">5</span>Câu 13–16<em>8′00</em></div>
+    <p class="note">Quá mốc thì đánh dấu và qua câu sau, đừng kẹt ở một câu khó.</p></div>
+   <div class="card box"><h3>Lần luyện gần đây<a>Xem hết ›</a></h3>
+    <div class="hist"><svg class="ico" viewBox="0 0 34 34"><path d="M7 16h20l-3 14H10z" fill="#ffb3c6"/><circle cx="17" cy="12" r="8" fill="#fff1f4" stroke="#ff8fab" stroke-width="2"/></svg><div><b>Part 5 · 9′40</b><small>25/11 · 30 câu · sai 4</small></div><span class="tag" style="background:#fff1c4;color:#9a6b00">🏆 Kỷ lục</span></div>
+    <div class="hist"><svg class="ico" viewBox="0 0 34 34"><g fill="#e9b26b" stroke="#c98a3b" stroke-width="1.5"><ellipse cx="17" cy="24" rx="13" ry="4"/><ellipse cx="17" cy="18" rx="13" ry="4"/><ellipse cx="17" cy="12" rx="13" ry="4"/></g></svg><div><b>Part 6 · 9′05</b><small>22/11 · 16 câu · sai 3</small></div><span class="tag" style="background:#fff0f3;color:#d6416a">Quá giờ 1′05</span></div>
+    </div>
+  </div>
+ </div>
+</div>
+
+<div class="lbl">B · Chủ đề mới: đồng hồ bấm giờ / đường chạy <small>Luyện tốc độ như chạy một vòng: đồng hồ chia sẵn các mốc, kỷ lục gọi là "thành tích tốt nhất". Màu xanh dương mát, Sóc đeo băng đô. Phải vẽ lại phần tranh (đồng hồ, đường chạy) và cả màn đang chạy giờ, màn kết thúc.</small></div>
+<div class="page B" id="B">
+ <div class="hd"><div><h2>Hôm nay chạy <em>Part 6</em> nhé?</h2><p>Sóc gợi ý vì đây là Part bạn sai nhiều nhất.</p></div><div class="pill">⏱️ Tuần này <b>2</b> lần</div></div>
+ <div class="grid">
+  <div class="card">
+   <div class="trk">
+    <svg class="dial" viewBox="0 0 170 170"><rect x="77" y="6" width="16" height="12" rx="4" fill="#9ccbef"/><circle cx="85" cy="92" r="74" fill="#fff"/>
+<circle cx="85" cy="92" r="62" fill="none" stroke="#e7f3fd" stroke-width="10"/><line x1="135.4" y1="75.6" x2="152.5" y2="70.1" stroke="#1c8fe3" stroke-width="4" stroke-linecap="round"/><line x1="116.2" y1="134.9" x2="126.7" y2="149.4" stroke="#1c8fe3" stroke-width="4" stroke-linecap="round"/><line x1="53.8" y1="134.9" x2="43.3" y2="149.4" stroke="#1c8fe3" stroke-width="4" stroke-linecap="round"/><line x1="34.6" y1="75.6" x2="17.5" y2="70.1" stroke="#1c8fe3" stroke-width="4" stroke-linecap="round"/><circle cx="85" cy="30" r="9" fill="#ffc83d" stroke="#fff" stroke-width="3"/>
+<text x="85" y="103" text-anchor="middle" font-weight="900" font-size="34" fill="#2f3a33">8:00</text></svg>
+    <div class="txt"><b class="big">Part 6 · 16 câu · 8 phút</b><span>30 giây mỗi câu · đường chạy chia 5 mốc</span>
+     <div class="pb"><div>Thành tích tốt nhất<b>—</b></div><div>Lần trước<b>—</b></div></div></div>
+    <img src="../journey-v4/soc/hi.svg" style="width:96px;flex:none;z-index:1">
+   </div>
+   <div class="sec">
+    <span class="k">Chọn đường chạy</span>
+    <div class="picks">
+     <div class="pk"><span class="ln">LÀN 1</span><b>Part 5</b><span>30 câu · 12′</span><span class="rec">🏅 9′40</span></div>
+     <div class="pk on"><span class="ln">LÀN 2</span><b>Part 6</b><span>16 câu · 8′</span><span class="rec none">Chưa chạy</span></div>
+     <div class="pk"><span class="ln">LÀN 3</span><b>Part 7</b><span>54 câu · 55′</span><span class="rec none">Chưa chạy</span></div>
+     <div class="pk"><span class="ln">LÀN 4</span><b>Cả phần Đọc</b><span>100 câu · 75′</span><span class="rec none">Chưa chạy</span></div>
+    </div>
+    <div class="go"><div class="btn">▶ Bắt đầu · 8 phút</div><div class="step"><i>−</i><b>8p</b><i>+</i></div></div>
+    <div class="foot"><span class="q">Chỉ ghi kết quả</span><span style="margin-left:auto">Phần Nghe chạy theo audio: dùng "Chỉ ghi kết quả".</span></div>
+   </div>
+  </div>
+  <div class="side">
+   <div class="card box"><h3>Các mốc <small>30 giây/câu</small></h3>
+    <div class="cp"><div class="row">Câu 1–3<em>1′30</em></div><div class="row">Câu 4–6<em>3′00</em></div><div class="row">Câu 7–9<em>4′30</em></div><div class="row">Câu 10–12<em>6′00</em></div><div class="row">Câu 13–16 · về đích<em>8′00</em></div></div>
+    <p class="note">Qua mốc mà chưa xong thì đánh dấu và chạy tiếp.</p></div>
+   <div class="card box"><h3>Lần chạy gần đây</h3>
+    <div class="hist"><div><b>Part 5 · 9′40</b><small>25/11 · 30 câu · sai 4</small></div><span class="tag" style="background:#fff1c4;color:#9a6b00">🏅 Tốt nhất</span></div>
+    <div class="hist"><div><b>Part 5 · 11′05</b><small>20/11 · 30 câu · sai 6</small></div><span class="tag" style="background:#e9f7ec;color:#2f8a42">sớm 55″</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="notes"><b>Mình nghiêng về A.</b><ul>
+<li>Lò bánh là cá tính riêng của trang này (giống Hôm nay giữ con đường), cái rối là chữ ẩn dụ và chỗ lặp, không phải chủ đề.</li>
+<li>A chỉ sửa màn chọn; màn đang chạy giờ và màn kết thúc giữ nguyên tranh lò. B phải vẽ lại cả ba màn.</li>
+<li>Chuỗi ngày: các lần Mẻ tự do cũ vẫn giữ trong lịch sử và vẫn được tính, chỉ bỏ lối vào mới.</li></ul></div>
+</body></html>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StudySession } from '@/shared/types';
-import { DESK_ROAD, FINISH_AT, lateForExam, phoneFit, phoneRoad, roadRoute, roadSign, scoreLen, walkFrames } from './roadLayout';
+import { DESK_ROAD, FINISH_AT, examPace, lateForExam, phoneFit, phoneRoad, roadRoute, roadSign, scoreLen, walkFrames } from './roadLayout';
 import { buildRoadModel, stopAtOrBelow } from './roadModel';
 
 const VALUES = [700, 720, 740, 760, 780, 790, 810, 830, 850];
@@ -52,6 +52,17 @@ describe('road layout', () => {
     expect(Math.max(...ys)).toBeLessThanOrEqual(540);
     expect(road.goal[1] - 168 * road.podiumS).toBeGreaterThanOrEqual(235);
     expect(road.stops.every(p => p[0] > 0 && p[0] < 390)).toBe(true);
+  });
+});
+
+describe('exam pace under the cup', () => {
+  it('compares the forecast with a set, future exam date', () => {
+    expect(examPace('2026-12-25', '2027-02-01', '2026-12-05')).toBe('dư 5 tuần');
+    expect(examPace('2027-01-29', '2027-02-01', '2026-12-05')).toBe('sát ngày thi');
+    expect(examPace('2027-02-20', '2027-02-01', '2026-12-05')).toBe('trễ ngày thi 3 tuần');
+    expect(examPace('2026-12-25', null, '2026-12-05')).toBeNull();
+    expect(examPace('2026-12-25', '2026-11-01', '2026-12-05')).toBeNull();
+    expect(examPace(null, '2027-02-01', '2026-12-05')).toBeNull();
   });
 });
 

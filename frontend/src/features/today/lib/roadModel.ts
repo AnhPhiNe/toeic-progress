@@ -2,7 +2,7 @@
 import type { StudySession } from '@/shared/types';
 import { STAIR_COUNT, buildMilestones, estimateMilestones, type MilestonePlan } from '@/shared/domain/milestones';
 import { forecast, journeyPoints, scoredFullTests } from '@/features/journey/lib/scoreJourney';
-import { lateForExam, roadSign, type FlagTest } from './roadLayout';
+import { examPace, lateForExam, roadSign, type FlagTest } from './roadLayout';
 
 export interface RoadModel {
   plan: MilestonePlan;
@@ -17,6 +17,10 @@ export interface RoadModel {
   tests: FlagTest[];
   walkFrom: number;
   sign: string;
+  /** The sign only when it says something the cup does not: guidance without a dated forecast (else null). */
+  hint: string | null;
+  /** Under the cup next to its date: "dư 5 tuần", "sát ngày thi", "trễ ngày thi 3 tuần" (null without an exam date). */
+  pace: string | null;
   /** The projection lands after the exam. */
   late: boolean;
   /** Tests still needed on the trend, null without a rising trend. */
@@ -40,7 +44,8 @@ export function buildRoadModel(sessions: StudySession[], target: number, examDat
     const est = estimateMilestones(previewTarget);
     return {
       plan, steps: est.values.map(value => ({ value, reached: false })), cur: -1, best: 0, done: false, estimate: true,
-      proj: est.values.map(() => null), tests, walkFrom: 0, late: false, testsAhead: null, drop: null,
+      proj: est.values.map(() => null), tests, walkFrom: 0, late: false, testsAhead: null, drop: null, pace: null,
+      hint: roadSign({ target: previewTarget, tests: 0, reached: false, goalDate: null, testsAhead: null, examDate, today }),
       sign: roadSign({ target: previewTarget, tests: 0, reached: false, goalDate: null, testsAhead: null, examDate, today })
     };
   }
@@ -67,6 +72,12 @@ export function buildRoadModel(sessions: StudySession[], target: number, examDat
   return {
     plan, steps, drop, cur: plan.currentIndex, best: plan.best, done, estimate: false, proj, tests, walkFrom,
     testsAhead: rising?.testsAhead ?? null, late: lateForExam(goalDate, examDate, today),
-    sign: roadSign({ target, tests: tests.length, reached: done, goalDate, testsAhead: rising?.testsAhead ?? null, examDate, today })
+    pace: done ? null : examPace(goalDate, examDate, today),
+    ...signs(roadSign({ target, tests: tests.length, reached: done, goalDate, testsAhead: rising?.testsAhead ?? null, examDate, today }), goalDate, done)
   };
+}
+
+/** A dated forecast already sits under the cup, so the sign then stays away (decided 2026-11-30). */
+function signs(sign: string, goalDate: string | null, done: boolean): { sign: string; hint: string | null } {
+  return { sign, hint: goalDate && !done ? null : sign };
 }

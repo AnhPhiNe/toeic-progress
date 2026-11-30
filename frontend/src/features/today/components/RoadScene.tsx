@@ -3,7 +3,8 @@ import { useScenePopover, type PopData } from '@/shared/illustrations/ScenePopov
 import type { SocMood } from '@/shared/ui/soc/socSvg';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { Balloon, Bush, Butterfly, Cloud, Fence, FlowerDots, House, Mushroom, Pine, PineBand, SnowRange, Sun, Tree, Twinkle, Windmill } from '@/shared/illustrations/Scenery';
-import { Bridge, Coin, FlowerArch, Podium, SocSprite, Stone } from '@/shared/illustrations/Landmarks';
+import { Bridge, Podium, SocSprite, Stone } from '@/shared/illustrations/Landmarks';
+import { Milestone } from './Milestone';
 import type { Pt } from '@/shared/illustrations/geometry';
 import { DESK_H, DESK_W, deskFit, deskRoad, phoneFit, phoneRoad, roadDate, roadRoute, walkFrames, type RoadLayout, type RoadRoute } from '../lib/roadLayout';
 import { reduceMotion } from '../lib/useStairTween';
@@ -14,6 +15,10 @@ export interface RoadStep { value: number; reached: boolean; reachedDate?: strin
 
 export interface RoadSceneProps {
   variant: 'desk' | 'phone';
+  /** Next to the cup's date: "dư 5 tuần" / "sát ngày thi" / "trễ ngày thi 3 tuần" (roadModel.pace). */
+  pace?: string | null;
+  /** The forecast lands after the exam: the cup tag turns red. */
+  late?: boolean;
   /** Eight milestones then the goal (milestones.ts). */
   steps: RoadStep[];
   /** Stop Sóc stands on; -1 before the first test. */
@@ -107,7 +112,7 @@ function useBox<T extends HTMLElement>() {
 
 /** Hôm nay hero: the road of eight milestones to the trophy (mockup design/previews/journey-v2/1b-today-road.html). */
 export function RoadScene(props: RoadSceneProps) {
-  const { variant, steps, cur, best, done, estimate, lit, target, cupLabel, proj, walkFrom, gear, rest, onWake, onEditGoal, onOpenTest, onOpenJourney, hidden } = props;
+  const { variant, steps, cur, best, done, estimate, lit, target, cupLabel, proj, walkFrom, gear, rest, onWake, onEditGoal, onOpenTest, onOpenJourney, hidden, pace, late } = props;
   const uid = useId().replace(/:/g, '');
   const phone = variant === 'phone';
   const [boxRef, box] = useBox<HTMLDivElement>();
@@ -190,20 +195,23 @@ export function RoadScene(props: RoadSceneProps) {
       const by = step.reachedBy;
       const sub = by ? `${when} với đề ${by.name}` : when;
       return <g key={i} className="rr-coin" style={{ '--d': `${.1 + i * .06}s` } as CSSProperties}>
-        <g {...tap(`m${i}`, `Bậc ${i + 1}: ${step.value} điểm, ${when.toLowerCase()}`, label, sub, by && onOpenTest ? { label: 'Xem đề này', run: () => onOpenTest(by.id) } : undefined)}>{ring}<Coin x={x} y={y} r={r} text={String(step.value)} /></g></g>;
+        <g {...tap(`m${i}`, `Bậc ${i + 1}: ${step.value} điểm, ${when.toLowerCase()}`, label, sub, by && onOpenTest ? { label: 'Xem đề này', run: () => onOpenTest(by.id) } : undefined)}>{ring}<Milestone x={x} y={y} r={r} state="done" text={String(step.value)} /></g></g>;
     }
     if (i === socAt) {
       const sub = `Bạn đang ở đây${step.reachedDate ? ` · đạt ${roadDate(step.reachedDate)}` : ''}`;
       return <g key={i} data-guide="today" {...tap(`m${i}`, `Bậc ${i + 1}: ${best} điểm, bạn đang ở đây`, `Bậc ${i + 1} · ${best}`, sub, onOpenJourney ? { label: 'Xem hành trình ›', run: onOpenJourney } : undefined)}>
-        {ring}<Coin x={x} y={y} r={r * 1.1} text={String(best)} today glowId={glow} /></g>;
+        {ring}<Milestone x={x} y={y} r={r * 1.15} state="here" text={String(best)} hereLabel="Bạn ở đây"
+          progress={steps[i + 1] ? (best - step.value) / Math.max(1, steps[i + 1].value - step.value) : 1} /></g>;
     }
     const date = proj[i];
     const sub = `Còn ${step.value - best} điểm${date ? ` · dự báo ~${roadDate(date)}` : ''}`;
     return <g key={i} {...tap(`m${i}`, `Bậc ${i + 1}: ${step.value} điểm, ${sub.toLowerCase()}`, label, sub)}>
-      {ring}<Stone x={x} y={y} r={r} f={f} text={String(step.value)} date={date ? `~${roadDate(date)}` : undefined} next={i === socAt + 1} glowId={glow} /></g>;
+      {ring}<Milestone x={x} y={y} r={r} state={i === socAt + 1 ? 'next' : 'ahead'} text={String(step.value)} date={date ? `~${roadDate(date)}` : undefined} /></g>;
   });
 
-  const archAt = L.arch;
+  // Two short lines under the cup: the date, then (with an exam date) how it sits against the exam.
+  const tagText = goalDate ? `Dự kiến ${roadDate(goalDate)}` : '';
+  // Bold digits and Vietnamese marks run ~.56 of the font size per character.
   const tagW = f * 7.4;
   const cupSub = done ? `Bạn đã chạm ${target}!` : estimate ? 'Mục tiêu của bạn' : goalDate ? `Theo đà này chạm khoảng ${roadDate(goalDate)}` : `Còn ${Math.max(0, target - best)} điểm`;
   const scenery = phone ? <PhoneScenery fit={fit} W={W} uid={uid} /> : <DeskScenery W={W} mapX={dFit.mapX} bridgeX={dFit.bridgeX} availSceneW={availSceneW} />;
@@ -231,15 +239,15 @@ export function RoadScene(props: RoadSceneProps) {
           </>}
 
           <ellipse cx={gx} cy={gy - 40 * L.podiumS} rx={120 * L.podiumS} ry={120 * L.podiumS} fill={`url(#${uid}spot)`} />
-          <FlowerArch x={archAt[0]} y={archAt[1]} s={L.archS} font={L.archFont} />
           <g aria-hidden="true"><Twinkle x={gx - 70 * L.podiumS} y={gy - 150 * L.podiumS} r={9 * L.podiumS} delay={1.2} /><Twinkle x={gx + 66 * L.podiumS} y={gy - 170 * L.podiumS} r={7 * L.podiumS} delay={1.6} /><Twinkle x={gx + 40 * L.podiumS} y={gy - 210 * L.podiumS} r={6 * L.podiumS} delay={2} /></g>
           <g {...tap('goal', onEditGoal ? `Cúp mục tiêu ${target}, đổi mục tiêu` : `Cúp mục tiêu ${target}`, `Cúp ${target} · đích`, cupSub,
             onEditGoal ? { label: '✎ Đổi mục tiêu', run: onEditGoal } : undefined)}>
             <rect className="il-ring" x={gx - 70 * L.podiumS} y={gy - 190 * L.podiumS} width={140 * L.podiumS} height={200 * L.podiumS} rx="12" />
             <Podium id={`${uid}t`} x={gx} y={gy} s={L.podiumS} label={cupText} />
             {!estimate && !done && goalDate && <g transform={`translate(${gx} ${gy + 22 * L.podiumS + f * .3})`}>
-              <rect x={-tagW / 2} y={-f * .2} width={tagW} height={f * 1.5} rx={f * .75} fill="#fff" stroke="#ffd766" strokeWidth="2" />
-              <text x="0" y={f * .95} textAnchor="middle" fontWeight="900" fontSize={f * .85} fill="#b07a00">Dự kiến ~{roadDate(goalDate)}</text>
+              <rect x={-tagW / 2} y={-f * .2} width={tagW} height={f * (pace ? 2.45 : 1.5)} rx={f * .75} fill="#fff" stroke={late ? '#ffb3c6' : '#ffd766'} strokeWidth="2" />
+              <text x="0" y={f * .95} textAnchor="middle" fontWeight="900" fontSize={f * .85} fill={late ? '#d6416a' : '#b07a00'}>{tagText}</text>
+              {pace && <text x="0" y={f * 1.9} textAnchor="middle" fontWeight="800" fontSize={f * .7} fill={late ? '#d6416a' : '#8a7a45'}>{pace}</text>}
             </g>}
           </g>
           {stops}

@@ -1,0 +1,96 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Luyện tập · điện thoại (hướng A)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:30px;width:1320px}
+h1.t{font-weight:900;font-size:24px;letter-spacing:-.5px}
+.intro{font-weight:700;color:var(--mut);line-height:1.55;margin:6px 0 20px;max-width:1240px}.intro b{color:var(--ink)}
+.row{display:flex;gap:34px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:10px}.lbl{font-weight:900;font-size:15px}
+.ph{width:375px;height:812px;background:#fff8f5;border-radius:40px;box-shadow:0 0 0 10px #2f3a33,0 20px 50px rgba(0,0,0,.18);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:18px 16px 4px}
+.top h2{font-weight:900;font-size:23px;letter-spacing:-.5px;line-height:1.15;flex:1}.top h2 em{font-style:normal;color:#8b6cf0}
+.av{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--line);display:grid;place-items:center;overflow:hidden}.av img{width:40px}
+.ic{width:44px;height:44px;border-radius:15px;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 3px 0 #ecebe6;display:grid;place-items:center}
+.sub{padding:0 16px;font-weight:700;font-size:13.5px;color:var(--mut)}
+.body{flex:1;padding:12px 14px 0;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:24px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #ecebe6;overflow:hidden}
+.hero{display:flex;align-items:center;gap:10px;padding:4px 14px 14px}
+.hero .t1{flex:1;min-width:0}.hero b.big{display:block;font-weight:900;font-size:19px;letter-spacing:-.3px}.hero span{font-weight:800;font-size:12.5px;color:var(--mut)}
+.bub{margin:0 14px 14px;border-radius:14px;padding:9px 12px;background:#fff6f8;box-shadow:0 0 0 1.5px #ffe1e9;font-weight:700;font-size:13px;color:#56615a}.bub b{color:#8b6cf0}
+.k{font-weight:900;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);padding:0 2px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{border-radius:16px;padding:9px 6px 8px;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 3px 0 #ecebe6;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.chip svg{width:28px;height:28px}.chip b{font-weight:900;font-size:13.5px;white-space:nowrap}.chip span{font-weight:800;font-size:11.5px;color:var(--mut)}
+.chip .r{font-weight:900;font-size:11px;color:#b07a00;margin-top:1px}.chip .r.no{color:#b8beb9;font-weight:800}
+.chip.on{box-shadow:0 0 0 2.5px #ffc83d,0 3px 0 #f1c450;background:#fffbea}
+.pace{padding:11px 12px 10px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line)}
+.ph2{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.ph2 b{font-weight:900;font-size:13.5px}.ph2 span{font-weight:700;font-size:12px;color:var(--mut)}
+.mk{display:flex;justify-content:space-between;position:relative}
+.mk::before{content:'';position:absolute;left:16px;right:16px;top:8px;height:3px;border-radius:2px;background:#ffe1e9}
+.mk i{position:relative;display:flex;flex-direction:column;align-items:center;font-style:normal;font-weight:800;font-size:11.5px;color:var(--mut);width:52px}
+.mk i::before{content:'';width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ff8fab;margin:3px 0 6px}
+.mk i:last-child::before{background:#ffc83d;box-shadow:0 0 0 3px #d99a00}
+.mk i b{font-weight:900;font-size:12.5px;color:var(--ink)}
+.dock{padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px}
+.go{display:flex;gap:10px}.btn{flex:1;border-radius:18px;padding:15px;text-align:center;font-weight:900;font-size:18px;color:#fff;background:#8b6cf0;box-shadow:0 5px 0 #6a4fd0}
+.st{display:flex;align-items:center;gap:4px;border-radius:18px;padding:5px;background:#fff;box-shadow:0 0 0 1.5px var(--line)}.st i{width:38px;height:42px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:19px;background:#fff0f3;color:#e0577d}.st b{width:30px;text-align:center;font-weight:900;font-size:14px}
+.lk{text-align:center;font-weight:800;font-size:13px;color:var(--mut)}.lk b{color:var(--ink);font-weight:900;text-decoration:underline;text-decoration-color:#d5dcd6;text-underline-offset:3px}
+.nav{height:78px;background:#fff;box-shadow:0 -1.5px 0 var(--line);display:flex;justify-content:space-around;align-items:center;font-weight:900;font-size:11.5px;color:var(--mut)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:4px}.nav span i{width:30px;height:30px;border-radius:10px;background:#eef0ec}.nav .on{color:var(--ink)}.nav .on i{background:#c9b4ff}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(47,58,51,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 16px 28px}
+.grab{width:42px;height:5px;border-radius:3px;background:#dde1dc;margin:0 auto 12px}
+.sheet h3{font-weight:900;font-size:19px;display:flex;align-items:center}.sheet h3 span{margin-left:auto;width:34px;height:34px;border-radius:12px;background:#f1f3ef;display:grid;place-items:center;font-size:16px}
+.seg{display:flex;gap:6px;margin:12px 0 6px;overflow:hidden}.seg span{border-radius:12px;padding:6px 11px;font-weight:900;font-size:12.5px;background:#f1f3ef;color:var(--mut);white-space:nowrap}.seg span.on{background:#2f3a33;color:#fff}
+.hist{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1.5px solid #f3f4f1}.hist:first-of-type{border-top:0}
+.hist svg{width:30px;height:30px;flex:none}.hist b{display:block;font-weight:900;font-size:14.5px}.hist small{font-weight:800;font-size:12px;color:var(--mut)}
+.tag{margin-left:auto;border-radius:10px;padding:3px 8px;font-weight:900;font-size:12px;white-space:nowrap}
+.y{background:#fff1c4;color:#9a6b00}.g{background:#e9f7ec;color:#2f8a42}.p{background:#fff0f3;color:#d6416a}
+.day{font-weight:900;font-size:11.5px;color:#a3aba5;letter-spacing:.4px;margin-top:10px}
+img.before{width:375px;border-radius:40px;box-shadow:0 0 0 10px #2f3a33}
+</style></head><body>
+<h1 class="t">Luyện tập trên điện thoại · hướng A (mẻ bánh)</h1>
+<p class="intro">Một câu hỏi, một nút chính. Tranh lò thu thành một thẻ nhỏ (mái hiên + bánh + Sóc), <b>4 Part hiện sẵn</b> thay cho "Đổi ›" phải bấm mới thấy, nhịp làm bài là <b>một dải 5 mốc</b>, nút "Bật lò" nằm trong tầm ngón cái. Lịch sử mở từ nút đồng hồ ở góc như bây giờ, thành <b>tấm trượt lên</b> lọc theo Part, nhãn Kỷ lục / Kịp giờ / Quá giờ giống máy tính.</p>
+<div class="row">
+ <div class="col"><div class="lbl">Trước</div><img class="before" src="before-phone.png"></div>
+ <div class="col"><div class="lbl">Sau · màn chọn</div><div class="ph" id="p1"></div></div>
+ <div class="col"><div class="lbl">Sau · bấm 🕘 lịch sử</div><div class="ph" id="p2"></div></div>
+</div>
+<script>
+const S='../journey-v4/soc/';
+const aw='<svg width="100%" height="26" viewBox="0 0 345 26" preserveAspectRatio="none" style="display:block">'+Array.from({length:8},(_,i)=>`<path d="M${i*43.2} 0 h43.2 v14 a21.6 10 0 0 1 -43.2 0Z" fill="${i%2?'#fff':'#ff8fab'}"/>`).join('')+'<path d="M0 0H345" stroke="#ff8fab" stroke-width="5"/></svg>';
+const cookie=(w=74)=>`<svg width="${w}" height="${w*.8}" viewBox="0 0 118 96"><ellipse cx="59" cy="84" rx="52" ry="9" fill="#ffe1e9"/><g fill="#e9b26b" stroke="#c98a3b" stroke-width="2"><ellipse cx="59" cy="70" rx="40" ry="9"/><ellipse cx="59" cy="58" rx="40" ry="9"/><ellipse cx="59" cy="46" rx="40" ry="9"/></g><g fill="#6b4226"><circle cx="45" cy="44" r="3"/><circle cx="62" cy="47" r="3"/><circle cx="74" cy="43" r="2.6"/></g><path d="M48 28 q4 -8 0 -14 M60 26 q4 -8 0 -14 M72 28 q4 -8 0 -14" stroke="#d5c8bd" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+const ic={5:'<svg viewBox="0 0 34 34"><path d="M7 16h20l-3 14H10z" fill="#ffb3c6"/><circle cx="17" cy="12" r="8" fill="#fff1f4" stroke="#ff8fab" stroke-width="2"/><circle cx="17" cy="4" r="2.5" fill="#e0577d"/></svg>',
+6:'<svg viewBox="0 0 34 34"><g fill="#e9b26b" stroke="#c98a3b" stroke-width="1.5"><ellipse cx="17" cy="24" rx="13" ry="4"/><ellipse cx="17" cy="18" rx="13" ry="4"/><ellipse cx="17" cy="12" rx="13" ry="4"/></g></svg>',
+7:'<svg viewBox="0 0 34 34"><path d="M4 26 L17 8 L30 26Z" fill="#fff1c4" stroke="#e0a400" stroke-width="2"/><path d="M4 26h26v4H4z" fill="#ff8fab"/></svg>',
+R:'<svg viewBox="0 0 34 34"><rect x="6" y="18" width="22" height="10" rx="2" fill="#ffd1dc"/><rect x="9" y="10" width="16" height="9" rx="2" fill="#fff1c4"/><path d="M17 3v6" stroke="#e0577d" stroke-width="2.5" stroke-linecap="round"/></svg>'};
+const clock='<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#56615a" stroke-width="2.4"/><path d="M12 7v5l3 2" stroke="#56615a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const main=`<div class="top"><h2>Hôm nay luyện <em>Part 6</em> nhé?</h2><div class="ic">${clock}</div><div class="av"><img src="${S}hi.svg"></div></div>
+<p class="sub">Part bạn sai nhiều nhất · tuần này 2 lần</p>
+<div class="body">
+ <div class="card">${aw}<div class="hero">${cookie()}<div class="t1"><b class="big">Part 6 · 16 câu</b><span>8 phút · 30 giây mỗi câu</span></div><img src="${S}yay.svg" style="width:62px"></div>
+  <div class="bub">Chưa có kỷ lục Part 6. Làm xong là có <b>kỷ lục đầu tiên</b>!</div></div>
+ <span class="k">Chọn Part</span>
+ <div class="chips">
+  <div class="chip">${ic[5]}<b>Part 5</b><span>12′</span><span class="r">🏆 9′40</span></div>
+  <div class="chip on">${ic[6]}<b>Part 6</b><span>8′</span><span class="r no">Chưa làm</span></div>
+  <div class="chip">${ic[7]}<b>Part 7</b><span>55′</span><span class="r no">Chưa làm</span></div>
+  <div class="chip">${ic.R}<b>Cả Đọc</b><span>75′</span><span class="r no">Chưa làm</span></div>
+ </div>
+ <div class="pace"><div class="ph2"><b>Nhịp làm bài</b><span>Tới giờ này nên xong tới câu này</span></div><div class="mk"><i><b>Câu 3</b>1′30</i><i><b>Câu 6</b>3′00</i><i><b>Câu 9</b>4′30</i><i><b>Câu 12</b>6′00</i><i><b>Câu 16</b>8′00</i></div></div>
+</div>
+<div class="dock"><div class="go"><div class="btn">🔥 Bật lò · 8 phút</div><div class="st"><i>−</i><b>8p</b><i>+</i></div></div>
+ <p class="lk"><b>Chỉ ghi kết quả</b> · Phần Nghe dùng nút này</p></div>
+<div class="nav"><span><i></i>Hôm nay</span><span><i></i>Hành trình</span><span><i style="background:#46b35a;border-radius:16px;width:44px;height:44px"></i>Ghi</span><span class="on"><i></i>Luyện tập</span><span><i></i>Sổ tay</span></div>`;
+document.getElementById('p1').innerHTML=main;
+document.getElementById('p2').innerHTML=main+`<div class="dim"></div><div class="sheet"><div class="grab"></div><h3>Lần luyện gần đây<span>✕</span></h3>
+<div class="seg"><span class="on">Tất cả</span><span>Part 5</span><span>Part 6</span><span>Part 7</span><span>Cả Đọc</span></div>
+<div class="day">TUẦN NÀY</div>
+<div class="hist">${ic[5]}<div><b>Part 5 · 9′40</b><small>25/11 · 30 câu · sai 4</small></div><span class="tag y">🏆 Kỷ lục</span></div>
+<div class="hist">${ic[6]}<div><b>Part 6 · 9′05</b><small>22/11 · 16 câu · sai 3</small></div><span class="tag p">Quá giờ 1′05</span></div>
+<div class="day">TUẦN TRƯỚC</div>
+<div class="hist">${ic[5]}<div><b>Part 5 · 11′05</b><small>20/11 · 30 câu · sai 6</small></div><span class="tag g">Kịp giờ</span></div>
+<div class="hist">${ic[7]}<div><b>Part 7 · 58′20</b><small>17/11 · 54 câu · sai 11</small></div><span class="tag p">Quá giờ 3′20</span></div>
+</div>`;
+</script></body></html>

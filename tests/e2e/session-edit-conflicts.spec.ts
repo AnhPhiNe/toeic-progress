@@ -15,7 +15,7 @@ async function seed(page: Page, practice = false) {
     localStorage.setItem('toeic_progress_bundle_v3', JSON.stringify(bundle));
   }, practice);
   await page.reload();
-  if (practice) await openPracticeEdit(page, 'Part 5 · 10 sai');
+  if (practice) await openPracticeEdit(page, /^Part 5 · .*sai 10/);
   else await openHistoryEdit(page, 'Audit session');
   return page.getByRole('dialog', { name: 'Sửa kết quả', exact: true });
 }

@@ -14,7 +14,7 @@ interface Props {
 export function StreakSheet({ week, goal, broke, onClose }: Props) {
   return (
     <PhoneSheet title="Chuỗi học" onClose={onClose} hideTitle>
-      <StreakCake week={week} broke={broke}>
+      <StreakCake week={week} broke={broke} variant="row">
         <div className="td-wk">
           <span>{goal.done >= goal.goal ? 'Đủ mục tiêu tuần' : <>Mục tiêu tuần: <b>{goal.done}/{goal.goal}</b> buổi học</>}</span>
           <div className="td-bar is-green"><i style={{ width: `${Math.min(100, goal.done / goal.goal * 100)}%` }} /></div>

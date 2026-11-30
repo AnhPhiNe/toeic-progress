@@ -1,9 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
 import type { StudySession, UserProfile } from '@/shared/types';
-import { SummitCard, useSummitData } from '../ScoreTab';
-import { HillScene } from '../HillScene';
-import { useSize } from './useSize';
-import '../summit.css';
+import { splitNote, useSummitData, VerdictBanner } from '../ScoreTab';
+import { ScoreChart } from '../ScoreChart';
 
 interface Props {
   sessions: StudySession[];
@@ -11,33 +8,16 @@ interface Props {
   today: string;
   onOpenTest: (id: string) => void;
   onLog: () => void;
-  gear?: readonly string[];
 }
 
-/** Điểm số on phones: the same "Đồi xanh" scene under the "Mình có kịp không?" card (no speech bubble). */
-export function JourneyScore({ sessions, profile, today, onOpenTest, onLog, gear }: Props) {
-  const [ref, { w, h }] = useSize<HTMLDivElement>();
+/** Điểm số on phones: the slim "Kịp?" band and the 4-newest-tests chart (design/previews/journey-chart-v4/phone-v5.html). */
+export function JourneyScore({ sessions, profile, today, onOpenTest, onLog }: Props) {
   const data = useSummitData(sessions, profile, today);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [cardBottom, setCardBottom] = useState(220);
-  useLayoutEffect(() => {
-    const el = cardRef.current?.firstElementChild as HTMLElement | null;
-    if (!el) return;
-    const measure = () => setCardBottom(el.offsetTop + el.offsetHeight);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
   return (
-    <div ref={ref} className="sm-phone">
-      <HillScene variant="phone" W={w} H={h} points={data.all} latestId={data.latestId} target={data.target}
-        ghost={data.counted < 2} cardBottom={cardBottom} examDate={profile.examDate} onOpenTest={onOpenTest} onForce={data.force} gear={gear} />
-      <div ref={cardRef} style={{ display: 'contents' }}>
-        <SummitCard data={data} phone onLog={onLog} />
-      </div>
+    <div className="sc-phone">
+      <VerdictBanner data={data} phone onLog={onLog} />
+      <ScoreChart variant="phone" points={data.all} latestId={data.latestId} target={data.target} metric={data.metric} onMetric={data.setMetric}
+        fc={data.fc} onOpenTest={onOpenTest} onForce={data.force} note={splitNote(data)} />
     </div>
   );
 }

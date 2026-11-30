@@ -1,0 +1,121 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Hành trình · biểu đồ đường v4 (gọn)</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;--green:#46b35a;--green-d:#2f8a42;--green-l:#e9f7ec;--gold:#ffc83d;--gold-d:#d99a00;--pink:#ff7a9c;--pink-d:#d6416a;--pink-l:#fff0f3;--blue:#1c8fe3;--violet:#8b6cf0;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:30px;width:1640px;display:flex;flex-direction:column;gap:24px}
+h1{font-weight:900;font-size:25px;letter-spacing:-.5px}
+.intro{font-weight:700;color:var(--mut);line-height:1.55;max-width:1520px}.intro b{color:var(--ink)}
+.lbl{font-weight:900;font-size:16px}.lbl small{display:block;font-weight:700;font-size:13px;color:var(--mut);line-height:1.4;max-width:1180px}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:10px}
+.page{width:1180px;background:#fbfaf7;border-radius:30px;box-shadow:0 12px 34px rgba(0,0,0,.1);padding:24px 28px}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:16px}.ph h2{font-weight:900;font-size:30px;letter-spacing:-.6px}
+.tabs{display:flex;gap:4px;background:#f1f3ef;border-radius:16px;padding:4px}.tabs span{padding:8px 14px;border-radius:12px;font-weight:900;font-size:14px;color:var(--mut)}.tabs span.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e3e6e0}
+.ph .tabs{margin-left:auto}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+/* left card */
+.kip{background:#fff;border-radius:24px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #ecebe6;padding:18px;position:relative;overflow:hidden}
+.kip small.k{font-weight:900;font-size:12px;letter-spacing:.5px;color:var(--blue)}
+.kip h3{font-weight:900;font-size:28px;letter-spacing:-.5px;margin:2px 0 6px}
+.kip p{font-weight:700;font-size:13.5px;color:#56615a;line-height:1.45;padding-right:70px}
+.kip img{position:absolute;right:8px;top:14px;width:78px}
+.kip .acts{margin-top:14px;display:flex;gap:8px}.kip .acts span{border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px;background:var(--green-l);color:var(--green-d)}
+.stats{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px var(--line);padding:10px 12px;font-weight:800;font-size:12px;color:var(--mut)}
+.stats b{display:block;font-weight:900;font-size:20px;color:var(--ink);letter-spacing:-.3px}
+.stats b.g{color:var(--green-d)}.stats b.p{color:var(--pink-d)}.stats b.y{color:#b07a00}
+/* chart card */
+.chart{background:#fff;border-radius:26px;box-shadow:0 0 0 1.5px var(--line),0 5px 0 #ecebe6;padding:16px 18px 12px;position:relative;overflow:hidden}
+.chart .hd{display:flex;align-items:center;gap:10px}
+.chart .hd b{font-weight:900;font-size:16px}.chart .hd small{font-weight:800;font-size:12.5px;color:var(--mut)}
+.chart .hd .tabs{margin-left:auto}.chart .hd .tabs span{padding:6px 12px;font-size:13px}
+.legend{display:flex;gap:14px;margin-top:6px;font-weight:800;font-size:12px;color:var(--mut)}.legend i{display:inline-block;vertical-align:-1px;margin-right:5px}
+svg{display:block}
+.tip{position:absolute;background:#fff;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.12),0 0 0 1.5px var(--line);padding:10px 12px;min-width:170px}
+.tip b{display:block;font-weight:900;font-size:13.5px}.tip small{font-weight:800;font-size:11.5px;color:var(--mut)}
+.tip .lr{display:flex;gap:6px;margin-top:8px}.tip .lr span{flex:1;border-radius:10px;padding:5px 8px;font-weight:800;font-size:11px;color:var(--mut);background:#f7f8f5}.tip .lr span b{font-size:15px}
+.tip .lr .n b{color:#1a6fb5}.tip .lr .d b{color:#6a4fd0}
+.tip .go{display:block;margin-top:8px;font-weight:900;font-size:12px;color:var(--blue)}
+.phone{width:375px;background:#fbfaf7;border-radius:38px;box-shadow:0 0 0 10px #2f3a33,0 20px 50px rgba(0,0,0,.18);overflow:hidden;padding:16px}
+.notes{background:#fff;border-radius:22px;padding:18px 22px;width:1180px;font-weight:700;font-size:14px;line-height:1.6;color:#4d5850}.notes b{color:var(--ink)}.notes li{margin-left:18px;margin-bottom:4px}
+</style></head><body>
+<h1>Hành trình · A chi tiết: biểu đồ đường trên thẻ trắng, trang trí bằng chi tiết số liệu</h1>
+<p class="intro">Bản gọn: bỏ 4 ô số (biểu đồ đã cho thấy), câu "Kịp?" thành một dải mảnh, biểu đồ rộng hết trang. Vẫn giữ chi tiết: <b>đồng xu</b> ở mỗi đề (vàng tăng, hồng giảm), vùng tô gradient, <b>dải mục tiêu vàng có cúp</b>, <b>vạch "Cao nhất"</b>, <b>⭐ Kỷ lục mới</b> khi vượt đỉnh cũ, <b>thẻ chi tiết</b> của đề mới nhất (Nghe / Đọc), <b>dự báo nét đứt</b> khi đang lên, và <b>ô "Đề tiếp theo?"</b> để biểu đồ ít đề không trống. Trang trí nền rất nhẹ (chấm lưới, vài lấp lánh quanh cúp) để không lấn số liệu. Sóc chỉ ở thẻ bên trái.</p>
+<div class="row"><div class="col"><div class="lbl">1 · Máy tính · dữ liệu của bạn (745 → 665, mục tiêu 800)</div><div class="page" id="d1"></div></div></div>
+<div class="row"><div class="col"><div class="lbl">2 · Máy tính · đang lên (8 đề, có kỷ lục mới và dự báo)</div><div class="page" id="d2"></div></div></div>
+<div class="row"><div class="col"><div class="lbl">3 · Điện thoại</div><div class="phone" id="p1"></div></div><div class="col"><div class="lbl">&nbsp;</div><div class="phone" id="p2"></div></div></div>
+<div class="notes"><b>Ghi chú</b><ul>
+<li>Chạm đồng xu nào thì thẻ chi tiết chuyển sang đề đó (mặc định là đề mới nhất); "Xem đề này ›" mở đề.</li>
+<li>Tab Tổng / Nghe / Đọc đổi màu đường (xanh lá / xanh dương / tím) và mục tiêu tương ứng; thẻ chi tiết luôn có cả Nghe lẫn Đọc.</li>
+<li>Nhiều hơn 8 đề: cuộn ngang, nút "‹ N đề trước".</li></ul></div>
+<script>
+const S='../journey-v4/soc/';
+function chart({W,H,pts,target,lo,hi,proj,phone,ghost,more,projLabel=true,axis=null}){
+  const pad={l:phone?40:52,r:phone?18:30,t:phone?52:64,b:phone?40:46};
+  const slots=pts.length+(ghost?ghost:0)+(proj?1:0);
+  const x=i=>pad.l+18+(W-pad.l-pad.r-36)*(slots<2?.5:i/(slots-1));
+  const y=v=>pad.t+(H-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  const tot=pts.map(p=>p.l+p.r), best=Math.max(...tot), bestI=tot.indexOf(best);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>
+   <linearGradient id="ar${W}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46b35a" stop-opacity=".28"/><stop offset="1" stop-color="#46b35a" stop-opacity="0"/></linearGradient>
+   <pattern id="dots${W}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#2f3a33" opacity=".06"/></pattern>
+   <linearGradient id="gb${W}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".7"/><stop offset="1" stop-color="#fff6da" stop-opacity=".25"/></linearGradient></defs>`;
+  s+=`<rect x="${pad.l}" y="${pad.t-20}" width="${W-pad.l-pad.r}" height="${H-pad.t-pad.b+20}" fill="url(#dots${W})"/>`;
+  // goal zone
+  s+=`<rect x="${pad.l}" y="${pad.t-20}" width="${W-pad.l-pad.r}" height="${y(target)-pad.t+20}" rx="12" fill="url(#gb${W})"/>`;
+  s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(target)}" y2="${y(target)}" stroke="#e0a400" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+  s+=`<g transform="translate(${W-pad.r-(phone?62:86)} ${y(target)-(phone?30:36)})"><rect width="${phone?60:84}" height="${phone?24:28}" rx="12" fill="#ffc83d"/><text x="${phone?30:42}" y="${phone?16:19}" text-anchor="middle" font-weight="900" font-size="${phone?11:13}" fill="#5a3d00">🏆 ${target}</text></g>`;
+  [[.2,.12],[.52,.09],[.86,.16]].forEach(([fx,fy],i)=>s+=`<path transform="translate(${pad.l+(W-pad.l-pad.r)*fx} ${pad.t-20+(y(target)-pad.t+20)*fy+10})" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill="#ffc83d" opacity="${.5+.15*i}"/>`);
+  // axis
+  for(let v=Math.ceil(lo/50)*50;v<=hi;v+=50){ if(v%100||(axis&&!axis.includes(v))) continue; s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2f3a33" stroke-opacity=".07" stroke-width="1"/><text x="${pad.l-10}" y="${y(v)+4}" text-anchor="end" font-weight="800" font-size="11" fill="#a3aba5">${v}</text>`}
+  // best line
+  if(pts.length>1&&bestI!==pts.length-1) s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(best)}" y2="${y(best)}" stroke="#46b35a" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="2 5"/><text x="${W-pad.r-4}" y="${y(best)-6}" text-anchor="end" font-weight="900" font-size="11" fill="#2f8a42" opacity=".85">Cao nhất ${best}</text>`;
+  // area + line
+  const P=tot.map((v,i)=>[x(i),y(v)]);
+  const smooth=P.map((p,i)=>{if(!i) return `M${p[0]} ${p[1]}`;const q=P[i-1],cx=(q[0]+p[0])/2;return `C${cx} ${q[1]},${cx} ${p[1]},${p[0]} ${p[1]}`}).join(' ');
+  s+=`<path d="${smooth} L${P[P.length-1][0]} ${H-pad.b} L${P[0][0]} ${H-pad.b}Z" fill="url(#ar${W})"/>`;
+  s+=`<path d="${smooth}" fill="none" stroke="#46b35a" stroke-width="${phone?3.5:4.5}" stroke-linecap="round"/>`;
+  if(proj){const i=pts.length-1,j=pts.length+(ghost||0);s+=`<path d="M${x(i)} ${y(tot[i])} Q${(x(i)+x(j))/2} ${y(tot[i])} ${x(j)} ${y(target)}" fill="none" stroke="#46b35a" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><g transform="translate(${x(j)} ${y(target)})"><circle r="${phone?8:10}" fill="#fff" stroke="#46b35a" stroke-width="3" stroke-dasharray="3 3"/></g>${projLabel?`<rect x="${x(j)-(phone?118:140)}" y="${y(target)-(phone?28:34)}" width="${phone?76:90}" height="${phone?20:24}" rx="10" fill="#fff" stroke="#bfe6c6" stroke-width="1.5"/><text x="${x(j)-(phone?80:95)}" y="${y(target)-(phone?14:17)}" text-anchor="middle" font-weight="900" font-size="${phone?11:12}" fill="#2f8a42">dự báo ~${proj}</text>`:''}`}
+  if(ghost){for(let g=0;g<ghost;g++){const i=pts.length+g;s+=`<circle cx="${x(i)}" cy="${y(tot[tot.length-1])}" r="${phone?13:17}" fill="none" stroke="#cfd3cc" stroke-width="2.5" stroke-dasharray="4 4"/><text x="${x(i)}" y="${y(tot[tot.length-1])+5}" text-anchor="middle" font-weight="900" font-size="${phone?13:15}" fill="#b8beb9">?</text><text x="${x(i)}" y="${H-pad.b+20}" text-anchor="middle" font-weight="800" font-size="11" fill="#b8beb9">Đề tiếp theo</text>`}}
+  // coins
+  tot.forEach((v,i)=>{const last=i===tot.length-1,r=last?(phone?16:21):(phone?12:15),down=i&&v<tot[i-1],rec=i&&v===best&&i===bestI&&tot.slice(0,i).every(u=>u<v);
+    if(last) s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${r+9}" fill="${down?'#ff7a9c':'#46b35a'}" opacity=".16"/>`;
+    s+=`<circle cx="${x(i)}" cy="${y(v)+r*.2}" r="${r}" fill="${down?'#e0577d':'#d99a00'}"/><circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${down?'#ff8fab':'#ffc83d'}"/><circle cx="${x(i)}" cy="${y(v)}" r="${r*.74}" fill="none" stroke="${down?'#ffc2d1':'#ffe9a3'}" stroke-width="1.4" stroke-dasharray="2 2"/>`;
+    s+=`<text x="${x(i)}" y="${y(v)-r-8}" text-anchor="middle" font-weight="900" font-size="${last?(phone?14:16):(phone?11:12.5)}" fill="${down?'#d6416a':'#2f3a33'}">${v}</text>`;
+    if(rec) s+=`<g transform="translate(${x(i)+r*.8} ${y(v)-r*.8})"><circle r="${phone?8:10}" fill="#fff"/><text y="${phone?4:5}" text-anchor="middle" font-size="${phone?11:13}">⭐</text></g>`;
+    s+=`<text x="${x(i)}" y="${H-pad.b+20}" text-anchor="middle" font-weight="800" font-size="11" fill="${last?'#2f3a33':'#a3aba5'}">${pts[i].d}</text>`;
+  });
+  if(more) s+=`<g transform="translate(${pad.l+4} ${pad.t-16})"><rect width="${phone?64:80}" height="22" rx="11" fill="#fff" stroke="#e3e6e0" stroke-width="1.5"/><text x="${phone?32:40}" y="15" text-anchor="middle" font-weight="900" font-size="11.5" fill="#56615a">‹ ${more} đề trước</text></g>`;
+  s+=`</svg>`;
+  return {svg:s,x,y,tot};
+}
+function tipHtml(p,prev,left,top,phone){const t=p.l+p.r,d=prev?t-(prev.l+prev.r):null;
+ return `<div class="tip" style="left:${left}px;top:${top}px${phone?';min-width:150px;padding:8px 10px':''}"><b>${p.name} · ${t}</b><small>${p.d}${d!==null?` · <span style="color:${d<0?'#d6416a':'#2f8a42'}">${d<0?'▼':'▲'} ${Math.abs(d)}</span>`:''}</small>
+ <div class="lr"><span class="n">Nghe<b> ${p.l}</b>${prev?` <em style="font-style:normal;color:${p.l<prev.l?'#d6416a':'#2f8a42'}">${p.l<prev.l?'▼':'▲'}${Math.abs(p.l-prev.l)}</em>`:''}</span><span class="d">Đọc<b> ${p.r}</b>${prev?` <em style="font-style:normal;color:${p.r<prev.r?'#d6416a':'#2f8a42'}">${p.r<prev.r?'▼':'▲'}${Math.abs(p.r-prev.r)}</em>`:''}</span></div><span class="go">Xem đề này ›</span></div>`}
+function strip(p,prev){const t=p.l+p.r,d=prev?t-(prev.l+prev.r):null;const ch=(a,b)=>prev?` <em style="font-style:normal;font-weight:900;font-size:12px;color:${a<b?'#d6416a':'#2f8a42'}">${a<b?'▼':'▲'}${Math.abs(a-b)}</em>`:'';
+ return `<div style="display:flex;align-items:center;gap:12px;margin-top:6px;padding:10px 12px;border-radius:16px;background:#f7f8f5"><span style="width:10px;height:10px;border-radius:50%;background:${d!==null&&d<0?'#ff8fab':'#ffc83d'};box-shadow:0 0 0 4px ${d!==null&&d<0?'#ffe1e9':'#fff1c4'}"></span><div style="flex:1"><b style="font-weight:900;font-size:14px">${p.name} · ${t}</b><div style="font-weight:800;font-size:12px;color:#79837c">${p.d}${d!==null?` · <span style="color:${d<0?'#d6416a':'#2f8a42'}">${d<0?'▼':'▲'} ${Math.abs(d)} so với đề trước</span>`:''}</div></div>
+ <span style="font-weight:800;font-size:12px;color:#79837c;background:#fff;border-radius:12px;padding:6px 10px">Nghe <b style="font-weight:900;font-size:15px;color:#1a6fb5">${p.l}</b>${ch(p.l,prev?prev.l:0)}</span><span style="font-weight:800;font-size:12px;color:#79837c;background:#fff;border-radius:12px;padding:6px 10px">Đọc <b style="font-weight:900;font-size:15px;color:#6a4fd0">${p.r}</b>${ch(p.r,prev?prev.r:0)}</span><span style="font-weight:900;font-size:12.5px;color:#1c8fe3">Xem đề ›</span></div>`}
+const two=[{d:'12/11',l:395,r:350,name:'ETS 2024 Test 3'},{d:'25/11',l:335,r:330,name:'ETS 2024 Test 4'}];
+const eight=[[620,'20/09'],[655,'01/10'],[640,'08/10'],[690,'15/10'],[705,'26/10'],[695,'05/11'],[730,'15/11'],[760,'25/11']].map(([v,d],i)=>({d,l:Math.round(v*.53),r:v-Math.round(v*.53),name:`Đề ${i+1}`}));
+eight[7].name='ETS 2024 Test 8';
+function banner(o,phone){return `<div class="kip" style="display:flex;align-items:center;gap:${phone?10:14}px;padding:${phone?'10px 12px':'12px 18px'};margin-bottom:${phone?12:14}px">
+ <img src="${S}${o.down?'think':'yay'}.svg" style="position:static;width:${phone?44:58}px;flex:none">
+ <div style="flex:1;min-width:0"><small class="k" style="font-size:${phone?10.5:11.5}px">MÌNH CÓ KỊP KHÔNG?</small><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-weight:900;font-size:${phone?19:22}px;color:${o.down?'#d6416a':'#2f8a42'}">${o.h}</b><span style="font-weight:700;font-size:${phone?12.5:14}px;color:#56615a">${o.p}</span></div></div>
+ ${phone?'':`<span style="flex:none;border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px;background:${o.down?'#fff0f3':'#e9f7ec'};color:${o.down?'#d6416a':'#2f8a42'}">${o.act}</span>`}</div>`}
+function desk(id,pts,o){const W=1124,H=400;const c=chart({W,H,pts,target:800,lo:o.lo,hi:o.hi,proj:o.proj,ghost:o.ghost,more:o.more,projLabel:false});const L=pts.length-1;
+ document.getElementById(id).innerHTML=`<div class="ph"><h2>Hành trình điểm</h2><div class="tabs"><span class="on">Điểm số</span><span>Tiến bộ</span><span>Từng Part</span><span>Các đề ${pts.length}</span></div></div>
+ ${banner(o)}
+ <div class="chart"><div class="hd"><b>Điểm từng đề</b><small>· ${pts.length} đề</small><div class="legend" style="margin:0 0 0 18px"><span><i style="width:12px;height:12px;border-radius:50%;background:#ffc83d"></i>Tăng</span><span><i style="width:12px;height:12px;border-radius:50%;background:#ff8fab"></i>Giảm</span><span><i style="width:16px;height:3px;background:#e0a400"></i>Mục tiêu</span><span>⭐ Kỷ lục mới</span></div><div class="tabs"><span class="on">Tổng</span><span>Nghe</span><span>Đọc</span></div></div>
+ <div style="position:relative;margin-left:-18px">${c.svg}</div>${strip(pts[L],pts[L-1])}</div>`}
+desk('d1',two,{lo:600,hi:850,ghost:1,h:'Đang chững',down:1,p:'Đề mới thấp hơn đề trước 80 điểm, chủ yếu ở Nghe.',act:'Xem Part nào kéo điểm ›'});
+desk('d2',eight,{lo:600,hi:850,proj:'20/12',more:0,h:'Kịp!',down:0,p:'Theo đà này chạm 800 khoảng 20/12, trước ngày thi 5 tuần.',act:'Xem Tiến bộ ›'});
+function line(p,prev){const t=p.l+p.r,d=prev?t-(prev.l+prev.r):null;const ch=(a,b)=>prev?`<em style="font-style:normal;font-weight:900;font-size:11px;color:${a<b?'#d6416a':'#2f8a42'}">${a<b?'▼':'▲'}${Math.abs(a-b)}</em>`:'';
+ return `<div style="display:flex;align-items:center;gap:8px;margin:2px 12px 0;padding:9px 10px;border-radius:14px;background:#f7f8f5;font-weight:800;font-size:12px;color:#79837c">
+ <b style="font-weight:900;font-size:14px;color:#2f3a33">${t}</b><span>${p.d}</span><span style="margin-left:auto">Nghe <b style="font-weight:900;color:#1a6fb5">${p.l}</b> ${ch(p.l,prev?prev.l:0)}</span><span>Đọc <b style="font-weight:900;color:#6a4fd0">${p.r}</b> ${ch(p.r,prev?prev.r:0)}</span><span style="color:#1c8fe3;font-weight:900">›</span></div>`}
+function phone(id,pts,o){const W=343,H=380;const c=chart({W,H,pts,target:800,lo:o.lo,hi:o.hi,proj:o.proj,ghost:o.ghost,phone:1,projLabel:false,axis:[700,800]});const L=pts.length-1;
+ document.getElementById(id).innerHTML=`<div style="font-weight:900;font-size:24px;letter-spacing:-.5px;margin:6px 2px 10px">Hành trình điểm</div><div class="tabs" style="margin:0 0 12px"><span class="on">Điểm số</span><span>Tiến bộ</span><span>Từng Part</span><span>Các đề</span></div>
+ ${banner(o,1)}
+ <div class="chart" style="padding:12px 0 12px"><div class="hd" style="padding:0 12px"><b style="font-size:14px">Điểm từng đề</b><div class="tabs"><span class="on">Tổng</span><span>Nghe</span><span>Đọc</span></div></div><div style="position:relative">${c.svg}</div>
+ ${line(pts[L],pts[L-1])}${o.more?`<p style="text-align:center;font-weight:800;font-size:11.5px;color:#a3aba5;margin-top:8px">← Vuốt để xem ${o.more} đề trước</p>`:''}</div>`}
+phone('p1',two,{lo:600,hi:850,ghost:1,h:'Đang chững',down:1,p:'Đề mới thấp hơn 80, chủ yếu ở Nghe.'});
+phone('p2',eight.slice(3),{lo:620,hi:850,proj:'20/12',more:3,h:'Kịp!',down:0,p:'Chạm 800 khoảng 20/12, trước thi 5 tuần.'});
+</script></body></html>

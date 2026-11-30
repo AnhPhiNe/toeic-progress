@@ -10,7 +10,7 @@ import { PRESETS, elapsedMs, formatClock, isPacingMode, localDate, supportedMode
 import { pacingRunsNow, readPomodoroSettings, readTimer, savePacingResult, savePomodoroSettings } from '../services/pacingStorage';
 import { pacingError } from '../lib/pacingErrors';
 import { studySecondsForDay, studyTimeLabel } from '../lib/pacingStats';
-import { bestSeconds, currentStepIndex, dayLabel, dishOf, focusRunsOn, formatSpan, gainLabel, isLastStretch, lastSeconds, nextBreak, paceQuestion, paceTag, recipeSteps, recordGain, stepFreeMinutes } from '../lib/bakery';
+import { bestSeconds, currentStepIndex, dayLabel, dishOf, focusRunsOn, formatSpan, gainLabel, isLastStretch, lastSeconds, nextBreak, paceQuestion, recipeSteps, timeTag, recordGain, stepFreeMinutes } from '../lib/bakery';
 import type { BakeryChoice, RecentRow } from '../components/BakeryChoose';
 
 export interface BakeryOptions {
@@ -26,14 +26,15 @@ export interface BakeryOptions {
 /** Mẻ tự do is the old Pomodoro: the POMODORO mode with its focus and break phases, saved exactly as before. */
 export const FREE: PacingMode = 'POMODORO';
 const CHOICES: Array<{ mode: PacingMode; label: string }> = [
-  { mode: 'PART_5', label: 'Part 5' }, { mode: 'PART_6', label: 'Part 6' }, { mode: 'PART_7', label: 'Part 7' }, { mode: 'FULL_READING', label: 'Cả phần Đọc' }, { mode: FREE, label: 'Mẻ tự do' }
+  { mode: 'PART_5', label: 'Part 5' }, { mode: 'PART_6', label: 'Part 6' }, { mode: 'PART_7', label: 'Part 7' }, { mode: 'FULL_READING', label: 'Cả phần Đọc' }
 ];
 export const PART_7_MODES: Array<{ mode: PacingMode; shortLabel: string; label: string }> = [
   { mode: 'PART_7', shortLabel: 'Toàn bộ', label: 'Part 7' },
   { mode: 'PART_7_SINGLE', shortLabel: 'Đoạn đơn', label: 'Part 7 · Đoạn đơn' },
   { mode: 'PART_7_MULTI', shortLabel: 'Đôi/ba', label: 'Part 7 · Đôi/ba' },
 ];
-const ALL_MODES = [...CHOICES, ...PART_7_MODES.slice(1)];
+/** Mẻ tự do is no longer offered, but a focus bake already in the oven (or saved) still needs its name. */
+const ALL_MODES = [...CHOICES, { mode: FREE, label: 'Mẻ tự do' }, ...PART_7_MODES.slice(1)];
 export const bakeryLabel = (mode: PacingMode) => ALL_MODES.find(c => c.mode === mode)?.label ?? PRESETS[mode].name;
 export const bakeryClock = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));
@@ -51,7 +52,7 @@ const soundOn = (owner: string | null) => { try { return localStorage.getItem(`t
 export function useBakery({ owner, sessions, initialPart, onOpenSessionLogger, onSessionsChanged, onFocusChange }: BakeryOptions) {
   const [settings, setSettings] = useState(() => readPomodoroSettings(owner));
   const [hadDraft] = useState(() => readTimer(owner) !== null);
-  const timer = usePacingTimer(owner, supportedMode(initialPart ?? 'PART_5'), settings);
+  const timer = usePacingTimer(owner, supportedMode(!initialPart || initialPart === 'POMODORO' ? 'PART_5' : initialPart), settings);
   const { snapshot, now } = timer;
   const [runs, setRuns] = useState<PacingRun[]>(pacingRunsNow);
   // Runs edited elsewhere (the result editor) come back through the sessions prop: re-read them then.
@@ -68,13 +69,8 @@ export function useBakery({ owner, sessions, initialPart, onOpenSessionLogger, o
   const resting = free && snapshot.phase !== 'WORK';
   // A break is only ever started from the ra-lò card; one that is not running (another tab, an old draft) goes back to baking.
   useEffect(() => { if (resting && snapshot.status === 'ready') timer.reset(FREE, 'WORK'); }, [resting, snapshot.status, timer]);
-  // Links that ask for Pomodoro (old /phong-thi, Phân tích, Kế hoạch) land on Mẻ tự do when nothing is in the oven.
-  const askedFree = useRef(initialPart === 'POMODORO');
-  useEffect(() => {
-    if (!askedFree.current) return;
-    askedFree.current = false;
-    if (snapshot.status === 'ready' && snapshot.mode !== FREE) timer.reset(FREE, 'WORK');
-  }, [snapshot.status, snapshot.mode, timer]);
+  // Mẻ tự do is no longer offered: a bake in the oven still finishes, but the empty oven goes back to Part 5.
+  useEffect(() => { if (free && !resting && snapshot.status === 'ready') timer.reset('PART_5'); }, [free, resting, snapshot.status, timer]);
   const planned = snapshot.plannedSeconds, questions = snapshot.questions;
   const spent = elapsedMs(snapshot, now) / 1000, left = Math.max(0, planned - spent);
 
@@ -197,9 +193,9 @@ export function useBakery({ owner, sessions, initialPart, onOpenSessionLogger, o
   const runOf = (id: string) => runs.find(r => r.id === id && !r.deletedAt);
 
   const choices: BakeryChoice[] = CHOICES.map(c => {
-    if (c.mode === FREE) return { mode: c.mode, label: c.label, questions: 0, minutes: free ? Math.round(planned / 60) : settings.workMinutes, record: null };
     const best = bestSeconds(runs, c.mode);
-    return { mode: c.mode, label: c.label, questions: PRESETS[c.mode].questions, minutes: PRESETS[c.mode].minutes, record: best === null ? null : short(best) };
+    const tried = c.mode === 'PART_7' ? PART_7_MODES.some(m => lastSeconds(runs, m.mode) !== null) : lastSeconds(runs, c.mode) !== null;
+    return { mode: c.mode, label: c.label, questions: PRESETS[c.mode].questions, minutes: PRESETS[c.mode].minutes, record: best === null ? null : short(best), tried };
   });
   const part7Options: BakeryChoice[] = PART_7_MODES.map(c => {
     const best = bestSeconds(runs, c.mode);
@@ -208,21 +204,26 @@ export function useBakery({ owner, sessions, initialPart, onOpenSessionLogger, o
   const rows: RecentRow[] = recent.slice(0, 60).map(s => {
     const parts = getPracticeParts(s), run = runOf(s.id);
     const secs = run?.actualSeconds;
+    const date = dayLabel(s.date, today);
     if (run?.partType === FREE) {
-      return { id: s.id, session: s, dish: dishOf(FREE), title: `Mẻ tự do · ${Math.max(1, Math.round((secs ?? s.durationMinutes * 60) / 60))} phút`,
-        sub: dayLabel(s.date, today), tag: { kind: 'even', text: 'học tự do' } };
+      return { id: s.id, session: s, date: s.date, group: null, dish: dishOf(FREE), title: `Mẻ tự do · ${Math.max(1, Math.round((secs ?? s.durationMinutes * 60) / 60))} phút`, sub: date, tag: null };
     }
     const wrongTotal = parts.reduce((a, p) => a + (p.total - p.correct), 0), total = parts.reduce((a, p) => a + p.total, 0);
     const graded = run ? run.correctAnswers !== undefined : parts.length > 0;
     const kind = run?.partType, runMode = kind && isPacingMode(kind) && ALL_MODES.some(c => c.mode === kind) ? kind : null;
     const name = parts.length ? parts.map(p => `Part ${p.part}`).join(' + ') : runMode ? bakeryLabel(runMode) : run?.presetName ?? 'Part';
+    const count = run?.totalQuestions || total;
     const gradedWrong = run && run.correctAnswers !== undefined && run.totalQuestions ? run.totalQuestions - run.correctAnswers : wrongTotal;
+    const group: PacingMode | null = runMode ? (runMode.startsWith('PART_7') ? 'PART_7' : runMode)
+      : parts.length === 1 ? `PART_${parts[0].part}` as PacingMode : parts.length > 1 ? 'FULL_READING' : null;
+    const best = runMode ? bestSeconds(runs, runMode) : null;
+    const record = secs !== undefined && best !== null && !run?.finishedNaturally && Math.round(secs) === Math.round(best);
     return {
-      id: s.id, session: s,
+      id: s.id, session: s, date: s.date, group,
       dish: parts.length ? dishOf(`PART_${parts[0].part}` as PacingMode) : runMode ? dishOf(runMode) : 'layer',
-      title: `${name} · ${graded && (total || run) ? `${gradedWrong} sai` : 'chưa chấm'}`,
-      sub: `${dayLabel(s.date, today)} · ${secs !== undefined ? short(secs) : 'không bấm giờ'}`,
-      tag: run && secs !== undefined ? paceTag(run.plannedMinutes, secs) : null
+      title: `${name} · ${secs !== undefined ? short(secs) : 'không bấm giờ'}`,
+      sub: [date, count ? `${count} câu` : null, graded && (total || run) ? `sai ${gradedWrong}` : 'chưa chấm'].filter(Boolean).join(' · '),
+      tag: run && secs !== undefined ? timeTag(run.plannedMinutes, secs, record) : null
     };
   });
   const last = lastSeconds(runs, mode);

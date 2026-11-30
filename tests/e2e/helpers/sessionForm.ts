@@ -59,10 +59,10 @@ export async function usePartCounts(dialog: Locator) {
   }
 }
 
-/** A Part practice is edited from its row under "Mẻ bánh gần đây" on Luyện tập (a sheet behind the clock button on phones); rows read "Part 7 · 1 sai". */
-export async function openPracticeEdit(page: Page, rowTitle: string) {
+/** A Part practice is edited from its row under "Lần luyện gần đây" on Luyện tập (a sheet behind the clock button on phones); rows read "Part 7 · 8:00 … sai 1". */
+export async function openPracticeEdit(page: Page, rowTitle: string | RegExp) {
   if (!page.url().includes('/luyen-toc-do')) await page.goto('/luyen-toc-do', { waitUntil: 'domcontentloaded' });
-  const recent = page.getByRole('button', { name: 'Mẻ bánh gần đây', exact: true });
+  const recent = page.getByRole('button', { name: 'Lần luyện gần đây', exact: true });
   if (await recent.isVisible()) await recent.click();
   await page.getByRole('button', { name: rowTitle }).first().click();
 }

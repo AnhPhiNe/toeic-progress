@@ -50,7 +50,7 @@ export function GuidePage({ profile, sessions, mistakes, onBack, onOpenSessionLo
       steps: [<>Trong thẻ câu sai, bấm <b>Chưa biết</b> ở từ mới để đưa vào ôn.</>, <>Mỗi ngày mở <b>Hôm nay</b>, làm <b>Việc tiếp theo</b> Sóc gợi ý.</>, <>Ôn từ: nghĩ nghĩa, lật thẻ, chọn <b>Nhớ</b> hoặc <b>Quên</b>. Bấm <b>Xem thêm</b> để xem từ đồng nghĩa đề hay dùng.</>],
       go: 'Về Hôm nay', run: () => onNavigate('dashboard') },
     { id: 'progress', color: '#e0a400', title: 'Xem mình tiến bộ ra sao', sub: 'Đồi xanh điểm từng đề, bẫy nào đã đỡ ở tab Tiến bộ',
-      steps: [<>Mở <b>Hành trình điểm</b>: mỗi quả đồi là một đề, đồi cao là điểm cao.</>, <>Chạm <b>đồng xu</b> để xem điểm Nghe, Đọc và mở lại đề.</>, <>Tab <b>Tiến bộ</b> cho biết bẫy Part 5–6 nào đã đỡ, bẫy nào cần ôn thêm.</>],
+      steps: [<>Mở <b>Hành trình điểm</b>: mỗi đồng xu trên biểu đồ là một đề, càng cao điểm càng cao.</>, <>Chạm <b>đồng xu</b> để xem điểm Nghe, Đọc và mở lại đề.</>, <>Tab <b>Tiến bộ</b> cho biết bẫy Part 5–6 nào đã đỡ, bẫy nào cần ôn thêm.</>],
       go: 'Mở Hành trình', run: () => onNavigate('history') }
   ];
 
