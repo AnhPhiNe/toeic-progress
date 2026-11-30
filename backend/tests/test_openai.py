@@ -423,7 +423,8 @@ def test_verdict_leads_the_legacy_text_and_overlong_verdict_is_trimmed():
 
 def test_trap_is_cleared_outside_part_5_and_6_and_unknown_codes_are_rejected():
     from pydantic import ValidationError
-    from app.schemas.models import OpenAIDraftOutput, TRAP_CODES
+
+    from app.schemas.models import TRAP_CODES, OpenAIDraftOutput
 
     explanation = {**DRAFT["explanation"], "verdict": "v", "trap": "WORD_FORM"}
     assert OpenAIDraftOutput(**{**DRAFT, "part": 7, "explanation": explanation}).explanation.trap == ""
