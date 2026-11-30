@@ -41,11 +41,10 @@ Khóa bí mật nằm ở mục **Secrets** của Space nên không ai xem đư�
 Không cần `ALLOWED_HOSTS`: Space tự đặt `SPACE_HOST` và backend dùng nó. Bộ đếm theo IP mỗi phút nằm trong bộ nhớ của
 từng worker, nên với 2 worker hạn thật gần gấp đôi; các hạn mức AI nằm trong database nên không đổi.
 
-**b. Đẩy code lên Space.** Tạo token *Write* ở huggingface.co → Settings → Access Tokens (đừng dán token vào chat hay
-commit). Trong PowerShell ở thư mục dự án:
+**b. Đẩy code lên Space.** Đăng nhập một lần bằng `hf auth login` (đã làm trên máy này), rồi ở thư mục dự án:
 
 ```powershell
-$env:HF_TOKEN = Read-Host "HF write token"; bash scripts/deploy-hf.sh; Remove-Item Env:HF_TOKEN
+python scripts/deploy_hf.py
 ```
 
 Script thay toàn bộ file trong Space bằng backend hiện tại (dự án cũ TruyVanKhoaHCMUE trong Space sẽ bị thay,
