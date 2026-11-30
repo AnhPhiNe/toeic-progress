@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.dependencies import ai_authorized, identity
 from app.core.image_input import MAX_IMAGE_BYTES, MAX_PAGE_IMAGE_BYTES, validate_images_async
-from app.core.runtime import client_address
+from app.core.runtime import client_address, logger, request_id_context
 from app.integrations.openai_provider import PrepaidBudget, explanation_cost, model_cost, prepaid_budget, source_part
 from app.schemas.attempt_analysis import AnalyzeAttemptRequest
 from app.schemas.models import ExplainBatchRequest, ExtractRequest, PageExtractRequest, ResultsReadRequest
@@ -47,7 +47,12 @@ async def refund_on_failure(request: Request, user: dict, request_id, unlimited:
     try:
         yield
     except HTTPException as error:
-        if not _refundable(error) or not await refunded():
+        if not _refundable(error):
+            # The learner's own error keeps the use, but is marked so it never blocks refunding its batch.
+            if not unlimited:
+                await request.app.state.gateway.refund_ai(user["id"], request_id, refund=False)
+            raise
+        if not await refunded():
             raise
         raise HTTPException(error.status_code, error.detail,
                             headers={**(error.headers or {}), "X-AI-Refunded": "1"}) from error
@@ -55,6 +60,9 @@ async def refund_on_failure(request: Request, user: dict, request_id, unlimited:
         headers = {"X-AI-Refunded": "1"} if await refunded() else None
         raise HTTPException(503, "Kết nối dịch vụ bị gián đoạn. Vui lòng thử lại sau.", headers=headers) from error
     except Exception as error:  # noqa: BLE001 - any other failure after the charge is ours
+        # Same event the runtime logs for unhandled errors (type only, never the message), which it no longer sees.
+        logger.error(json.dumps({"event": "request_error", "request_id": request_id_context.get(),
+                                 "error_type": type(error).__name__}))
         headers = {"X-AI-Refunded": "1"} if await refunded() else None
         raise HTTPException(500, "Sóc gặp trục trặc. Vui lòng thử lại.", headers=headers) from error
 
@@ -196,8 +204,10 @@ async def reserve_ai(request: Request, user: dict, access, request_id, captcha_t
                     f"Một lần chụp đọc tối đa {AI_BATCH_MAX_REQUESTS} nhóm câu. Hãy bắt đầu lần chụp mới để đọc phần còn lại.",
                 )
         if not unlimited:
+            # Pack uses still pay once the monthly cap is spent, so only shared caps can stop such an account here.
             exhausted = await gateway.explain_ai_limit(
-                user["id"], user["is_anonymous"], ip_hash, access.limit, include_account=not active_batch
+                user["id"], user["is_anonymous"], ip_hash, access.limit,
+                include_account=not active_batch and access.pack_uses == 0,
             )
             if exhausted is not None:
                 detail, delay = exhausted
@@ -231,7 +241,7 @@ async def reserve_ai(request: Request, user: dict, access, request_id, captcha_t
             raise HTTPException(429, f"Một lần chụp đọc tối đa {AI_BATCH_MAX_REQUESTS} nhóm câu. Hãy bắt đầu lần chụp mới để đọc phần còn lại.")
         explanation = await gateway.explain_ai_limit(
             user["id"], user["is_anonymous"], gateway.ip_hash(client_address(request.scope, settings)),
-            access.limit,
+            access.limit, include_account=reservation.get("scope") != "shared",
         )
         detail, delay = explanation or (
             "Ứng dụng đã chặn yêu cầu do giới hạn lượt phân tích AI, nhưng chưa đọc được hạn mức cụ thể. "
@@ -282,34 +292,34 @@ async def extract_page(body: PageExtractRequest, request: Request, user=Depends(
             photo_mode=body.photoMode,
             plan=access.plan,
         )
-    # The explanations for these questions are written next, without counting another use,
-    # bounded across all chunks of a batch_id to prevent cost amplification.
-    ticket = None
-    explain_numbers: list[int] = []
-    if settings.rate_limit_secret and found:
-        eligible = [
-            (number, draft)
-            for number, draft in found
-            if draft.part != 1 and draft.question and len(draft.options) >= 2
-        ]
-        if eligible and body.batch_id is not None:
-            quota = await request.app.state.gateway.rpc(
-                "reserve_batch_explain_quota",
-                {
-                    "p_user_id": user["id"],
-                    "p_batch_id": str(body.batch_id),
-                    "p_count": len(eligible),
-                    "p_max_questions": AI_BATCH_MAX_EXPLAIN_QUESTIONS,
-                },
-            )
-            granted = int(quota.get("granted", 0)) if isinstance(quota, dict) else 0
-            eligible = eligible[: max(0, granted)]
-        if eligible:
-            explain_numbers = [number for number, _ in eligible]
-            ticket = explain_tickets.issue(settings.rate_limit_secret, user["id"], str(body.request_id), {
-                number: explain_tickets.item_digest(number, draft.question or "", draft.options, draft.context or "")
-                for number, draft in eligible
-            })
+        # The explanations for these questions are written next, without counting another use,
+        # bounded across all chunks of a batch_id to prevent cost amplification.
+        ticket = None
+        explain_numbers: list[int] = []
+        if settings.rate_limit_secret and found:
+            eligible = [
+                (number, draft)
+                for number, draft in found
+                if draft.part != 1 and draft.question and len(draft.options) >= 2
+            ]
+            if eligible and body.batch_id is not None:
+                quota = await request.app.state.gateway.rpc(
+                    "reserve_batch_explain_quota",
+                    {
+                        "p_user_id": user["id"],
+                        "p_batch_id": str(body.batch_id),
+                        "p_count": len(eligible),
+                        "p_max_questions": AI_BATCH_MAX_EXPLAIN_QUESTIONS,
+                    },
+                )
+                granted = int(quota.get("granted", 0)) if isinstance(quota, dict) else 0
+                eligible = eligible[: max(0, granted)]
+            if eligible:
+                explain_numbers = [number for number, _ in eligible]
+                ticket = explain_tickets.issue(settings.rate_limit_secret, user["id"], str(body.request_id), {
+                    number: explain_tickets.item_digest(number, draft.question or "", draft.options, draft.context or "")
+                    for number, draft in eligible
+                })
     return {
         "items": [{"number": number, "draft": {**draft.model_dump(),
                    "userChoiceState": "CHOSEN" if draft.userChoice else "BLANK"}}

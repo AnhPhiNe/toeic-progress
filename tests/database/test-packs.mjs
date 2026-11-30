@@ -11,7 +11,9 @@ const reserve = (user, request, limit = 2) => value(
   'select public.reserve_ai_request($1::uuid,false,$2::uuid,$3,$4,$5,100,100,100)', [user, request, hash, ip, limit]);
 const reserveBatch = (user, request, batch, limit = 2) => value(
   'select public.reserve_ai_batch_request($1::uuid,false,$2::uuid,$3::uuid,$4,$5,$6,100,100,100,4,3600)', [user, request, batch, hash, ip, limit]);
-const refund = (user, request) => value('select public.refund_ai_request($1::uuid,$2::uuid)', [user, request]);
+const refund = (user, request, give = true) => value('select public.refund_ai_request($1::uuid,$2::uuid,$3)', [user, request, give]);
+const ensure = (user, identity) => value('select public.ensure_ai_packs($1::uuid,$2)', [user, identity]);
+const idA = 'c'.repeat(64), idB = 'd'.repeat(64);
 const usage = (user, limit = 2) => value('select public.get_ai_usage($1::uuid,false,$2)', [user, limit]);
 const monthUsed = user => value("select coalesce(sum(used),0)::int from public.ai_usage_counters where user_id=$1", [user]);
 const packs = user => db.query('select kind, uses_total, uses_used from private.ai_use_packs where user_id=$1 order by id', [user]).then(r => r.rows);
@@ -22,15 +24,19 @@ try {
   await h.addUser(guest, { anonymous: true });
   await h.addUser(carol, { email: 'carol@example.test' });
 
-  // Welcome: 5 uses once per account, made by the first usage read or reservation; never for guests.
+  // Welcome: 5 uses once per Google identity, made by ensure_ai_packs; usage reads and reservations make none.
+  assert.equal((await usage(alice)).packRemaining, 0);
+  assert.deepEqual(await ensure(alice, null), { uses: 0, expiresAt: null }, 'No identity, no welcome');
+  assert.equal((await ensure(alice, idA)).uses, 5);
+  await ensure(bob, idB);
   const first = await usage(alice);
   assert.equal(first.remaining, 7);
   assert.equal(first.monthRemaining, 2);
   assert.equal(first.packRemaining, 5);
   assert.ok(Date.parse(first.packExpiresAt) > Date.now() + 59 * 86400e3);
-  await usage(alice);
-  assert.equal((await packs(alice)).length, 1, 'One welcome pack per account');
-  await value('select public.get_ai_usage($1::uuid,true,3)', [guest]);
+  await ensure(alice, idA);
+  assert.equal((await packs(alice)).length, 1, 'One welcome pack per identity');
+  assert.deepEqual(await ensure(guest, idB), { uses: 0, expiresAt: null }, 'Never for guests');
   assert.equal(await value('select count(*)::int from private.ai_use_packs where user_id=$1', [guest]), 0);
 
   // Monthly free uses go first, then the pack that expires soonest.
@@ -103,13 +109,44 @@ try {
   await assert.rejects(value('select private.grant_ai_pack($1,$2)', ['SOC-11111111', 'exam']), /khớp 2 tài khoản/,
     'An ambiguous code grants nothing');
 
+  // Deleting the account keeps its packs with the identity; a new account gets them back, never a second welcome.
+  await ensure(bob, idB); // every AI request links the account's packs to its identity
+  const before = await packs(bob);
+  await db.query('delete from auth.users where id=$1', [bob]);
+  assert.ok(await value('select count(*)::int from private.identity_packs where identity_hash=$1', [idB]) >= 2);
+  const reborn = '33333333-3333-4333-8333-000000000003';
+  await h.addUser(reborn, { email: 'bob@example.test' });
+  const restored = await ensure(reborn, idB);
+  assert.equal(restored.uses, before.reduce((sum, pack) => sum + pack.uses_total - pack.uses_used, 0) - 0);
+  assert.deepEqual((await packs(reborn)).filter(pack => pack.kind === 'welcome').length, 1, 'The old welcome pack, not a new one');
+  assert.equal(await value('select count(*)::int from private.identity_packs where identity_hash=$1', [idB]), 0);
+  await ensure(reborn, idB);
+  assert.equal((await packs(reborn)).length, before.length, 'Restoring twice adds nothing');
+
+  // A learner-caused failure is only marked: no refund, but it no longer blocks refunding the rest of the batch.
+  await db.exec('truncate public.ai_requests, public.ai_usage_counters, public.ai_batches');
+  const mixed = randomUUID(), mine = randomUUID(), ours = randomUUID();
+  await reserveBatch(reborn, mine, mixed, 5); await reserveBatch(reborn, ours, mixed, 5);
+  assert.deepEqual(await refund(reborn, mine, false), { refunded: false });
+  assert.deepEqual(await refund(reborn, ours), { refunded: true });
+  assert.equal(await monthUsed(reborn), 0);
+
+  // A batch id reused after it expired: the old successful reading no longer blocks the new batch's refund.
+  const reused = randomUUID(), oldOk = randomUUID(), fresh = randomUUID();
+  await reserveBatch(reborn, oldOk, reused, 5);
+  await db.query("update public.ai_requests set created_at=now()-interval '2 hours' where request_id=$1", [oldOk]);
+  await db.query("update public.ai_batches set created_at=now()-interval '2 hours' where batch_id=$1", [reused]);
+  await reserveBatch(reborn, fresh, reused, 5);
+  assert.deepEqual(await refund(reborn, fresh), { refunded: true });
+
   // Browser roles cannot read packs or call the new functions.
   for (const role of ['anon', 'authenticated']) {
     await assert.rejects(h.asRole(role, tx => tx.query('select * from private.ai_use_packs')), /permission denied/);
-    await assert.rejects(h.asRole(role, tx => tx.query('select public.refund_ai_request($1::uuid,$2::uuid)', [bob, randomUUID()])), /permission denied/);
+    await assert.rejects(h.asRole(role, tx => tx.query('select public.refund_ai_request($1::uuid,$2::uuid,true)', [alice, randomUUID()])), /permission denied/);
+    await assert.rejects(h.asRole(role, tx => tx.query('select public.ensure_ai_packs($1::uuid,null)', [alice])), /permission denied/);
   }
   await assert.rejects(h.asRole('service_role', tx => tx.query("select private.grant_ai_pack('SOC-11111111','exam')")), /permission denied/);
-  console.log('Use packs, welcome uses, refunds of failed requests and batches, and the owner grant tool passed.');
+  console.log('Use packs, welcome once per identity, packs kept across account re-creation, refunds (batches, mark-only, reused ids) and the owner grant tool passed.');
 } finally {
   await db.close();
 }

@@ -9,7 +9,8 @@ Migration `supabase/migrations/20261201000000_ai_use_packs.sql`. **1 lượt = 1
 "Gửi Sóc đọc" (tới 4 nhóm ảnh, 16 câu), một lần đọc ảnh kết quả đề, một lần nhận xét đề. "Xem thêm" của từ không trừ lượt.
 
 - **Miễn phí:** `AI_ACCOUNT_MONTHLY_LIMIT` (mặc định 5) lượt mỗi tháng, cộng **5 lượt chào mừng** (gói `welcome`, 60 ngày)
-  tự tạo một lần cho mỗi tài khoản Google.
+  tạo **một lần cho mỗi danh tính Google** (`ensure_ai_packs`, backend gọi ở mỗi yêu cầu AI). Xóa tài khoản rồi tạo lại
+  không có lượt chào mừng mới; các gói còn hạn được cất theo danh tính và trả lại cho tài khoản mới.
 - **Gói** nằm ở `private.ai_use_packs`: dùng lượt miễn phí của tháng trước, hết thì lấy từ gói sắp hết hạn nhất.
   `month` = Gói Tháng 30 lượt/30 ngày, `exam` = Gói Ôn thi 75 lượt/90 ngày, `trial` = lượt thử cậu tặng tay.
 - **Trả lượt:** AI hoặc máy chủ lỗi (5xx, mất kết nối, trần ngân sách chặn giữa chừng) thì backend gọi

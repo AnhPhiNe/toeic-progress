@@ -5,14 +5,14 @@ import { baselineSql, createDatabase, profile, record, uid } from './harness.mjs
 
 const RPCS = [
   'ai_batch_status(uuid,uuid,integer,integer)',
-  'ai_quota_status(uuid,boolean,text)', 'apply_identity_carryover(uuid,text)', 'clear_account_deletion_pending(uuid)',
+  'ai_quota_status(uuid,boolean,text)', 'apply_identity_carryover(uuid,text)', 'clear_account_deletion_pending(uuid)', 'ensure_ai_packs(uuid,text)',
   'claim_explanation_question(uuid,uuid,integer,text,timestamp with time zone,uuid,uuid)',
   'finish_explanation_question(uuid,uuid,integer,uuid,jsonb)', 'get_ai_access(uuid)', 'get_ai_usage(uuid,boolean,integer)',
   'league_join(uuid,date,text,text)', 'league_leave(uuid,date)', 'league_refresh(uuid,date,integer)', 'league_state(uuid)', 'league_update(uuid,date,text,text)',
   'list_pending_account_deletions(integer,integer)', 'mark_account_deletion_pending(uuid)', 'note_account_deletion_attempt(uuid,text)',
   'prepare_account_deletion(uuid,text)', 'rank_state(uuid)',
   'record_ai_usage(uuid,text,text,text,integer,integer,integer,integer,text)',
-  'redeem_code(uuid,text)', 'refund_ai_request(uuid,uuid)', 'reserve_ai_batch_request(uuid,boolean,uuid,uuid,text,text,integer,integer,integer,integer,integer,integer)',
+  'redeem_code(uuid,text)', 'refund_ai_request(uuid,uuid,boolean)', 'reserve_ai_batch_request(uuid,boolean,uuid,uuid,text,text,integer,integer,integer,integer,integer,integer)',
   'reserve_ai_request(uuid,boolean,uuid,text,text,integer,integer,integer,integer)', 'reserve_api_request(uuid,text,integer,integer)',
   'reserve_batch_explain_quota(uuid,uuid,integer,integer)',
   'reserve_provider_budget(uuid,integer,integer,integer,integer)',

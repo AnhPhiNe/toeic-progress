@@ -30,7 +30,7 @@ Nên chỉnh cho beta:
 
 | Biến | Mặc định | Gợi ý |
 |---|---|---|
-| `AI_ACCOUNT_MONTHLY_LIMIT` | 5 | giữ 5 (khoảng 1 đề/tháng); thêm lượt qua gói, xem `docs/AI_ACCESS.md` |
+| `AI_ACCOUNT_MONTHLY_LIMIT` | 5 | 5 (khoảng 1 đề/tháng); thêm lượt qua gói, xem `docs/AI_ACCESS.md`. **Deploy giữa tháng thì đặt tạm 10** tới hết tháng: mức mới áp ngay cho tháng đang chạy, ai đã dùng 6–10 lượt sẽ hết lượt liền |
 | `AI_GUEST_LIMIT` | 3 | giữ 3 |
 | `API_AI_MINUTE_LIMIT` | 25 | giữ (cũng chặn "Xem thêm" thẻ từ bị gọi dồn) |
 

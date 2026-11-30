@@ -68,6 +68,9 @@ export function PlansPage({ onBack }: { onBack: () => void }) {
     return () => { live = false; };
   }, [owner]);
   const toggle = (id: Faq) => setFaq(current => current === id ? null : id);
+  // The free card is "yours" only for a plain free account; with a pack or no limit it is just always there.
+  const ready = usage.kind === 'ready' ? usage.usage : null;
+  const freeLabel = ready?.unlimited ? 'Không giới hạn lượt' : (ready?.packRemaining ?? 0) > 0 ? 'Đang dùng kèm gói' : 'Bạn đang dùng';
 
   return (
     <div className="rd gp">
@@ -84,7 +87,7 @@ export function PlansPage({ onBack }: { onBack: () => void }) {
 
         {phone ? <>
           <div className="gp-rows" role="radiogroup" aria-label="Chọn gói">
-            <div className="gp-row is-free"><span className="gp-dot" /><span className="gp-t"><b>Miễn phí</b><small>{FREE_MONTHLY} lượt/tháng · ~1 đề</small></span><em className="gp-on">Đang dùng</em></div>
+            <div className="gp-row is-free"><span className="gp-dot" /><span className="gp-t"><b>Miễn phí</b><small>{FREE_MONTHLY} lượt/tháng · ~1 đề</small></span><em className="gp-on">{freeLabel === 'Bạn đang dùng' ? 'Đang dùng' : freeLabel}</em></div>
             {(['month', 'exam'] as PlanId[]).map(id => {
               const plan = PLANS[id];
               return (
@@ -103,7 +106,7 @@ export function PlansPage({ onBack }: { onBack: () => void }) {
               <span className="gp-tag">Miễn phí</span><div className="gp-price">0đ</div>
               <div className="gp-uses">{FREE_MONTHLY} lượt <span>mỗi tháng</span></div>
               <ul><li>Đủ chữa khoảng 1 đề</li><li>Tặng thêm {WELCOME_USES} lượt khi mới dùng</li></ul>
-              <span className="gp-btn is-ghost">Bạn đang dùng</span>
+              <span className="gp-btn is-ghost">{freeLabel}</span>
             </div>
             {(['month', 'exam'] as PlanId[]).map(id => {
               const plan = PLANS[id];

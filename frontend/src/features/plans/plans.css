@@ -91,7 +91,7 @@
 .gk-code { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 18px; background: #fff8e1; box-shadow: 0 0 0 2px #ffe08a; }
 .gk-code div { flex: 1; }
 .gk-code small { display: block; font-weight: 800; font-size: 12px; color: #8a7a45; }
-.gk-code b { font-weight: 900; font-size: 24px; letter-spacing: 1.5px; }
+.gk-code b { font-weight: 900; font-size: 24px; letter-spacing: 1.5px; user-select: all; -webkit-user-select: all; }
 .gk-code b.is-text { font-size: 16px; letter-spacing: 0; }
 .gk-code button { background: #fff; color: var(--rd-ink); box-shadow: 0 0 0 1.5px #f0dfa6, 0 3px 0 #f0dfa6; }
 .gk-ch { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; color: #fff; text-decoration: none; font-weight: 900; font-size: 15px; }

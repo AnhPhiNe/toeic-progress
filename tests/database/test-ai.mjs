@@ -20,8 +20,7 @@ try {
   await h.addUser(alice, { email: 'alice@example.test' });
   await h.addUser(bob, { email: 'bob@example.test' });
   await h.addUser(guest, { anonymous: true });
-  // Welcome packs already spent, so these checks see the monthly caps alone (packs: test-packs.mjs).
-  await db.query("insert into private.ai_use_packs(user_id,kind,uses_total,uses_used,expires_at) values($1,'welcome',5,5,now()+interval '60 days'),($2,'welcome',5,5,now()+interval '60 days')", [alice, bob]);
+  // No packs here (welcome packs come from ensure_ai_packs): these checks see the monthly caps alone (packs: test-packs.mjs).
   const noPacks = { packRemaining: 0, packExpiresAt: null };
 
   // Single requests: caps, idempotency, identity.
@@ -30,6 +29,7 @@ try {
   assert.equal(guestResults.filter(r => r.allowed).length, 3);
   assert.deepEqual(guestResults[0], { allowed: true, remaining: 2, limit: 3, monthRemaining: 2, ...noPacks });
   assert.equal(guestResults[4].code, 'quota');
+  assert.equal(guestResults[4].scope, 'account', 'The account ran out, not a shared cap');
   assert.equal((await reserve(guest, req(0), { guestUser: true })).code, 'duplicate');
   await assert.rejects(reserve(guest, req(9)), /Invalid identity/, 'guest flag must match the Auth user');
   await assert.rejects(value("select public.reserve_ai_request($1::uuid,false,$2::uuid,'short',$3,1,1,1,1)", [alice, req(9), ip]), /Invalid reservation/);
@@ -62,6 +62,7 @@ try {
   await clear();
   assert.equal((await reserve(alice, req(10), { day: 1 })).allowed, true);
   assert.equal((await reserve(bob, req(11), { day: 1 })).code, 'quota');
+  assert.equal((await reserve(bob, req(12), { day: 1 })).scope, 'shared');
   assert.equal(await used('user:'), 1, 'A refused request consumes nothing');
 
   // Batches: one charge per capture, every chunk counts against shared caps.

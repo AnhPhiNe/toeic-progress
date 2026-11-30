@@ -11,6 +11,8 @@ class AIAccess:
     limit: int | None
     guest: bool = False
     plan: str = "free"
+    # Uses left in packs (Gói & lượt Sóc); the database draws on them once the monthly cap is spent.
+    pack_uses: int = 0
 
     @property
     def enabled(self) -> bool:

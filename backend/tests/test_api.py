@@ -73,6 +73,8 @@ def api():
         drafts=None,
         admin_statuses=None,
         refund_reply=None,
+        pack_uses=0,
+        explain_quota_status=200,
     ):
         calls = []
         batches = batch_mock or BatchReservationMock()
@@ -127,6 +129,8 @@ def api():
             if request.url.path.endswith("/rpc/ai_batch_status"):
                 return httpx.Response(200, json=batches.status(body))
             if request.url.path.endswith("/rpc/reserve_batch_explain_quota"):
+                if explain_quota_status != 200:
+                    return httpx.Response(explain_quota_status, json={"message": "unavailable"})
                 return httpx.Response(200, json=batches.reserve_explain(body))
             if request.url.path.endswith("/rpc/get_ai_access"):
                 # Fixtures describe a v1-style grant row: monthly_limit None = unlimited (admin plan).
@@ -144,6 +148,8 @@ def api():
             if request.url.path.endswith("/reserve_provider_budget"):
                 budget = provider_budget(body) if callable(provider_budget) else provider_budget
                 return httpx.Response(200, json=budget or {"allowed": True})
+            if request.url.path.endswith("/ensure_ai_packs"):
+                return httpx.Response(200, json={"uses": pack_uses, "expiresAt": None})
             if request.url.path.endswith("/refund_ai_request"):
                 return httpx.Response(200, json=refund_reply if refund_reply is not None else {"refunded": True})
             if request.url.path.endswith("/record_ai_usage"):
@@ -1190,7 +1196,7 @@ def test_a_provider_failure_refunds_the_use_and_says_so(api, error_type):
         response = client.post("/api/v1/ai/extract", json=extraction())
         assert response.status_code == 503
         assert response.headers["X-AI-Refunded"] == "1"
-        assert refunds(calls) == [{"p_user_id": refunds(calls)[0]["p_user_id"], "p_request_id": extraction()["request_id"]}]
+        assert refunds(calls) == [{"p_user_id": refunds(calls)[0]["p_user_id"], "p_request_id": extraction()["request_id"], "p_refund": True}]
 
 
 def test_a_malformed_ai_reply_refunds_the_use(api):
@@ -1228,3 +1234,43 @@ def test_usage_after_a_reading_reports_free_and_pack_uses(api):
         assert usage["remaining"] == 32 and usage["limit"] == 5
         assert usage["monthRemaining"] == 2 and usage["packRemaining"] == 30
         assert usage["packExpiresAt"] == "2027-01-01T00:00:00+00:00"
+
+
+def test_a_learner_error_after_the_charge_is_only_marked(api):
+    with api(provider_status=429) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code >= 400 and "X-AI-Refunded" not in response.headers
+        marked = refunds(calls)
+        assert all(call["p_refund"] is (response.status_code >= 500) for call in marked)
+
+
+def test_an_unexpected_crash_is_logged_by_type_and_refunded(api, caplog, monkeypatch):
+    from app.integrations.gateway import Gateway
+
+    async def broken(*_args, **_kwargs):
+        raise KeyError("secret detail")
+
+    monkeypatch.setattr(Gateway, "generate", broken)
+    with api() as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code == 500 and response.headers.get("X-AI-Refunded") == "1"
+    events = [json.loads(record.message) for record in caplog.records if record.name == "toeic.runtime" and record.message.startswith("{")]
+    assert any(event.get("event") == "request_error" and event.get("error_type") == "KeyError" for event in events)
+    assert "secret detail" not in caplog.text
+
+
+@pytest.mark.parametrize("uses,blocked", [(0, True), (30, False)])
+def test_pack_uses_let_a_spent_month_through_the_pre_check(api, uses, blocked):
+    managed = {"ai_access_managed": True, "ai_provider_budget_enabled": True}
+    with api(settings_overrides=managed, quota_counters={"user:": 5}, pack_uses=uses) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert (response.status_code == 429) is blocked
+        assert any(call[1].endswith("/ensure_ai_packs") for call in calls)
+
+
+def test_a_shared_cap_is_named_even_when_the_month_is_spent(api):
+    with api(reservation={"allowed": False, "code": "quota", "scope": "shared"},
+             quota_counters={"user:": 5, "day:": 20}) as (client, calls):
+        response = client.post("/api/v1/ai/extract", json=extraction())
+        assert response.status_code == 429
+        assert "Hệ thống đã dùng hết 20" in response.json()["detail"] and "trong tháng" not in response.json()["detail"]

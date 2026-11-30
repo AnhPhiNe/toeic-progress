@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
@@ -12,11 +12,19 @@ function PlanContact({ reason, onClose }: { reason: ContactReason; onClose: () =
   const phone = useMediaQuery(PHONE_QUERY);
   const ref = useModalA11y(true, onClose);
   const code = accountCode(getActiveAccountId());
-  const [copied, setCopied] = useState(false);
+  // 'select': the browser refused the clipboard (in-app browsers), so the code is selected for a long-press copy.
+  const [copied, setCopied] = useState<'no' | 'yes' | 'select'>('no');
+  const codeRef = useRef<HTMLElement>(null);
   const trial = reason === 'trial';
   const copy = async () => {
     if (!code) return;
-    try { await navigator.clipboard.writeText(code); setCopied(true); } catch { setCopied(false); }
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied('yes');
+    } catch {
+      if (codeRef.current) window.getSelection()?.selectAllChildren(codeRef.current);
+      setCopied('select');
+    }
   };
   return (
     <div className={'fbk-dim' + (phone ? ' is-phone' : '')} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
@@ -35,8 +43,8 @@ function PlanContact({ reason, onClose }: { reason: ContactReason; onClose: () =
         </p>
         {code ? (
           <div className="gk-code">
-            <div><small>Mã tài khoản của bạn</small><b>{code}</b></div>
-            <button type="button" onClick={copy}>{copied ? 'Đã chép' : 'Chép mã'}</button>
+            <div><small>{copied === 'select' ? 'Đã chọn mã, nhấn giữ để chép' : 'Mã tài khoản của bạn'}</small><b ref={codeRef}>{code}</b></div>
+            <button type="button" onClick={copy}>{copied === 'yes' ? 'Đã chép' : 'Chép mã'}</button>
           </div>
         ) : (
           <div className="gk-code is-guest">

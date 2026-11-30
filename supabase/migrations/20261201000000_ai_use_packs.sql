@@ -3,12 +3,16 @@
 -- 1 lượt = 1 AI request the account is charged for (one "Gửi Sóc đọc" batch,
 -- one results photo, one test review). Free uses reset each month
 -- (AI_ACCOUNT_MONTHLY_LIMIT). On top of them, an account can hold packs:
---   welcome  5 uses, 60 days, created automatically once per account
+--   welcome  5 uses, 60 days, once per Google identity (ensure_ai_packs)
 --   month    Gói Tháng: 30 uses, 30 days
 --   exam     Gói Ôn thi: 75 uses, 90 days
 --   trial    uses the owner gifts by hand ("Thêm lượt thử")
 -- A request draws from the monthly free uses first, then from the pack that
 -- expires soonest.
+--
+-- Packs follow the Google identity: deleting the account stashes them by
+-- identity hash (private.identity_packs) and the next account of that identity
+-- gets them back, so deleting and re-creating never yields a new welcome pack.
 --
 -- Refunds: when the AI or server fails, the backend calls refund_ai_request.
 -- A single request gets its use back at once. A batch gets its one use back
@@ -32,11 +36,43 @@ create table if not exists private.ai_use_packs (
   expires_at timestamptz not null,
   note text not null default '' check (length(note) <= 500),
   created_at timestamptz not null default now(),
+  identity_hash text check (identity_hash is null or identity_hash ~ '^[a-f0-9]{64}$'),
   check (uses_used <= uses_total)
 );
 create index if not exists ai_use_packs_user on private.ai_use_packs(user_id, expires_at);
 create unique index if not exists ai_use_packs_one_welcome on private.ai_use_packs(user_id) where kind = 'welcome';
 revoke all on table private.ai_use_packs from public, anon, authenticated, service_role;
+
+-- A Google identity got its welcome pack (kept after the account is deleted).
+create table if not exists private.identity_welcome (
+  identity_hash text primary key check (identity_hash ~ '^[a-f0-9]{64}$'),
+  created_at timestamptz not null default now()
+);
+-- Packs of a deleted account, waiting for the next account of the same identity.
+create table if not exists private.identity_packs (
+  identity_hash text not null check (identity_hash ~ '^[a-f0-9]{64}$'),
+  kind text not null,
+  uses_total integer not null,
+  uses_used integer not null,
+  expires_at timestamptz not null,
+  note text not null default '',
+  stashed_at timestamptz not null default now()
+);
+create index if not exists identity_packs_hash on private.identity_packs(identity_hash);
+revoke all on table private.identity_welcome, private.identity_packs from public, anon, authenticated, service_role;
+
+create or replace function private.stash_ai_pack()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if old.identity_hash is not null and (old.kind = 'welcome' or (old.expires_at > now() and old.uses_used < old.uses_total)) then
+    insert into private.identity_packs(identity_hash, kind, uses_total, uses_used, expires_at, note)
+    values (old.identity_hash, old.kind, old.uses_total, old.uses_used, old.expires_at, old.note);
+  end if;
+  return old;
+end;
+$$;
+drop trigger if exists ai_use_packs_stash on private.ai_use_packs;
+create trigger ai_use_packs_stash after delete on private.ai_use_packs for each row execute function private.stash_ai_pack();
 
 -- Which counter or pack paid for each request, and whether it failed.
 alter table public.ai_requests add column if not exists batch_id uuid;
@@ -47,19 +83,46 @@ alter table public.ai_requests add column if not exists refunded_at timestamptz;
 -- false after the batch's use was refunded: its next request pays again.
 alter table public.ai_batches add column if not exists charged boolean not null default true;
 
-create or replace function private.ensure_welcome_pack(p_user_id uuid)
-returns void language sql security definer set search_path = '' as $$
-  insert into private.ai_use_packs(user_id, kind, uses_total, expires_at, note)
-  select p_user_id, 'welcome', 5, now() + interval '60 days', 'Lượt chào mừng'
-  where exists (select 1 from auth.users where id = p_user_id and not is_anonymous)
-  on conflict (user_id) where kind = 'welcome' do nothing
-$$;
-
 create or replace function private.pack_uses_left(p_user_id uuid)
 returns table(uses integer, expires_at timestamptz)
 language sql stable security definer set search_path = '' as $$
   select coalesce(sum(uses_total - uses_used), 0)::integer, min(expires_at)
   from private.ai_use_packs where user_id = p_user_id and expires_at > now() and uses_used < uses_total
+$$;
+
+-- Called by the backend on each AI request of a Google account (with the identity hash it already
+-- sends to apply_identity_carryover): restores stashed packs, creates the welcome pack once per
+-- identity, and returns the pack uses left so quota checks can count them.
+create or replace function public.ensure_ai_packs(p_user_id uuid, p_identity_hash text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare packs record;
+begin
+  if p_user_id is null or (p_identity_hash is not null and p_identity_hash !~ '^[a-f0-9]{64}$') then
+    raise exception 'Invalid pack request';
+  end if;
+  if not exists (select 1 from auth.users where id = p_user_id and not is_anonymous) then
+    return jsonb_build_object('uses', 0, 'expiresAt', null);
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('ai:' || p_user_id::text, 20261120));
+  if p_identity_hash is not null then
+    perform pg_advisory_xact_lock(hashtextextended('id_carry:' || p_identity_hash, 20261122));
+    insert into private.ai_use_packs(user_id, kind, uses_total, uses_used, expires_at, note, identity_hash)
+      select p_user_id, kind, uses_total, uses_used, expires_at, note, p_identity_hash
+      from private.identity_packs where identity_hash = p_identity_hash order by stashed_at
+      on conflict do nothing;
+    delete from private.identity_packs where identity_hash = p_identity_hash;
+    update private.ai_use_packs set identity_hash = p_identity_hash
+      where user_id = p_user_id and identity_hash is distinct from p_identity_hash;
+    if not exists (select 1 from private.identity_welcome where identity_hash = p_identity_hash) then
+      insert into private.ai_use_packs(user_id, kind, uses_total, expires_at, note, identity_hash)
+        values (p_user_id, 'welcome', 5, now() + interval '60 days', 'Lượt chào mừng', p_identity_hash)
+        on conflict (user_id) where kind = 'welcome' do nothing;
+      insert into private.identity_welcome(identity_hash) values (p_identity_hash) on conflict do nothing;
+    end if;
+  end if;
+  select * into packs from private.pack_uses_left(p_user_id);
+  return jsonb_build_object('uses', coalesce(packs.uses, 0), 'expiresAt', packs.expires_at);
+end;
 $$;
 
 create or replace function private.reserve_ai(p_user_id uuid, p_guest boolean, p_request_id uuid, p_batch_id uuid,
@@ -91,7 +154,6 @@ begin
   if exists (select 1 from public.ai_requests where user_id = p_user_id and request_id = p_request_id) then
     return jsonb_build_object('allowed', false, 'code', 'duplicate');
   end if;
-  if not p_guest then perform private.ensure_welcome_pack(p_user_id); end if;
   if p_batch_id is not null then
     select chunks, created_at, charged into batch_chunks, batch_started, batch_charged
       from public.ai_batches where user_id = p_user_id and batch_id = p_batch_id;
@@ -118,7 +180,7 @@ begin
       blocked := true;
     end if;
   end loop;
-  if blocked then return jsonb_build_object('allowed', false, 'code', 'quota'); end if;
+  if blocked then return jsonb_build_object('allowed', false, 'code', 'quota', 'scope', 'shared'); end if;
   if month_full then
     -- Monthly free uses are gone: draw from the pack that expires soonest.
     if not p_guest then
@@ -126,7 +188,7 @@ begin
         where user_id = p_user_id and expires_at > quota_now and uses_used < uses_total
         order by expires_at, id limit 1 for update;
     end if;
-    if use_pack is null then return jsonb_build_object('allowed', false, 'code', 'quota'); end if;
+    if use_pack is null then return jsonb_build_object('allowed', false, 'code', 'quota', 'scope', 'account'); end if;
     update private.ai_use_packs set uses_used = uses_used + 1 where id = use_pack;
   end if;
   insert into public.ai_requests(user_id, request_id, input_hash, batch_id, charged_bucket, pack_id)
@@ -157,7 +219,6 @@ create or replace function public.get_ai_usage(p_user_id uuid, p_guest boolean, 
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare month_used integer; packs record;
 begin
-  if not p_guest then perform private.ensure_welcome_pack(p_user_id); end if;
   select coalesce(max(c.used), 0) into month_used
     from private.ai_quota_buckets(p_user_id, p_guest, repeat('0', 64), now()) b
     left join public.ai_usage_counters c on c.bucket = b.bucket where b.pos = 1;
@@ -169,28 +230,36 @@ begin
 end;
 $$;
 
-create or replace function public.refund_ai_request(p_user_id uuid, p_request_id uuid)
+drop function if exists public.refund_ai_request(uuid, uuid);
+-- p_refund false only marks the request failed (the learner's own error): it never refunds,
+-- but it no longer keeps the rest of its batch from being refunded.
+create or replace function public.refund_ai_request(p_user_id uuid, p_request_id uuid, p_refund boolean default true)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   r public.ai_requests%rowtype;
   payer public.ai_requests%rowtype;
+  since timestamptz;
 begin
-  if p_user_id is null or p_request_id is null then raise exception 'Invalid refund'; end if;
+  if p_user_id is null or p_request_id is null or p_refund is null then raise exception 'Invalid refund'; end if;
   perform pg_advisory_xact_lock(hashtextextended('ai:' || p_user_id::text, 20261120));
   select * into r from public.ai_requests where user_id = p_user_id and request_id = p_request_id for update;
   if not found or r.failed_at is not null or r.created_at < now() - interval '30 minutes' then
     return jsonb_build_object('refunded', false);
   end if;
   update public.ai_requests set failed_at = now() where user_id = p_user_id and request_id = p_request_id;
+  if not p_refund then return jsonb_build_object('refunded', false); end if;
   if r.batch_id is null then
     payer := r;
   else
     -- A batch is refunded only when none of its requests is still running or has worked.
+    -- Only the live batch counts: an expired batch id reused later starts a new one.
+    select coalesce((select created_at from public.ai_batches where user_id = p_user_id and batch_id = r.batch_id),
+                    r.created_at - interval '1 hour') into since;
     if exists (select 1 from public.ai_requests where user_id = p_user_id and batch_id = r.batch_id
-               and failed_at is null and request_id <> p_request_id) then
+               and created_at >= since and failed_at is null and request_id <> p_request_id) then
       return jsonb_build_object('refunded', false);
     end if;
-    select * into payer from public.ai_requests where user_id = p_user_id and batch_id = r.batch_id
+    select * into payer from public.ai_requests where user_id = p_user_id and batch_id = r.batch_id and created_at >= since
       and refunded_at is null and (charged_bucket is not null or pack_id is not null)
       order by created_at desc limit 1 for update;
     if not found then return jsonb_build_object('refunded', false); end if;
@@ -231,18 +300,20 @@ begin
   if coalesce(array_length(matches, 1), 0) <> 1 then
     raise exception 'Mã % khớp % tài khoản', p_code, coalesce(array_length(matches, 1), 0);
   end if;
-  insert into private.ai_use_packs(user_id, kind, uses_total, expires_at, note)
-    values (matches[1], p_kind, uses, now() + make_interval(days => days), left(coalesce(p_note, ''), 500))
+  insert into private.ai_use_packs(user_id, kind, uses_total, expires_at, note, identity_hash)
+    values (matches[1], p_kind, uses, now() + make_interval(days => days), left(coalesce(p_note, ''), 500),
+            (select identity_hash from private.ai_use_packs where user_id = matches[1] and identity_hash is not null limit 1))
     returning id into pack_id;
   return jsonb_build_object('pack', pack_id, 'user', matches[1], 'uses', uses, 'expires', now() + make_interval(days => days));
 end;
 $$;
 
-revoke all on function private.ensure_welcome_pack(uuid), private.pack_uses_left(uuid),
+revoke all on function private.pack_uses_left(uuid), private.stash_ai_pack(),
   private.grant_ai_pack(text, text, integer, integer, text) from public, anon, authenticated, service_role;
-revoke all on function public.get_ai_usage(uuid, boolean, integer), public.refund_ai_request(uuid, uuid)
-  from public, anon, authenticated;
-grant execute on function public.get_ai_usage(uuid, boolean, integer), public.refund_ai_request(uuid, uuid) to service_role;
+revoke all on function public.get_ai_usage(uuid, boolean, integer), public.refund_ai_request(uuid, uuid, boolean),
+  public.ensure_ai_packs(uuid, text) from public, anon, authenticated;
+grant execute on function public.get_ai_usage(uuid, boolean, integer), public.refund_ai_request(uuid, uuid, boolean),
+  public.ensure_ai_packs(uuid, text) to service_role;
 
 notify pgrst, 'reload schema';
 commit;

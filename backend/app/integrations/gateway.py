@@ -192,9 +192,21 @@ class Gateway:
             if unlimited:
                 return AIAccess(status, None, False, plan)
             default = self.settings.ai_plus_monthly_limit if plan == "plus" else self.settings.ai_account_monthly_limit
-            return AIAccess(status, min(10000, (limit if limit is not None else default) + bonus), False, plan)
+            return AIAccess(status, min(10000, (limit if limit is not None else default) + bonus), False, plan,
+                            await self.ensure_ai_packs(user["id"], id_hash))
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as error:
             raise HTTPException(503, "Chưa kiểm tra được quyền AI của tài khoản. Chưa gửi yêu cầu tới dịch vụ AI; hãy thử lại hoặc lưu thủ công.") from error
+
+    async def ensure_ai_packs(self, user_id: str, id_hash: str | None) -> int:
+        """Welcome pack once per identity, packs restored after re-creating the account; returns pack uses left.
+
+        Best effort: without it the quota pre-check just does not count packs (the reservation still does)."""
+        try:
+            result = await self.rpc("ensure_ai_packs", {"p_user_id": user_id, "p_identity_hash": id_hash}, timeout=5)
+        except Exception:  # noqa: BLE001 - packs are a bonus on top of the access check
+            return 0
+        uses = result.get("uses") if isinstance(result, dict) else None
+        return uses if isinstance(uses, int) and not isinstance(uses, bool) and uses > 0 else 0
 
     async def explain_ai_limit(
         self, user_id: str, guest: bool, ip_hash: str, user_limit: int | None = None, *, include_account: bool = True
@@ -283,12 +295,13 @@ class Gateway:
                 headers["Retry-After"] = str(retry_after)
             raise HTTPException(429, message, headers=headers)
 
-    async def refund_ai(self, user_id: str, request_id) -> bool:
-        """Give back the use of a request that failed on our side; best effort, never raises."""
+    async def refund_ai(self, user_id: str, request_id, *, refund: bool = True) -> bool:
+        """Give back the use of a request that failed on our side (refund=False only marks it failed); never raises."""
         if not self.settings.database_ready:
             return False
         try:
-            result = await self.rpc("refund_ai_request", {"p_user_id": user_id, "p_request_id": str(request_id)}, timeout=5)
+            result = await self.rpc("refund_ai_request",
+                                    {"p_user_id": user_id, "p_request_id": str(request_id), "p_refund": refund}, timeout=5)
         except Exception:  # noqa: BLE001 - the original failure is what the learner must see
             return False
         return isinstance(result, dict) and result.get("refunded") is True
