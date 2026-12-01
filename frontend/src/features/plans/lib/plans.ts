@@ -4,7 +4,7 @@ export const THREADS_URL = 'https://www.threads.com/@a.fee_1011';
 export const THREADS_HANDLE = '@a.fee_1011';
 /** Backend AI_ACCOUNT_MONTHLY_LIMIT default and the welcome pack (20261201000000_ai_use_packs). */
 export const FREE_MONTHLY = 5;
-export const WELCOME_USES = 5;
+export const WELCOME_USES = 3;
 
 export type PlanId = 'month' | 'exam';
 /** Why the learner writes: to sign up for a plan, or to get more trial uses. */

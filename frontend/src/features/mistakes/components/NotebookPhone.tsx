@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useTabSwipe } from '@/shared/hooks/useTabSwipe';
 import { codeInMessage, openFeedback } from '@/shared/feedback/feedback';
 import { PhoneAvatarButton, PhoneSheet } from '@/app/components/phone';
 import { PageTip } from '@/features/guide/PageTip';
@@ -127,6 +128,8 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
   const reviewCount = filtered ? summary.count : dueCount;
   const batch = reviewBatch(reviewCount);
   const activeTab: Tab = (tab === 'words' && wordCount === 0) ? (reviewCount > 0 ? 'due' : 'all') : (tab ?? (reviewCount > 0 ? 'due' : 'all'));
+  // Phones: swipe sideways on the list to go to the next / previous filter tab.
+  const swipe = useTabSwipe<Tab>(['due', 'mastered', 'all', ...(wordCount > 0 ? ['words' as const] : [])], activeTab, id => { setTab(id); setShown(STEP); });
   const rows = activeTab === 'due' ? due : activeTab === 'mastered' ? mastered : matching;
 
   // Writing explanations and deleting, as on computers.
@@ -364,7 +367,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
   ];
 
   return (
-    <div className="rd pn">
+    <div className="rd pn" {...swipe}>
       <header className="pn-head">
         <h1>Sổ tay</h1>
         {!empty && <button type="button" className="pn-cam" data-guide="notebook" onClick={openCamera}><CameraIcon /> Chụp</button>}

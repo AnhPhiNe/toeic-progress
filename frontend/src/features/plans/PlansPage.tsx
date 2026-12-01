@@ -123,6 +123,11 @@ export function PlansPage({ onBack }: { onBack: () => void }) {
           </div>
         )}
 
+        {/* Right under the plans so phones see it without scrolling past the FAQ. */}
+        <div className="gp-try">
+          <span><b>Muốn thử thêm{phone ? '?' : ' trước khi mua?'}</b> {phone ? 'Nhắn mình tặng lượt.' : 'Nhắn mình kể bạn đang ôn gì, mình tặng thêm lượt dùng thử.'}</span>
+          <button type="button" onClick={() => openPlanContact('trial')}>{phone ? 'Thêm lượt' : 'Thêm lượt thử'}</button>
+        </div>
         <div className="gp-faq">
           <FaqRow id="how" open={faq === 'how'} title="1 lượt = 1 lần nhờ Sóc" hint="Chữa 1 đề thường mất 4–6 lượt" onToggle={toggle}>
             <li><b>Gửi ảnh câu sai:</b> cả lô ảnh trong một lần bấm, Sóc giải thích tới 16 câu.</li>
@@ -136,10 +141,6 @@ export function PlansPage({ onBack }: { onBack: () => void }) {
             <li><b>Hết lượt giữa chừng, ảnh vẫn được giữ.</b> Có lượt là gửi tiếp được.</li>
             <li>Lượt miễn phí dùng trước, rồi tới lượt trong gói sắp hết hạn nhất.</li>
           </FaqRow>
-        </div>
-        <div className="gp-try">
-          <span><b>Muốn thử thêm{phone ? '?' : ' trước khi mua?'}</b> {phone ? 'Nhắn mình tặng lượt.' : 'Nhắn mình kể bạn đang ôn gì, mình tặng thêm lượt dùng thử.'}</span>
-          <button type="button" onClick={() => openPlanContact('trial')}>{phone ? 'Thêm lượt' : 'Thêm lượt thử'}</button>
         </div>
       </div>
     </div>

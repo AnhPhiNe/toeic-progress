@@ -200,8 +200,7 @@ export function RoadScene(props: RoadSceneProps) {
     if (i === socAt) {
       const sub = `Bạn đang ở đây${step.reachedDate ? ` · đạt ${roadDate(step.reachedDate)}` : ''}`;
       return <g key={i} data-guide="today" {...tap(`m${i}`, `Bậc ${i + 1}: ${best} điểm, bạn đang ở đây`, `Bậc ${i + 1} · ${best}`, sub, onOpenJourney ? { label: 'Xem hành trình ›', run: onOpenJourney } : undefined)}>
-        {ring}<Milestone x={x} y={y} r={r * 1.15} state="here" text={String(best)} hereLabel="Bạn ở đây"
-          progress={steps[i + 1] ? (best - step.value) / Math.max(1, steps[i + 1].value - step.value) : 1} /></g>;
+        {ring}<Milestone x={x} y={y} r={r * 1.15} state="here" text={String(best)} /></g>;
     }
     const date = proj[i];
     const sub = `Còn ${step.value - best} điểm${date ? ` · dự báo ~${roadDate(date)}` : ''}`;

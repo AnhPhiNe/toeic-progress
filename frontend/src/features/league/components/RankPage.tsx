@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useTabSwipe } from '@/shared/hooks/useTabSwipe';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock3, Flame, Gift, RefreshCw, Shield, ArrowDown, Star, TrendingUp, X } from 'lucide-react';
 import { askConfirm } from '@/shared/components/ConfirmDialog';
 import { Soc } from '@/shared/ui/soc/Soc';
@@ -408,10 +409,11 @@ function PhoneRank({ state, league, gear, coat }: { state: RankState; league: Le
   const [tab, setTab] = useState<Tab>('stars');
   const [section, setSection] = useState<'listening' | 'reading'>('listening');
   const [sheet, setSheet] = useState<'rules' | 'how' | null>(null);
+  const swipe = useTabSwipe(TABS.map(t => t.key), tab, setTab);
   const rank = state.rank!;
   const art = useMemo(() => rankScene(120, 120, true, rank.tier, rank.division, gear, coat), [rank.tier, rank.division, gear, coat]);
   return (
-    <div className="rk-phone">
+    <div className="rk-phone" {...swipe}>
       <section className="rk-card rk-phero" aria-label="Hạng của bạn">
         <div className="rk-phero__art" dangerouslySetInnerHTML={{ __html: art }} />
         <div className="rk-phero__body">

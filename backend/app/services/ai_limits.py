@@ -44,8 +44,8 @@ def explain_limit(limits: dict, buckets, now: datetime):
             continue
         if kind == "minute":
             seconds = max(1, int((reset - now).total_seconds()) + 1)
-            return (f"Hệ thống đã chạm giới hạn {limit} lượt phân tích AI/phút. "
-                    "Nội dung đang nhập vẫn được giữ.", seconds)
+            return ("Đang đông người dùng Sóc. Bạn đang xếp hàng, Sóc sẽ tự gửi lại; "
+                    "lượt chưa bị trừ và nội dung vẫn được giữ.", seconds)
         subject = {"month": f"Tài khoản đã dùng hết {limit} lượt phân tích AI trong tháng.",
                    "day": f"Hệ thống đã dùng hết {limit} lượt phân tích AI trong ngày.",
                    "ip": f"Kết nối mạng này đã dùng hết {limit} lượt phân tích AI trong ngày."}.get(kind)

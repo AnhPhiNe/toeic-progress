@@ -693,13 +693,15 @@ def test_rejected_reservation_never_calls_openai(api, code, status):
     (False, {"user:": 5}, "5 lượt phân tích AI trong tháng", False),
     (True, {"user:": 3}, "Phiên khách đã dùng hết 3", False),
     (False, {"day:": 20}, "Hệ thống đã dùng hết 20", False),
-    (False, {"minute:": 20}, "20 lượt phân tích AI/phút", True),
+    (False, {"minute:": 20}, "Bạn đang xếp hàng", True),
     (False, {"ip:": 5}, "Kết nối mạng này đã dùng hết 5", False),
 ])
 def test_quota_errors_name_the_actual_app_limit_without_calling_openai(api, guest, counters, text, delay):
     with api(guest=guest, reservation={"allowed": False, "code": "quota"}, quota_counters=counters) as (client, calls):
         response = client.post("/api/v1/ai/extract", json=extraction(captcha_token="token"))
-        assert response.status_code == 429 and text in response.json()["detail"] and response.headers["X-Error-Code"] == "AI_QUOTA"
+        assert response.status_code == 429 and text in response.json()["detail"]
+        # A per-minute cap is a queue the app waits in (AI_BUSY); the rest are quotas.
+        assert response.headers["X-Error-Code"] == ("AI_BUSY" if delay else "AI_QUOTA")
         assert "AI đang bận" not in response.json()["detail"]
         assert ("Retry-After" in response.headers) is delay
         if not guest and not delay:

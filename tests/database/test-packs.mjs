@@ -24,15 +24,15 @@ try {
   await h.addUser(guest, { anonymous: true });
   await h.addUser(carol, { email: 'carol@example.test' });
 
-  // Welcome: 5 uses once per Google identity, made by ensure_ai_packs; usage reads and reservations make none.
+  // Welcome: 3 uses once (20261202000000_welcome_three_uses) per Google identity, made by ensure_ai_packs; usage reads and reservations make none.
   assert.equal((await usage(alice)).packRemaining, 0);
   assert.deepEqual(await ensure(alice, null), { uses: 0, expiresAt: null }, 'No identity, no welcome');
-  assert.equal((await ensure(alice, idA)).uses, 5);
+  assert.equal((await ensure(alice, idA)).uses, 3);
   await ensure(bob, idB);
   const first = await usage(alice);
-  assert.equal(first.remaining, 7);
+  assert.equal(first.remaining, 5);
   assert.equal(first.monthRemaining, 2);
-  assert.equal(first.packRemaining, 5);
+  assert.equal(first.packRemaining, 3);
   assert.ok(Date.parse(first.packExpiresAt) > Date.now() + 59 * 86400e3);
   await ensure(alice, idA);
   assert.equal((await packs(alice)).length, 1, 'One welcome pack per identity');
@@ -45,7 +45,7 @@ try {
   await db.query("insert into private.ai_use_packs(user_id,kind,uses_total,expires_at) values($1,'exam',75,now()+interval '90 days'),($1,'trial',1,now()+interval '1 day')", [alice]);
   const fromTrial = await reserve(alice, randomUUID());
   assert.equal(fromTrial.allowed, true);
-  assert.equal(fromTrial.remaining, 80, '0 free + 5 welcome + 75 exam left');
+  assert.equal(fromTrial.remaining, 78, '0 free + 3 welcome + 75 exam left');
   assert.deepEqual((await packs(alice)).map(p => p.uses_used), [0, 0, 1], 'The trial pack expiring tomorrow is used first');
   assert.equal(await monthUsed(alice), 2, 'A pack use leaves the monthly counter alone');
   await db.query("update private.ai_use_packs set expires_at=now()-interval '1 minute' where user_id=$1 and kind='welcome'", [alice]);

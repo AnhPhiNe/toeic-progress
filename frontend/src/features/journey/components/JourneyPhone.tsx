@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTabSwipe } from '@/shared/hooks/useTabSwipe';
 import { markJourneyVisited } from '@/features/guide/lib/firstSteps';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { PhoneAvatarButton } from '@/app/components/phone';
@@ -64,9 +65,10 @@ export function JourneyPhone({ sessions, mistakes, profile, today, initialTab, o
   useEffect(() => { markJourneyVisited(getActiveAccountId()); }, []);
   const open = tests.find(s => s.id === openId) ?? null;
   const tabs: Array<[Tab, string]> = [['score', 'Điểm số'], ['progress', 'Tiến bộ'], ['parts', 'Từng Part'], ['tests', tests.length ? `Các đề ${tests.length}` : 'Các đề']];
+  const swipe = useTabSwipe(tabs.map(([id]) => id), tab, setTab);
 
   return (
-    <div className={'rd jp is-' + tab}>
+    <div className={'rd jp is-' + tab} {...swipe}>
       <header className="jp-head">
         <h1>Hành trình điểm</h1>
         <PhoneAvatarButton />

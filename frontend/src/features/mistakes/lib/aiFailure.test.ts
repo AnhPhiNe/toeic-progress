@@ -10,6 +10,7 @@ describe('aiFailureKind', () => {
     expect(aiFailureKind(new ApiRequestError('x', 429, undefined, 32400, 'AI_QUOTA'))).toBe('quota');
     expect(aiFailureKind(new ApiRequestError('x', 429, undefined, 32400, 'AI_PROVIDER_BUDGET'))).toBe('quota');
     expect(aiFailureKind(new ApiRequestError('x', 429, undefined, 60, 'AI_PROVIDER_BUDGET'))).toBe('busy');
+    expect(aiFailureKind(new ApiRequestError('x', 429, undefined, 40, 'AI_BUSY'))).toBe('busy');
     expect(aiFailureKind(new ApiRequestError('x', 429))).toBe('busy');
     expect(aiFailureKind(new ApiRequestError('x', 503))).toBe('server');
     expect(aiFailureKind(new NetworkError('x'))).toBe('network');

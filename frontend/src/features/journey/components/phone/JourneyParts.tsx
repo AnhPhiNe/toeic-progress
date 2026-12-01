@@ -20,7 +20,7 @@ interface Props {
   gear?: readonly string[];
 }
 
-/** Từng Part on phones (design/previews/journey-v3/parts-islands-v3.html): short card, island map, one bottom sheet. */
+/** Từng Part on phones (design/previews/phone-polish): a slim pill over the sea, the island map, a one-line sheet. */
 export function JourneyParts({ sessions, mistakes, onOpenNotebook, onPractice, onOpenSessionLogger, gear }: Props) {
   const [ref, { w, h }] = useSize<HTMLDivElement>();
   const withParts = useMemo(() => fullTests(sessions).filter(s => wrongCountsByPart(s)).reverse(), [sessions]);
@@ -59,7 +59,6 @@ export function JourneyParts({ sessions, mistakes, onOpenNotebook, onPractice, o
   const state = islandState(pct);
   const look = PCT_COLOUR[state];
   const rank = plan.numbered.indexOf(shown);
-  const next = rank >= 0 ? plan.numbered[rank + 1] : undefined;
   const total = PART_NUMBERS.reduce((sum, p) => sum + now[p], 0);
 
   return (
@@ -68,33 +67,29 @@ export function JourneyParts({ sessions, mistakes, onOpenNotebook, onPractice, o
         onChoose={setSel} onOpenNotebook={setSel} tip={tip} onTip={setTip} />
       <div className="jp-boat-soc" style={{ left: layout.boat[0] - 22, top: layout.boat[1] - 42 }}><span className="il-boat"><Soc state="hi" size={44} gear={gear} /></span></div>
 
-      <div className="jp-card">
-        <div className="jp-card__row">
-          <small className="jr-kick is-pink">Mất điểm ở đâu?</small>
-          <label className="jp-dd">
-            <span>{ddmm(test.date)} · {test.testName}</span><i aria-hidden="true">▾</i>
-            <select aria-label="Chọn đề" value={test.id} onChange={e => { setPickTest(e.target.value); setSel(null); setTip(null); }}>
-              {withParts.map(s => <option key={s.id} value={s.id}>{ddmm(s.date)} · {s.testName}</option>)}
-            </select>
-          </label>
-        </div>
-        <h2>{partsHeadline(total, plan.numbered)}</h2>
+      <div className="jp-pill">
+        <h2><span className="jp-sr">Mất điểm ở đâu? </span>{partsHeadline(total, plan.numbered)}</h2>
+        <label className="jp-dd">
+          <span>{ddmm(test.date)} · {test.testName}</span><i aria-hidden="true">▾</i>
+          <select aria-label="Chọn đề" value={test.id} onChange={e => { setPickTest(e.target.value); setSel(null); setTip(null); }}>
+            {withParts.map(s => <option key={s.id} value={s.id}>{ddmm(s.date)} · {s.testName}</option>)}
+          </select>
+        </label>
       </div>
 
-      <div className="jp-sheet" aria-live="polite">
+      <div className="jp-sheet is-slim" aria-live="polite">
         <div className="jp-sh-h">
           {rank >= 0 || detail.open
-            ? <ChestIcon n={rank + 1} open={detail.open} size={40} />
+            ? <ChestIcon n={rank + 1} open={detail.open} size={34} />
             : <span className="jr-tag" style={{ background: look.bg, color: look.ink }}><WeatherIcon state={state} />{ISLAND_STATE_LABEL[state]}</span>}
           <div>
             <small>{rank >= 0 ? `Chặng ${rank + 1} · ` : ''}Part {shown} · {PART_NAMES[shown]}</small>
-            <b>{detail.wrong > 0 ? `${detail.wrong} câu sai` : 'Không sai câu nào'} <span style={{ color: look.ink }}>· {pct}% đúng</span></b>
+            <b>{detail.wrong > 0 ? `${detail.wrong} câu sai` : 'Không sai câu nào'} <span style={{ color: look.ink }}>· {pct}%</span></b>
           </div>
+          {detail.wrong > 0 && <button type="button" className="rd-btn jp-go" aria-label={`Xem ${detail.wrong} câu sai Part ${shown}`} onClick={() => onOpenNotebook(test.testName, shown)}>Xem câu sai</button>}
         </div>
-        {detail.wrong > 0 && <button type="button" className="rd-btn jp-main" onClick={() => onOpenNotebook(test.testName, shown)}>Xem {detail.wrong} câu sai Part {shown}</button>}
-        {shown >= 5 && <button type="button" className="jp-textlink" onClick={() => onPractice(shown as 5 | 6 | 7)}>Bấm giờ Part {shown}</button>}
         <div className="jp-next">
-          <span>{next ? `Sau đó: Part ${next} · ${chests[next].wrong} câu sai` : ''}</span>
+          {shown >= 5 ? <button type="button" className="jp-textlink" aria-label={`Bấm giờ Part ${shown}`} onClick={() => onPractice(shown as 5 | 6 | 7)}>Bấm giờ Part {shown} ›</button> : <span />}
           <PctLegend className="is-phone" withTitle={false} />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTabSwipe } from '@/shared/hooks/useTabSwipe';
 import { ChevronLeft, Lock, Pencil, X } from 'lucide-react';
 import type { DataBundle } from '@/shared/data/dataBundle';
 import type { NavTabId, UserProfile } from '@/shared/types';
@@ -179,13 +180,14 @@ export function ProfilePage({ bundle, today, owner, onUpdateProfile, rank, onGoT
 }
 
 function PhoneTabs({ tab, onTab, tiers, render }: { tab: 'tudo' | 'huyhieu'; onTab: (t: 'tudo' | 'huyhieu') => void; tiers: number; render: (tab: 'tudo' | 'huyhieu') => ReactNode }) {
+  const swipe = useTabSwipe(['tudo', 'huyhieu'] as const, tab, onTab);
   return (
     <>
       <div className="pf-seg" role="tablist" aria-label="Hồ sơ">
         <button type="button" role="tab" aria-selected={tab === 'tudo'} className={tab === 'tudo' ? 'is-on' : ''} onClick={() => onTab('tudo')}>Tủ đồ</button>
         <button type="button" role="tab" aria-selected={tab === 'huyhieu'} className={tab === 'huyhieu' ? 'is-on' : ''} onClick={() => onTab('huyhieu')}>Huy hiệu · {tiers}/60</button>
       </div>
-      <div role="tabpanel">{render(tab)}</div>
+      <div role="tabpanel" {...swipe}>{render(tab)}</div>
     </>
   );
 }

@@ -133,3 +133,19 @@
 .jp-ts__none { margin: 14px 4px 0; font-weight: 800; color: var(--rd-mut); }
 .jp-ts__foot { display: flex; gap: 10px; margin-top: 16px; }
 .jp-del { display: block; margin: 8px auto 0; min-height: 44px; border: 0; background: none; font: inherit; font-weight: 800; font-size: 13px; color: #d6416a; cursor: pointer; }
+
+/* Từng Part v2 (design/previews/phone-polish): slim pill + one-line sheet so all islands show. */
+.jp-pill { position: absolute; z-index: 4; left: 12px; right: 12px; top: 6px; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border-radius: 16px; background: rgba(255,255,255,.94); box-shadow: 0 3px 0 rgba(31,95,134,.12); }
+.jp-pill h2 { flex: 1; min-width: 0; margin: 0; font-weight: 900; font-size: 14px; line-height: 1.25; letter-spacing: -.2px; }
+.jp-pill h2 em { font-style: normal; color: #e0970f; }
+.jp-pill .jp-dd { max-width: 48%; min-height: 30px; }
+.jp-sheet.is-slim { padding: 14px 14px 8px; border-radius: 22px 22px 0 0; }
+.jp-sheet.is-slim .jp-sh-h { min-height: 36px; }
+.jp-sheet.is-slim .jp-sh-h > div { flex: 1; min-width: 0; }
+.jp-sheet.is-slim .jp-sh-h small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jp-sheet.is-slim .jp-sh-h b { font-size: 16px; }
+.jp-sheet.is-slim .jp-sh-h b span { font-size: 15px; }
+.jp-go { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; }
+.jp-sheet.is-slim .jp-next { margin-top: 6px; }
+.jp-sheet.is-slim .jp-textlink { margin: 0; padding: 0; min-height: 28px; text-decoration: none; font-size: 12.5px; }
+.jp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

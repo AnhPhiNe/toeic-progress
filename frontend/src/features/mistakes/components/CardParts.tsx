@@ -1,9 +1,10 @@
-import { Fragment, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Lightbulb } from 'lucide-react';
 import type { EvidenceNote, KeyWord } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { markPassage, quotedParts, type MarkedBlock, type OptionRow } from '@/features/mistakes/lib/cardDetail';
 import { TRAPS, trapLabel } from '@/features/mistakes/lib/traps';
+import { framePassages, isMultiPassage } from './PassageText';
 import './card-detail.css';
 
 const normPart6 = (s: string) => s.toLowerCase().replace(/[_＿—–-]{2,}|\[?\b\d{1,3}\b\]?|[.,;:!?\s]+/g, ' ').trim();
@@ -301,17 +302,24 @@ function renderInlineText(text: string, formatBlanks: boolean, focus?: string) {
     : <span key={i} className={'cd-blank' + (focus && (chunk.num === focus || chunk.num === '___') ? ' is-focus' : '')}>{chunk.num === '___' && focus ? focus : chunk.num === '___' ? '____' : `[${chunk.num}]`}</span>)}</>;
 }
 
-export function EvidencePassage({ context, evidences, at, marked, hideHighlights = false, part, focusNumber }: { context: string; evidences: readonly EvidenceNote[]; at: number; marked?: { blocks: MarkedBlock[]; count: number }; hideHighlights?: boolean; part?: number; focusNumber?: number }) {
+export function EvidencePassage({ context, evidences, at, marked, hideHighlights = false, part, focusNumber, onlyFocus = false }: { context: string; evidences: readonly EvidenceNote[]; at: number; marked?: { blocks: MarkedBlock[]; count: number }; hideHighlights?: boolean; part?: number; focusNumber?: number;
+  /** Part 6 on phones: only the paragraph holding this card's blank (the whole passage if none is found). */
+  onlyFocus?: boolean }) {
   const focus = focusNumber ? String(focusNumber) : undefined;
   const computed = useMemo(
     () => (hideHighlights ? markPassage(context, []) : marked ?? markPassage(context, evidences)),
     [hideHighlights, marked, context, evidences]
   );
-  const { blocks, count } = computed;
+  const { blocks: allBlocks, count } = computed;
+  const blocks = useMemo(() => {
+    if (!onlyFocus || !focusNumber) return allBlocks;
+    const n = String(focusNumber);
+    const own = new RegExp(`\\[${n}\\]|[_＿]{2,}\\s*\\(?${n}\\b|\\b${n}\\)?\\s*[_＿]{2,}`);
+    const hit = allBlocks.filter(block => block.kind === 'text' && own.test(block.segments.map(segment => segment.text).join('')));
+    return hit.length ? hit : allBlocks;
+  }, [allBlocks, onlyFocus, focusNumber]);
   const formatBlanks = part === 6;
-  return (
-    <div className={'psg cd-psg' + (count > 1 ? ' has-multi' : '')} lang="en">
-      {blocks.map((block, index) => block.kind === 'label'
+  const draw = (block: (typeof blocks)[number], index: number): ReactNode => block.kind === 'label'
         ? <p key={index} className="psg-label" lang="vi">{block.text}</p>
         : block.kind === 'table'
           ? <div key={index} className="psg-tw"><table className="psg-table">
@@ -336,7 +344,11 @@ export function EvidencePassage({ context, evidences, at, marked, hideHighlights
                   <mark className={'cd-ev' + (segment.order === at ? ' is-at' : '')} data-ev={segment.order}>{renderInlineText(segment.text, formatBlanks, focus)}</mark>
                   {segment.translation && <span className="cd-ev-vi" lang="vi">{segment.translation}</span>}
                 </Fragment>)}
-            </p>)}
+            </p>;
+  const multi = isMultiPassage(blocks);
+  return (
+    <div className={'psg cd-psg' + (count > 1 ? ' has-multi' : '') + (multi ? ' is-multi' : '')} lang="en">
+      {multi ? framePassages(blocks, draw) : blocks.map(draw)}
     </div>
   );
 }

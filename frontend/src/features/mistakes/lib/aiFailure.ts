@@ -13,6 +13,7 @@ export function aiFailureKind(reason: unknown): AIFailureKind {
   if (reason instanceof ApiRequestError) {
     if (reason.code === 'AI_LOGIN_REQUIRED' || reason.status === 401 || reason.status === 403) return 'signin';
     if (reason.code === 'AI_QUOTA') return 'quota';
+    if (reason.code === 'AI_BUSY') return 'busy';
     // The shared provider budget: a day's cap is a quota, a minute's cap is a short wait.
     if (reason.code === 'AI_PROVIDER_BUDGET') return (reason.retryAfter ?? 0) >= 3600 ? 'quota' : 'busy';
     if (reason.status === 429) return 'busy';
