@@ -30,7 +30,7 @@ def test_bucket_order_matches_reservation_and_bad_rows_do_not_invent_a_limit():
     now = datetime(2026, 10, 10, 12, 0, 15, tzinfo=timezone.utc)
     assert "trong tháng" in explain_limit(LIMITS, rows({"month": 99, "day": 99, "minute": 99, "ip": 99}), now)[0]
     detail, retry = explain_limit(LIMITS, rows({"minute": LIMITS["minute"]}), now)
-    assert "/phút" in detail and retry == 46
+    assert "xếp hàng" in detail and retry == 46
     assert explain_limit(LIMITS, [], now) is None
     assert explain_limit(LIMITS, {}, now) is None
     assert explain_limit(LIMITS, [{"kind": "month", "used": "10", "resetsAt": None}], now) is None

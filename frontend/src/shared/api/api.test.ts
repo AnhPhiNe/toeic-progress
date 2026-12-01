@@ -45,6 +45,25 @@ describe('backend request feedback', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('waits in the AI queue on AI_BUSY and sends again by itself, telling the learner the seconds left', async () => {
+    vi.useFakeTimers();
+    try {
+      const busy = () => new Response(JSON.stringify({ detail: 'Đang đông người dùng Sóc.' }), { status: 429, headers: { 'Retry-After': '3', 'X-Error-Code': 'AI_BUSY' } });
+      const fetch = vi.fn().mockResolvedValueOnce(busy()).mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+      vi.stubGlobal('fetch', fetch);
+      vi.stubGlobal('window', new EventTarget());
+      const { backendRequest, AI_QUEUE_EVENT } = await import('@/shared/api/api');
+      const seen: number[] = [];
+      window.addEventListener(AI_QUEUE_EVENT, event => seen.push((event as CustomEvent<number>).detail));
+      const done = backendRequest('/api/v1/ai/extract', 'POST', {});
+      await vi.advanceTimersByTimeAsync(10_000);
+      await expect(done).resolves.toEqual({ ok: true });
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(seen[0]).toBeGreaterThanOrEqual(4);
+      expect(seen[seen.length - 1]).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+
   it('includes a support ID for server errors and rejects arbitrary ID headers', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', {
       status: 503, headers: { 'X-Request-ID': '11111111-1111-4111-8111-111111111111' }

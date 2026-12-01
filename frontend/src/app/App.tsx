@@ -50,6 +50,7 @@ import { useRouteTab } from '@/app/routing/useRouteTab';
 import { takeSignInParam } from '@/app/routing/routes';
 import { getActiveAccountId, OWNER_CHANGED_WRITE_EVENT, readDataBundle, StorageWriteError } from '@/shared/data/dataBundle';
 import { ConnectionBanner } from '@/app/components/ConnectionBanner';
+import { AiQueueToast } from '@/app/components/AiQueueToast';
 import { hasPersonalData } from '@/shared/data/syncMerge';
 import { PageScrollCue } from '@/shared/components/ScrollCue';
 
@@ -583,6 +584,7 @@ export const App: React.FC = () => {
       {/* 2. Main Content View Area (Right) */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         
+        <AiQueueToast />
         <ConnectionBanner
           accountActive={Boolean(getActiveAccountId() || account.hasAccountSession)}
           status={account.status}

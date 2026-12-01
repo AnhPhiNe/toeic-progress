@@ -28,8 +28,44 @@ export function retryHint(seconds: number, now = new Date()): string {
   return `Mở lại lúc ${time}${sameDay ? ' hôm nay' : ' ngày mai'}.`;
 }
 
+/** Longest the app waits in the AI queue in total before it shows the "busy" message instead. */
+export const AI_QUEUE_MAX_WAIT = 240;
+/** Fired while an AI request waits in line (detail: seconds left, 0 when it is sent again or gives up). */
+export const AI_QUEUE_EVENT = 'toeic:ai-queue';
+const queueNotice = (seconds: number) => { try { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(AI_QUEUE_EVENT, { detail: seconds })); } catch { /* no window */ } };
+
+/**
+ * When the whole app is busy (AI_BUSY: the per-minute cap), the request waits in line and is sent again by
+ * itself, with a calm "Bạn đang xếp hàng" notice, instead of failing; no AI use is spent while it waits.
+ */
 export async function backendRequest<T>(path: string, method = 'GET', body?: unknown, expectedUserId?: string, isCurrent: () => boolean = () => true,
   /** Lets the caller stop waiting (e.g. a Huỷ button); the 90 s limit still applies. */
+  cancel?: AbortSignal): Promise<T> {
+  let waited = 0;
+  for (;;) {
+    try {
+      const value = await backendRequestOnce<T>(path, method, body, expectedUserId, isCurrent, cancel);
+      if (waited) queueNotice(0);
+      return value;
+    } catch (reason) {
+      const wait = reason instanceof ApiRequestError && reason.code === 'AI_BUSY' && reason.retryAfter ? reason.retryAfter + 1 + Math.floor(Math.random() * 4) : 0;
+      if (!wait || waited + wait > AI_QUEUE_MAX_WAIT || !isCurrent() || cancel?.aborted) {
+        if (waited) queueNotice(0);
+        throw reason;
+      }
+      waited += wait;
+      await new Promise<void>((resolve, reject) => {
+        let left = wait;
+        queueNotice(left);
+        const tick = setInterval(() => { left -= 1; queueNotice(Math.max(1, left)); }, 1000);
+        const done = setTimeout(() => { clearInterval(tick); resolve(); }, wait * 1000);
+        cancel?.addEventListener('abort', () => { clearInterval(tick); clearTimeout(done); queueNotice(0); reject(new DOMException('Đã huỷ yêu cầu.', 'AbortError')); }, { once: true });
+      });
+    }
+  }
+}
+
+async function backendRequestOnce<T>(path: string, method: string, body: unknown, expectedUserId: string | undefined, isCurrent: () => boolean,
   cancel?: AbortSignal): Promise<T> {
   if (!apiAvailable || !cloud) throw new Error('Backend chưa được cấu hình. Bạn vẫn có thể dùng chế độ khách.');
   if (!isCurrent()) throw new Error('Tác vụ đã đóng hoặc thay đổi. Chưa gửi yêu cầu.');

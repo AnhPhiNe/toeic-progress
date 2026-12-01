@@ -251,9 +251,14 @@ async def reserve_ai(request: Request, user: dict, access, request_id, captcha_t
     return reservation, unlimited
 
 
+# Waits up to this long are a queue, not a quota: the app waits in line and sends again by itself.
+BUSY_WAIT_SECONDS = 120
+
+
 def quota_headers(delay: int | None) -> dict[str, str]:
-    """A learner's AI uses are spent: the app shows its "Nhập tay" screen with the reopening time."""
-    headers = {"X-Error-Code": "AI_QUOTA"}
+    """A learner's AI uses are spent: the app shows its "Nhập tay" screen with the reopening time.
+    A short wait (the whole app's per-minute cap) is AI_BUSY instead: the app queues and retries."""
+    headers = {"X-Error-Code": "AI_BUSY" if delay and delay <= BUSY_WAIT_SECONDS else "AI_QUOTA"}
     if delay:
         headers["Retry-After"] = str(delay)
     return headers

@@ -286,11 +286,12 @@ class Gateway:
             code = result.get("code") if isinstance(result, dict) else None
             retry_after = result.get("retry_after") if isinstance(result, dict) else None
             message = (
-                "Sóc đang bận một chút. Đợi khoảng một phút rồi thử lại nhé, lượt AI của bạn chưa bị trừ."
+                "Đang đông người dùng Sóc. Bạn đang xếp hàng, Sóc sẽ tự gửi lại; lượt chưa bị trừ."
                 if code == "minute"
                 else "Hôm nay Sóc đã dùng hết lượt AI, mai quay lại nhé. Lượt của bạn chưa bị trừ, bạn vẫn lưu tay được."
             )
-            headers = {"X-Error-Code": "AI_PROVIDER_BUDGET"}
+            # A per-minute cap is a queue (the app waits and sends again); a day's cap is a quota.
+            headers = {"X-Error-Code": "AI_BUSY" if code == "minute" else "AI_PROVIDER_BUDGET"}
             if isinstance(retry_after, int) and retry_after > 0:
                 headers["Retry-After"] = str(retry_after)
             raise HTTPException(429, message, headers=headers)
