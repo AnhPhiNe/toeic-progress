@@ -184,3 +184,12 @@ button.tp-cup { cursor: pointer; }
 .tp-head .tp-sign { margin-top: 12px; gap: 6px; padding: 6px 12px 6px 8px; border-width: 3px; font-size: 12.5px; border-radius: 10px; }
 .tp-head .tp-sign svg { width: 20px; height: 17px; }
 .tp-head .tp-sign::after { bottom: -14px; height: 10px; width: 5px; }
+
+/* "Phiên 5 phút" (design/previews/trap-twins-2026-12-06): white card, one pink button under the text. */
+.tp-next.is-session { flex-wrap: wrap; background: #fff; color: var(--rd-ink); box-shadow: 0 0 0 2px #f1efe9, 0 5px 0 #ece8e0; padding: 12px 14px 14px; }
+.tp-next.is-session .soc { flex: none; }
+.tp-next.is-session b { font-size: 20px; }
+.tp-next.is-session small { font-size: 13px; font-weight: 800; color: var(--rd-mut); opacity: 1; letter-spacing: 0; margin-top: 2px; }
+.tp-trap { display: inline-block; margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 10px;
+  background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink); padding: 4px 9px; font-weight: 900; font-size: 12.5px; }
+.tp-start { flex: 1 1 100%; min-height: 50px; border-radius: 16px; font-size: 16.5px; }

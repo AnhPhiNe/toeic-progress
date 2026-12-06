@@ -413,3 +413,14 @@
 .td-sk-chips span { border-radius: 12px; padding: 5px 10px; font-weight: 900; font-size: 12px; }
 .td-sk-chips .is-ice { background: #eef6ff; color: #1a6fb5; }
 .td-sk-chips .is-rec { background: #fff6da; color: #8a6a00; }
+
+/* "Phiên 5 phút" (design/previews/trap-twins-2026-12-06): a white hero with the screen's one pink button. */
+.td-hero.is-session { background: #fff; color: var(--rd-ink); border-bottom: 2px solid #f1efe9; min-height: 150px; }
+.td-hero.is-session .td-ring { border-color: rgba(167, 139, 250, .1); }
+.td-hero.is-session p { color: var(--rd-mut); opacity: 1; font-weight: 800; }
+.td-trap { display: inline-block; margin-top: 8px; max-width: 245px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 10px;
+  background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink); padding: 5px 10px; font-weight: 900; font-size: 12.5px; }
+.td-hero.is-session .td-acts { margin-top: 12px; }
+.td-start { min-height: 46px; padding: 0 26px; border-radius: 15px; font-size: 16px; }
+.td-hero.is-session .td-skip { color: var(--rd-mut); }
+.td-hero.is-session .td-skip:focus-visible { outline-color: var(--rd-blue); }

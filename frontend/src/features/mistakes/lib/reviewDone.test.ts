@@ -46,7 +46,7 @@ describe('reviewDoneSummary', () => {
 
   it('does not offer the kind of task that was just done', () => {
     const bundle = withCards([card('a', { nextReviewDate: '2026-12-01' })]);
-    expect(reviewDoneSummary(bundle, today, { words: 2 }).next?.kind).toBe('REVIEW_MISTAKES');
+    expect(reviewDoneSummary(bundle, today, { words: 2, exclude: 'SESSION' }).next?.kind).toBe('REVIEW_MISTAKES');
     expect(reviewDoneSummary(bundle, today, { cards: 1, exclude: 'REVIEW_MISTAKES' }).next?.kind).not.toBe('REVIEW_MISTAKES');
   });
 });

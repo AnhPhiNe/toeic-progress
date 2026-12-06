@@ -2,6 +2,7 @@ import type React from 'react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cardTrap, trapApplies, trapLabel } from '@/features/mistakes/lib/traps';
+import { TwinList } from '@/features/twins/components/TwinList';
 import type { MistakeEntry } from '@/shared/types';
 import { ERROR_CATEGORY_LABELS } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
@@ -119,6 +120,7 @@ export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { 
   return <>
     {verdict ? <>
       <VerdictBlock verdict={verdict} trap={trapApplies(m.part) ? (ex?.trap ?? '') : undefined} onSetTrap={actions.onSetTrap} />
+      <TwinList m={m} />
       {afterVerdict}
       {mine && <p className="cd-mine"><b>Bạn ghi:</b> {mine}</p>}
       {words && <Words m={m} view={view} actions={actions} />}

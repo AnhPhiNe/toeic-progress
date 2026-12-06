@@ -45,6 +45,8 @@ export function extraStudyDates(profile: UserProfile, mistakes: MistakeEntry[]):
   for (const habit of profile.habits ?? []) for (const date of habit.doneDates) dates.add(date);
   for (const date of suggestionStudyDates(profile)) dates.add(date);
   for (const card of mistakes) {
+    // Answers to its trap twins in "Phiên 5 phút" are study days too.
+    if (!card.deletedAt) for (const twin of card.twins ?? []) for (const answer of twin.history) dates.add(answer.at);
     if (card.deletedAt || !card.lastReviewedAt) continue;
     const date = localDate(card.lastReviewedAt);
     if (date) dates.add(date);

@@ -43,6 +43,8 @@ test('desktop review: 0 rates "Vẫn chưa chắc"; a wrong pick shows one "Ti�
   await seed(page, [part5, { ...part5, id: 'p5b', question: 'Forms should ____ signed.', questionContext: 'Forms should ____ signed.' }]);
   await page.getByRole('button', { name: /^Ôn 2 câu/ }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
+  // The review loads on demand; keys are pressed once it is on screen, as a person would.
+  await expect(review).toBeVisible();
   await page.keyboard.press('2');
   await page.keyboard.press('0');
   await expect(review).toContainText('2 / 2');

@@ -122,8 +122,11 @@ export const stored = (page: Page, name = TEST) => page.evaluate(test => JSON.pa
 export async function captureMore(flow: Locator, name: string) {
   // On the phone's empty Sổ tay capture, typing by hand is a visible link instead of a ⋯ item.
   const link = flow.getByRole('button', { name: `Không có ảnh? ${name}`, exact: true });
-  if (await link.isVisible()) { await link.click(); return; }
   const dots = flow.getByRole('button', { name: 'Thêm lựa chọn', exact: true });
+  const other = flow.getByRole('button', { name: /^Cách khác/ });
+  // The capture dialog may still be loading its chunk: wait for any of the three ways in before choosing one.
+  await link.or(dots).or(other).first().waitFor();
+  if (await link.isVisible()) { await link.click(); return; }
   if (await dots.isVisible()) {
     await dots.click();
     // Gỡ câu sai keeps its sheet inside the flow; the Sổ tay capture's sheet is a portal on the page.
@@ -132,7 +135,7 @@ export async function captureMore(flow: Locator, name: string) {
     await sheet.getByRole('button', { name: new RegExp(`^${name}`) }).click();
     return;
   }
-  await flow.getByRole('button', { name: /^Cách khác/ }).click();
+  await other.click();
   await flow.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click();
 }
 

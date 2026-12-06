@@ -39,6 +39,8 @@ export async function openHistoryEdit(page: Page, testName: string) {
   await page.getByRole('tab', { name: /^Các đề/ }).click();
   await page.getByRole('button', { name: testName }).first().click();
   await page.getByRole('button', { name: 'Sửa điểm', exact: true }).click();
+  // The form loads on demand: wait for it before looking inside.
+  await page.getByRole('dialog', { name: 'Sửa kết quả', exact: true }).waitFor();
   const editMeta = page.getByRole('dialog', { name: 'Sửa kết quả', exact: true }).locator('.rdl-meta-bar button');
   if (await editMeta.isVisible()) await editMeta.click();
 }
@@ -63,8 +65,11 @@ export async function usePartCounts(dialog: Locator) {
 export async function openPracticeEdit(page: Page, rowTitle: string | RegExp) {
   if (!page.url().includes('/luyen-toc-do')) await page.goto('/luyen-toc-do', { waitUntil: 'domcontentloaded' });
   const recent = page.getByRole('button', { name: 'Lần luyện gần đây', exact: true });
+  const row = page.getByRole('button', { name: rowTitle }).first();
+  // Luyện tập loads on demand: wait for the page to show either the phone sheet button or the rows.
+  await recent.or(row).first().waitFor();
   if (await recent.isVisible()) await recent.click();
-  await page.getByRole('button', { name: rowTitle }).first().click();
+  await row.click();
 }
 
 /** The computer score form on its grid view: the paste view has no test-name field, the grid view behind "Tự chọn câu sai" does. */

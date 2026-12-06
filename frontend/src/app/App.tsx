@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FeedbackHost } from '@/features/feedback/FeedbackDialog';
-import { PlansPage } from '@/features/plans/PlansPage';
 import { PlanContactHost } from '@/features/plans/PlanContact';
 import { onOpenPlans } from '@/features/plans/lib/plans';
 import { askConfirm, ConfirmHost } from '@/shared/components/ConfirmDialog';
@@ -12,14 +11,12 @@ import { firstVisitEnabled, isNewVisitor, takeDemoParam } from '@/features/entry
 import { generateUUID } from '@/shared/domain/uuid';
 import { RdSidebar } from '@/app/components/RdSidebar';
 import { TodayPage } from '@/features/today/components/TodayPage';
-import { JourneyPage } from '@/features/journey/components/JourneyPage';
-import { PracticePage } from '@/features/pacing/components/PracticePage';
-import { ReviewSession } from '@/features/mistakes/components/ReviewSession';
-import { WordReviewSession } from '@/features/mistakes/components/WordReviewSession';
 import { dueWords, rateWord, withWordInfo, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
+import { answerTwin } from '@/features/twins/lib/twins';
+import { buildSessionQueue, type SessionItem } from '@/features/twins/lib/session';
+import { useTwinFiller } from '@/features/twins/hooks/useTwinFiller';
 import { emptyInfo, fetchWordInfo } from '@/features/mistakes/services/wordInfo';
 import { apiAvailable } from '@/shared/api/api';
-import { ProfilePage } from '@/features/awards/components/ProfilePage';
 import { computeBadges } from '@/features/awards/lib/badges';
 import { badgeValues, computeTierBadges, loadBest, unseenTiers } from '@/features/awards/lib/badgeTiers';
 import { socLook } from '@/features/awards/lib/outfit';
@@ -30,25 +27,11 @@ import { deriveStreakWithExtras } from '@/shared/domain/streakWeek';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { PhoneNav, PhoneShellContext } from '@/app/components/phone';
 import { TodayPhone } from '@/features/today/components/TodayPhone';
-import { JourneyPhone } from '@/features/journey/components/JourneyPhone';
-import { PracticePhone } from '@/features/pacing/components/PracticePhone';
-import { NotebookPhone } from '@/features/mistakes/components/NotebookPhone';
-import { ConvertPhone } from '@/features/resources/components/ConvertPhone';
 import { StreakCelebration } from '@/app/components/StreakChip';
 import { actualStudyDates } from '@/shared/domain/streak';
-import { MistakeNotebookView } from '@/features/mistakes/components/MistakeNotebookView';
-import { ConvertPage } from '@/features/resources/components/ConvertPage';
-import { SessionLoggerModal } from '@/features/study-sessions/components/SessionLoggerModal';
-import { SessionResultScreen } from '@/features/study-sessions/components/SessionResultScreen';
-import { SettingsModal } from '@/features/account/components/SettingsModal';
-import { TransferChoiceDialog } from '@/features/account/components/TransferChoiceDialog';
-import { SignOutWarningDialog } from '@/features/account/components/SignOutWarningDialog';
-import { ReviewModal } from '@/features/mistakes/components/ReviewModal';
-import { AccountPanel } from '@/features/account/components/AccountPanel';
 import { describeSync } from '@/features/account/lib/syncStatus';
 import { clearTimer, readTimer } from '@/features/pacing/services/pacingStorage';
 import { PRESETS, supportedMode } from '@/features/pacing/lib/pacingModel';
-import { PacingResultEditor } from '@/features/pacing/components/PacingResultEditor';
 import { useCloudAccount } from '@/features/account/hooks/useCloudAccount';
 import { useRouteTab } from '@/app/routing/useRouteTab';
 import { takeSignInParam } from '@/app/routing/routes';
@@ -57,6 +40,7 @@ import { ConnectionBanner } from '@/app/components/ConnectionBanner';
 import { AiQueueToast } from '@/app/components/AiQueueToast';
 import { hasPersonalData } from '@/shared/data/syncMerge';
 import { PageScrollCue } from '@/shared/components/ScrollCue';
+import { lazyPage, preloadPagesWhenIdle, PageSuspense, QuietSuspense, useEverTrue, mountClosed } from '@/app/lazyPage';
 
 import { 
   loadUserProfile, 
@@ -83,16 +67,39 @@ import { MISTAKES_CHANGED_EVENT } from '@/features/mistakes/services/explanation
 import { gradeLatestMistake, mergeMistakeEdit } from '@/features/mistakes/lib/mistakeUpdates';
 import { persistSessionResult } from '@/features/study-sessions/lib/persistSessionResult';
 import { undoMistakeDeletion, undoMistakeGrade } from '@/features/mistakes/lib/persistMistakeUndo';
-import { AISignInPrompt } from '@/features/account/components/AISignInPrompt';
 import { AI_SIGN_IN_EVENT } from '@/shared/lib/aiSignIn';
-import { GuidePage } from '@/features/guide/GuidePage';
 import { GuideContext } from '@/features/guide/GuideContext';
 import { adviceEnabled } from '@/features/journey/services/adviceTransport';
 import { SocCoatContext } from '@/shared/ui/soc/Soc';
 import { socIdentity } from '@/shared/ui/soc/socIdentity';
-import { RankPage } from '@/features/league/components/RankPage';
 import { useLeague } from '@/features/league/hooks/useLeague';
 import { chipLabel, sidebarLabel } from '@/features/league/lib/league';
+
+// Pages and dialogs the first screen does not need load on demand (and are fetched quietly once it is idle).
+const PlansPage = lazyPage(() => import('@/features/plans/PlansPage').then(m => ({ default: m.PlansPage })));
+const JourneyPage = lazyPage(() => import('@/features/journey/components/JourneyPage').then(m => ({ default: m.JourneyPage })));
+const PracticePage = lazyPage(() => import('@/features/pacing/components/PracticePage').then(m => ({ default: m.PracticePage })));
+const ReviewSession = lazyPage(() => import('@/features/mistakes/components/ReviewSession').then(m => ({ default: m.ReviewSession })));
+const TrapSession = lazyPage(() => import('@/features/twins/components/TrapSession').then(m => ({ default: m.TrapSession })));
+const WordReviewSession = lazyPage(() => import('@/features/mistakes/components/WordReviewSession').then(m => ({ default: m.WordReviewSession })));
+const ProfilePage = lazyPage(() => import('@/features/awards/components/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const JourneyPhone = lazyPage(() => import('@/features/journey/components/JourneyPhone').then(m => ({ default: m.JourneyPhone })));
+const PracticePhone = lazyPage(() => import('@/features/pacing/components/PracticePhone').then(m => ({ default: m.PracticePhone })));
+const NotebookPhone = lazyPage(() => import('@/features/mistakes/components/NotebookPhone').then(m => ({ default: m.NotebookPhone })));
+const ConvertPhone = lazyPage(() => import('@/features/resources/components/ConvertPhone').then(m => ({ default: m.ConvertPhone })));
+const MistakeNotebookView = lazyPage(() => import('@/features/mistakes/components/MistakeNotebookView').then(m => ({ default: m.MistakeNotebookView })));
+const ConvertPage = lazyPage(() => import('@/features/resources/components/ConvertPage').then(m => ({ default: m.ConvertPage })));
+const SessionLoggerModal = lazyPage(() => import('@/features/study-sessions/components/SessionLoggerModal').then(m => ({ default: mountClosed(m.SessionLoggerModal) })));
+const SessionResultScreen = lazyPage(() => import('@/features/study-sessions/components/SessionResultScreen').then(m => ({ default: m.SessionResultScreen })));
+const SettingsModal = lazyPage(() => import('@/features/account/components/SettingsModal').then(m => ({ default: mountClosed(m.SettingsModal) })));
+const TransferChoiceDialog = lazyPage(() => import('@/features/account/components/TransferChoiceDialog').then(m => ({ default: m.TransferChoiceDialog })));
+const SignOutWarningDialog = lazyPage(() => import('@/features/account/components/SignOutWarningDialog').then(m => ({ default: m.SignOutWarningDialog })));
+const ReviewModal = lazyPage(() => import('@/features/mistakes/components/ReviewModal').then(m => ({ default: m.ReviewModal })));
+const AccountPanel = lazyPage(() => import('@/features/account/components/AccountPanel').then(m => ({ default: m.AccountPanel })));
+const PacingResultEditor = lazyPage(() => import('@/features/pacing/components/PacingResultEditor').then(m => ({ default: m.PacingResultEditor })));
+const AISignInPrompt = lazyPage(() => import('@/features/account/components/AISignInPrompt').then(m => ({ default: m.AISignInPrompt })));
+const GuidePage = lazyPage(() => import('@/features/guide/GuidePage').then(m => ({ default: m.GuidePage })));
+const RankPage = lazyPage(() => import('@/features/league/components/RankPage').then(m => ({ default: m.RankPage })));
 
 // Read once per page load (before StrictMode re-runs effects): /?dang-nhap asks to open Cài đặt on sign-in.
 const OPEN_SIGN_IN = typeof window !== 'undefined' && takeSignInParam();
@@ -203,6 +210,7 @@ export const App: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [reviewCards, setReviewCards] = useState<MistakeEntry[] | null>(null);
   const [wordReview, setWordReview] = useState<ReviewWord[] | null>(null);
+  const [trapSession, setTrapSession] = useState<SessionItem[] | null>(null);
   const [savedTest, setSavedTest] = useState<StudySession | null>(null);
   const closeSavedTest = useCallback(() => setSavedTest(null), []);
   // "Nhờ Sóc xem đề này" on the result screen opens that test in Hành trình with the advice block in view.
@@ -227,9 +235,12 @@ export const App: React.FC = () => {
   const leagueShell = { label: sidebarLabel(league.state), chip: leagueChip.text, chipShort: leagueChip.short, chipAria: leagueChip.aria };
   // The score form stays open across an owner change (another tab signed out or switched account) so
   // what was typed is not wiped silently: it keeps the owner it opened for and its save is refused with a notice.
-  useEffect(() => { setSavedTest(null); setReviewCards(null); setNotebookSourceFilter(null); setSessionMistakeRequest(null); setEditingPacing(null); setIsSettingsModalOpen(false); }, [activeOwner]);
+  useEffect(() => { setSavedTest(null); setReviewCards(null); setTrapSession(null); setNotebookSourceFilter(null); setSessionMistakeRequest(null); setEditingPacing(null); setIsSettingsModalOpen(false); }, [activeOwner]);
   // "Đã có tài khoản? Đăng nhập" on the public pages links to /?dang-nhap: open Cài đặt (sign-in) once. Runs after the reset above.
   useEffect(() => { if (OPEN_SIGN_IN) setIsSettingsModalOpen(true); }, []);
+  const sessionLoggerSeen = useEverTrue(isSessionModalOpen);
+  const settingsSeen = useEverTrue(isSettingsModalOpen);
+  useEffect(() => preloadPagesWhenIdle(), []);
   const sessionModalOwner = useRef(activeOwner);
   if (!isSessionModalOpen) sessionModalOwner.current = activeOwner;
 
@@ -441,6 +452,19 @@ export const App: React.FC = () => {
     } catch { return null; }
   };
 
+  // Phiên 5 phút: due trap twins and due words, fixed when it opens; each answer is saved on its card at once.
+  const openTrapSession = () => {
+    const queue = buildSessionQueue(loadMistakes(), getTodayDateString());
+    if (queue.length) setTrapSession(queue);
+  };
+  const handleAnswerTwin = (cardId: string, twinId: string, ok: boolean) => {
+    if (getActiveAccountId() !== activeOwner) throw new Error('Tài khoản đã thay đổi. Hãy mở lại phiên.');
+    const day = getTodayDateString();
+    setMistakes(updateMistakes(current => current.map(m => (m.id === cardId ? answerTwin(m, twinId, ok, day) : m))));
+  };
+  // Twins are written in the background for signed-in accounts while the account is connected.
+  useTwinFiller(signedIn && account.status === 'synced', mistakes);
+
   // Mở phiên ôn: các thẻ được chọn, hoặc mọi thẻ đến hạn (có thể giới hạn số câu cho một phiên ngắn). Danh sách được chốt lúc mở.
   const openReview = (mistakeIds?: string[], limit?: number) => {
     const ids = mistakeIds ? new Set(mistakeIds) : null;
@@ -545,7 +569,9 @@ export const App: React.FC = () => {
   const socCoat = socIdentity(bundle.profile).coat;
   const newBadges = useMemo(() => activeTab === 'awards' ? 0 : unseenTiers(computeTierBadges(badgeValues(bundle, today), loadBest(activeOwner ?? null), computeBadges(bundle, today)), activeOwner ?? null), [bundle, today, activeOwner, activeTab]);
   const startTodayTask = (task: TodayTask) => {
-    if (task.kind === 'REVIEW_WORDS') openWordReview();
+    if (task.kind === 'SESSION') openTrapSession();
+    else if (task.kind === 'FIRST_CAPTURE') openNewMistake();
+    else if (task.kind === 'REVIEW_WORDS') openWordReview();
     else if (task.kind === 'REVIEW_MISTAKES') {
       // The task's count is today's whole batch; cards already reviewed today come off it.
       const { left } = todayReviewPlan(loadMistakes(), today);
@@ -555,7 +581,7 @@ export const App: React.FC = () => {
     else if (task.kind === 'FULL_TEST') openSessionLogger();
   };
   // First-visit page tips wait while anything else holds the screen.
-  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
+  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || trapSession !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
   const guidePage = <GuidePage profile={profile} sessions={sessions} mistakes={mistakes} onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
   const updateProfile = (update: (current: UserProfile) => UserProfile) => {
     saveUserProfile(update(loadUserProfile()));
@@ -615,6 +641,7 @@ export const App: React.FC = () => {
           onUseGuest={() => void account.signOut()}
         />
 
+        <PageSuspense>
         {entryOn ? (
           <FirstVisit
             view={entry === 'demo' ? 'demo' : 'home'}
@@ -778,6 +805,7 @@ export const App: React.FC = () => {
             />
           </main>
         ) : null}
+        </PageSuspense>
 
       </div>
 
@@ -798,9 +826,10 @@ export const App: React.FC = () => {
         />
       )}
 
-      {/* Modals */}
+      {/* Modals: each loads the first time it is needed. */}
+      <QuietSuspense>
       {editingPacing && editingPacing.owner === activeOwner && <PacingResultEditor run={editingPacing.run} owner={editingPacing.owner} onClose={closePacingEditor} onSaved={handleSessionsChangedElsewhere} />}
-      <SessionLoggerModal
+      {sessionLoggerSeen && <SessionLoggerModal
         key={sessionModalOwner.current ?? 'guest'}
         isOpen={isSessionModalOpen}
         onClose={closeSessionLogger}
@@ -812,7 +841,7 @@ export const App: React.FC = () => {
         onAddMistakeForSession={openSessionMistake}
         onSavedFullTest={setSavedTest}
         onOpenExistingSession={openSessionEditor}
-      />
+      />}
       {savedTest && <SessionResultScreen session={savedTest} sessions={sessions} mistakes={mistakes} targetScore={shownGoal(profile) ?? PREVIEW_TARGET}
         onSignIn={isGuest ? () => void account.signInGoogle() : undefined}
         onClose={closeSavedTest} onMarkWrong={() => markSessionWrong(savedTest)}
@@ -829,6 +858,11 @@ export const App: React.FC = () => {
         onNeedInfo={apiAvailable ? handleNeedWordInfo : undefined}
         onDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
 
+      {trapSession && <TrapSession queue={trapSession} onAnswerTwin={handleAnswerTwin} onRateWord={handleRateWord} onClose={() => setTrapSession(null)}
+        onNextTask={task => { setTrapSession(null); startTodayTask(task); }}
+        onGoToday={activeTab === 'dashboard' ? () => setTrapSession(null) : undefined}
+        onWordsDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
+
       {reviewCards && (
         isPhone ? <ReviewModal cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake}
           onReload={id => loadMistakes().find(m => m.id === id && canReview(m))}
@@ -839,7 +873,7 @@ export const App: React.FC = () => {
             onGoToday={activeTab === 'dashboard' ? () => setReviewCards(null) : undefined} />
       )}
 
-      <SettingsModal
+      {settingsSeen && <SettingsModal
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
         profile={profile}
@@ -858,11 +892,12 @@ export const App: React.FC = () => {
         accountPanel={<AccountPanel available={account.available} status={account.status} email={account.email} error={account.error}
           onGoogle={account.signInGoogle} onSendOtp={account.sendOtp} onVerifyOtp={account.verifyOtp}
           onRetry={() => void account.retry()} onSignOut={account.signOut} onDelete={account.deleteAccount} showSignOut={false} />}
-      />
+      />}
 
       {account.pendingTransfer && <TransferChoiceDialog error={account.error} accountHasData={account.pendingTransfer.accountHasData} onChoose={account.chooseTransfer} onSkip={account.signOut} />}
+      </QuietSuspense>
       <ConfirmHost />
-      {account.signOutWarning && <SignOutWarningDialog count={account.signOutWarning.count} userId={account.signOutWarning.userId} onStay={() => account.answerSignOutWarning(false)} onSignOut={() => account.answerSignOutWarning(true)} />}
+      <QuietSuspense>{account.signOutWarning && <SignOutWarningDialog count={account.signOutWarning.count} userId={account.signOutWarning.userId} onStay={() => account.answerSignOutWarning(false)} onSignOut={() => account.answerSignOutWarning(true)} />}</QuietSuspense>
 
 
     </div>
