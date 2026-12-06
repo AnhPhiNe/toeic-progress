@@ -5,10 +5,13 @@
 .pn button, .pn input { font-family: var(--rd-font); }
 .pn-head { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
 .pn-head h1 { font-weight: 900; font-size: 26px; letter-spacing: -.6px; margin-right: auto; }
-.pn-cam { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; border-radius: 99px; padding: 0 15px; cursor: pointer; color: #fff; font-weight: 900; font-size: 14px;
-  background: var(--rd-pink-btn); box-shadow: 0 4px 0 var(--rd-pink-btn-d); }
-.pn-cam:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-pink-btn-d); }
-.pn-cam.is-big { min-height: 54px; padding: 0 26px; font-size: 16.5px; width: 100%; justify-content: center; }
+/* Header "Chụp": secondary (white, pink ink) so the due card's "Ôn N câu" is the one main button. */
+.pn-cam { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 2px solid var(--rd-pink-l); border-radius: 99px; padding: 0 15px; cursor: pointer; color: var(--rd-pink-btn); font-weight: 900; font-size: 14px;
+  background: #fff; box-shadow: 0 4px 0 var(--rd-line); }
+.pn-cam:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-line); }
+/* Empty notebook: "Chụp" is the only action, so it is the pink primary. */
+.pn-cam.is-big { min-height: 54px; padding: 0 26px; font-size: 16.5px; width: 100%; justify-content: center; border: 0; color: #fff; background: var(--rd-pink-btn); box-shadow: 0 4px 0 var(--rd-pink-btn-d); }
+.pn-cam.is-big:active { box-shadow: 0 1px 0 var(--rd-pink-btn-d); }
 .pn button:focus-visible, .pn input:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
 
 .pn-chip { display: inline-block; border-radius: 99px; padding: 2px 9px; font-size: 11.5px; font-weight: 900; line-height: 1.5; white-space: nowrap; }
@@ -20,9 +23,9 @@
 .pn-due p { font-weight: 800; font-size: 12.5px; color: #9a6b76; margin-top: 4px; }
 .pn-due.is-none p { color: #5f7f66; }
 .pn-due__soc { position: absolute; right: -6px; bottom: -12px; pointer-events: none; }
-.pn-go { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; margin-top: 12px; border: 0; border-radius: 99px; padding: 0 20px; cursor: pointer; color: var(--rd-green-soft-ink); font-weight: 900; font-size: 15.5px;
-  background: var(--rd-green-soft-bg); box-shadow: 0 4px 0 var(--rd-green-soft-lip); }
-.pn-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-green-soft-lip); }
+.pn-go { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; margin-top: 12px; border: 0; border-radius: 99px; padding: 0 20px; cursor: pointer; color: #fff; font-weight: 900; font-size: 15.5px;
+  background: var(--rd-pink-btn); box-shadow: 0 4px 0 var(--rd-pink-btn-d); }
+.pn-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-pink-btn-d); }
 
 .pn-pend { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .pn-pend button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; border: 0; border-radius: 16px; padding: 6px 14px; background: #fff4d1; cursor: pointer; text-align: left; font-weight: 800; font-size: 13px; color: #7a5a00; }
