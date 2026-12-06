@@ -51,6 +51,8 @@ test('desktop: "Mở đề cũ" opens the saved test in the editor instead of sa
   const editor = page.getByRole('dialog', { name: 'Sửa kết quả', exact: true });
   await expect(editor).toBeVisible();
   const editMeta = editor.locator('.rdl-meta-bar button');
+  const nameField = editor.locator('#session-test-name');
+  await expect(editMeta.or(nameField).first()).toBeVisible();
   if (await editMeta.isVisible()) await editMeta.click();
   await expect(editor.locator('#session-test-name')).toHaveValue('ETS Dup 04');
   await expect(editor.getByLabel('Điểm Nghe /495')).toHaveValue('495');
