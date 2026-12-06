@@ -33,15 +33,14 @@ def openai_answer(value, usage=(300, 400)):
                                                  "content": [{"type": "output_text", "text": json.dumps(value)}]}]})
 
 
+RIGHTS = {"carefully", "efficiently", "Should", "however", "quickly"}
+
+
 def solve_right(body):
-    """A perfect blind solver: answers each question with the letter of the option the twin marked right."""
+    """A perfect check: marks exactly the option the twin keyed as right."""
     questions = json.loads(body["input"][0]["content"][0]["text"])["questions"]
-    rights = {"carefully", "efficiently", "Should", "however"}
-    letters = []
-    for question in questions:
-        options = question["options"]
-        letters.append(next((letter for letter, option in options.items() if option in rights), "NONE"))
-    return {"answers": letters}
+    return {"questions": [{"fits": [option in RIGHTS for option in question["options"].values()]}
+                          for question in questions]}
 
 
 @pytest.fixture
@@ -128,7 +127,7 @@ def test_ai_off_is_503(api):
 
 
 @pytest.mark.parametrize("change", [
-    {"trap": "OTHER"}, {"trap": "SENTENCE_INSERT"}, {"trap": ""}, {"trap": "NOT_A_TRAP"},
+    {"trap": "OTHER"}, {"trap": "SENTENCE_INSERT"}, {"trap": "CONTEXT_TENSE"}, {"trap": "REFERENCE"}, {"trap": ""}, {"trap": "NOT_A_TRAP"},
     {"part": 7}, {"part": "5"}, {"options": ["a", "b", "c"]}, {"options": ["a", "b", "c", "d", "e"]},
     {"options": ["a", " ", "c", "d"]}, {"options": ["a", "b", "c", "x" * 301]}, {"correctAnswer": "E"},
     {"question": ""}, {"question": "q" * 2001}, {"verdict": "v" * 601}, {"cardId": ""}, {"extra": 1},
@@ -157,20 +156,20 @@ def test_provider_minute_cap_queues_as_ai_busy_before_any_generation(api):
     assert not openai_calls(calls)
 
 
-def test_gate_drops_a_twin_the_blind_solver_answers_differently(api):
-    def solve_first_wrong(body):
-        answers = solve_right(body)["answers"]
-        answers[0] = next(letter for letter in "ABCD" if letter != answers[0])
-        return {"answers": answers}
+def test_gate_drops_a_twin_where_another_option_also_fits(api):
+    def first_ambiguous(body):
+        checked = solve_right(body)
+        checked["questions"][0]["fits"] = [True, True, True, True]
+        return checked
 
-    client, calls = api(solve=solve_first_wrong)
+    client, calls = api(solve=first_ambiguous)
     with client:
         twins = client.post("/api/v1/ai/twins", json=BODY).json()["twins"]
     assert [twin["sentence"] for twin in twins] == [TWIN_2["sentence"]]
 
 
-def test_gate_drops_ambiguous_twins_and_does_not_cache_an_empty_result(api):
-    client, calls = api(solve=lambda body: {"answers": ["NONE", "NONE"]})
+def test_gate_drops_twins_where_no_option_fits_and_does_not_cache_an_empty_result(api):
+    client, calls = api(solve=lambda body: {"questions": [{"fits": [False] * 4}, {"fits": [False] * 4}]})
     with client:
         assert client.post("/api/v1/ai/twins", json=BODY).json() == {"twins": []}
         assert client.post("/api/v1/ai/twins", json=BODY).json() == {"twins": []}
@@ -186,7 +185,6 @@ def test_gate_drops_ambiguous_twins_and_does_not_cache_an_empty_result(api):
     {**TWIN_1, "why": ""},
     {**TWIN_1, "options": ["careful", "carefully", "care"]},
     {**TWIN_1, "sentence": "The marketing team responded _____ to the customer complaint about the late shipment."},
-    {**TWIN_1, "options": ["quick", "quickly", "quickness", "quicker"]},             # the original's options again
 ])
 def test_gate_drops_broken_or_too_similar_twins_without_verifying_them(api, broken):
     client, calls = api(twins=(broken, TWIN_2))
@@ -195,6 +193,23 @@ def test_gate_drops_broken_or_too_similar_twins_without_verifying_them(api, brok
     assert [twin["sentence"] for twin in twins] == [TWIN_2["sentence"]]
     check = [body for _, _, body in openai_calls(calls) if body["text"]["format"]["name"] == "trap_twins_check"]
     assert len(json.loads(check[0]["input"][0]["content"][0]["text"])["questions"]) == 1
+
+
+def test_a_twin_may_reuse_the_original_option_set(api):
+    # Closed-class traps (pronouns, prepositions, inversions) have few natural sets; the dev eval showed these twins
+    # were all correct, so the old "same options" rule only threw good items away.
+    client, calls = api(twins=({**TWIN_1, "options": BODY["options"], "answer": "B"}, TWIN_2))
+    with client:
+        twins = client.post("/api/v1/ai/twins", json=BODY).json()["twins"]
+    assert len(twins) == 2
+
+
+def test_only_key_fits_needs_exactly_the_keyed_option():
+    assert service.only_key_fits({"fits": [False, True, False, False]}, "B")
+    assert not service.only_key_fits({"fits": [True, True, False, False]}, "B")
+    assert not service.only_key_fits({"fits": [True, False, False, False]}, "B")
+    assert not service.only_key_fits({"fits": [False, True]}, "B")
+    assert not service.only_key_fits({"fits": "yes"}, "B")
 
 
 def test_no_verification_call_when_nothing_survives_the_local_checks(api):
@@ -221,7 +236,7 @@ def test_shape_normalizes_blanks_and_shuffle_keeps_the_right_option():
 
 
 def test_trap_hints_cover_every_twin_trap():
-    assert set(service.TRAP_HINTS) == set(service.TWIN_TRAPS)
+    assert set(service.TWIN_TRAPS) <= set(service.TRAP_HINTS)
 
 
 # Sync: the twins stored on a card.

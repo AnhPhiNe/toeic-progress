@@ -1,0 +1,2105 @@
+{
+ "about": "Authored Part 5/6-style seed questions for the trap-twin eval. Written for this eval, not ETS items and not learner data. One correct option each. dev = for prompt tuning only; test = run once, the reported numbers come from it.",
+ "seeds": [
+  {
+   "id": "d01",
+   "split": "dev",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "The new software allows staff to complete reports more _____.",
+   "options": [
+    "efficient",
+    "efficiently",
+    "efficiency",
+    "efficiencies"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d02",
+   "split": "dev",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "Ms. Park _____ the quarterly budget to the board next Monday.",
+   "options": [
+    "presented",
+    "has presented",
+    "will present",
+    "was presenting"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "d03",
+   "split": "dev",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "All visitors _____ to sign in at the front desk upon arrival.",
+   "options": [
+    "require",
+    "are required",
+    "requiring",
+    "have required"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d04",
+   "split": "dev",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "The manager decided _____ the meeting until next week.",
+   "options": [
+    "postpone",
+    "postponing",
+    "to postpone",
+    "postponed"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "d05",
+   "split": "dev",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "The list of approved vendors _____ updated every quarter.",
+   "options": [
+    "is",
+    "are",
+    "were",
+    "have been"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "d06",
+   "split": "dev",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "Mr. Chen prepared the presentation slides by _____.",
+   "options": [
+    "he",
+    "him",
+    "his",
+    "himself"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "d07",
+   "split": "dev",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "Employees _____ badges have expired should contact security.",
+   "options": [
+    "who",
+    "whom",
+    "whose",
+    "which"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "d08",
+   "split": "dev",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "_____ the heavy rain, the outdoor event went ahead as planned.",
+   "options": [
+    "Although",
+    "Despite",
+    "Even though",
+    "Whereas"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d09",
+   "split": "dev",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "The supplier raised its prices; _____, we have started looking for alternatives.",
+   "options": [
+    "consequently",
+    "nevertheless",
+    "similarly",
+    "likewise"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "d10",
+   "split": "dev",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "Applications must be submitted _____ 5 P.M. on Friday.",
+   "options": [
+    "by",
+    "until",
+    "since",
+    "during"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "d11",
+   "split": "dev",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "This year's sales figures are _____ than last year's.",
+   "options": [
+    "high",
+    "higher",
+    "highest",
+    "highly"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d12",
+   "split": "dev",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "_____ employee must complete the safety training by March.",
+   "options": [
+    "All",
+    "Every",
+    "Many",
+    "Several"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d13",
+   "split": "dev",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "The position requires both technical skills _____ strong communication abilities.",
+   "options": [
+    "or",
+    "nor",
+    "and",
+    "but"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "d14",
+   "split": "dev",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "_____ you need further assistance, please contact our help desk.",
+   "options": [
+    "Should",
+    "Would",
+    "Had",
+    "Were"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "d15",
+   "split": "dev",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "The hotel offers a complimentary shuttle _____ to the airport every hour.",
+   "options": [
+    "service",
+    "treatment",
+    "attention",
+    "operation"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "d16",
+   "split": "dev",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "All contractors must comply _____ the new safety regulations.",
+   "options": [
+    "to",
+    "with",
+    "for",
+    "on"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d17",
+   "split": "dev",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "The company plans to _____ prices by five percent next quarter.",
+   "options": [
+    "rise",
+    "raise",
+    "arise",
+    "rose"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d18",
+   "split": "dev",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "Our new branch opened last March. Since then, it _____ more than 2,000 customers.",
+   "options": [
+    "serves",
+    "served",
+    "has served",
+    "will serve"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "d19",
+   "split": "dev",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "Several clients reported problems with the online payment form. _____ issues will be fixed in tomorrow's update.",
+   "options": [
+    "This",
+    "These",
+    "It",
+    "That"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "d20",
+   "split": "dev",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "The marketing team conducted a thorough _____ of customer feedback.",
+   "options": [
+    "analyze",
+    "analytical",
+    "analysis",
+    "analytically"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t001",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "Please read the instructions _____ before operating the machine.",
+   "options": [
+    "careful",
+    "carefully",
+    "care",
+    "carefulness"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t002",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "The board was impressed by the _____ of the new design.",
+   "options": [
+    "originally",
+    "original",
+    "originality",
+    "originate"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t003",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "Ms. Lopez is _____ for coordinating the annual conference.",
+   "options": [
+    "responsible",
+    "responsibly",
+    "responsibility",
+    "responsibilities"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t004",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "Customer satisfaction has improved _____ since the new policy was introduced.",
+   "options": [
+    "significant",
+    "significance",
+    "signify",
+    "significantly"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t005",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "The company will _____ its operations to three new countries.",
+   "options": [
+    "expansion",
+    "expand",
+    "expansive",
+    "expansively"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t006",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "Our team received a _____ response from the client.",
+   "options": [
+    "positively",
+    "positivity",
+    "positive",
+    "positiveness"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t007",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_FORM",
+   "question": "The seminar provides _____ advice for small business owners.",
+   "options": [
+    "practice",
+    "practically",
+    "practical",
+    "practicality"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t008",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "The shipment _____ yesterday afternoon.",
+   "options": [
+    "arrives",
+    "arrived",
+    "will arrive",
+    "has arrived"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t009",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "By the end of this year, the firm _____ 50 new stores.",
+   "options": [
+    "opens",
+    "opened",
+    "will have opened",
+    "has opened"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t010",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "Mr. Ito _____ at the company for over ten years now.",
+   "options": [
+    "works",
+    "worked",
+    "has worked",
+    "will work"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t011",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "When the client called, the manager _____ a meeting with the staff.",
+   "options": [
+    "leads",
+    "was leading",
+    "has led",
+    "will lead"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t012",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "The museum _____ its new exhibit to the public next month.",
+   "options": [
+    "opened",
+    "has opened",
+    "will open",
+    "was opening"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t013",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "Every Monday, the team _____ a short meeting to review weekly goals.",
+   "options": [
+    "holds",
+    "held",
+    "is held",
+    "will have held"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t014",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_TENSE",
+   "question": "The workers _____ the renovation before the guests arrived last night.",
+   "options": [
+    "finish",
+    "had finished",
+    "will finish",
+    "are finishing"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t015",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "The annual report _____ by the finance department last week.",
+   "options": [
+    "prepared",
+    "was prepared",
+    "has prepared",
+    "preparing"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t016",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "The new policy _____ all employees to work from home on Fridays.",
+   "options": [
+    "allows",
+    "is allowed",
+    "was allowed",
+    "being allowed"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t017",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "Refunds will _____ within five business days.",
+   "options": [
+    "process",
+    "processing",
+    "be processed",
+    "have processed"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t018",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "The conference room _____ for the client meeting at 2 P.M.",
+   "options": [
+    "has reserved",
+    "has been reserved",
+    "reserving",
+    "reserves"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t019",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "Our technicians _____ the equipment every six months.",
+   "options": [
+    "inspect",
+    "are inspected",
+    "inspected by",
+    "being inspected"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t020",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "The winners of the design contest _____ at the ceremony tomorrow.",
+   "options": [
+    "will announce",
+    "will be announced",
+    "announced",
+    "are announcing"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t021",
+   "split": "test",
+   "part": 5,
+   "trap": "VOICE",
+   "question": "Ms. Diaz _____ to lead the new project team.",
+   "options": [
+    "has chosen",
+    "chose",
+    "has been chosen",
+    "choosing"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t022",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "We look forward to _____ with you on this project.",
+   "options": [
+    "work",
+    "working",
+    "worked",
+    "be worked"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t023",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "The manager asked the staff _____ their timesheets by Friday.",
+   "options": [
+    "submit",
+    "submitting",
+    "to submit",
+    "submitted"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t024",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "Visitors are not allowed _____ photographs inside the gallery.",
+   "options": [
+    "take",
+    "taking",
+    "to take",
+    "taken"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t025",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "The company avoided _____ any employees during the downturn.",
+   "options": [
+    "to lay off",
+    "laying off",
+    "lay off",
+    "laid off"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t026",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "Ms. Kim had her assistant _____ the travel arrangements.",
+   "options": [
+    "make",
+    "to make",
+    "making",
+    "made"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t027",
+   "split": "test",
+   "part": 5,
+   "trap": "VERB_FORM",
+   "question": "The documents _____ by the legal team must be signed today.",
+   "options": [
+    "review",
+    "reviewing",
+    "reviewed",
+    "to review"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t028",
+   "split": "test",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "Each of the applicants _____ an interview next week.",
+   "options": [
+    "have",
+    "has",
+    "are having",
+    "were"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t029",
+   "split": "test",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "The members of the committee _____ to meet on Thursday.",
+   "options": [
+    "plans",
+    "plan",
+    "is planning",
+    "has planned"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t030",
+   "split": "test",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "Neither the manager nor the assistants _____ available today.",
+   "options": [
+    "is",
+    "are",
+    "was",
+    "has been"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t031",
+   "split": "test",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "The number of online orders _____ increased sharply this month.",
+   "options": [
+    "has",
+    "have",
+    "are",
+    "were"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t032",
+   "split": "test",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "The results of the customer survey _____ surprising to the marketing team.",
+   "options": [
+    "was",
+    "is",
+    "were",
+    "has been"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t033",
+   "split": "test",
+   "part": 5,
+   "trap": "AGREEMENT",
+   "question": "Everyone in the sales department _____ a bonus this year.",
+   "options": [
+    "receive",
+    "are receiving",
+    "have received",
+    "receives"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t034",
+   "split": "test",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "Ms. Ruiz asked that all reports be sent directly to _____.",
+   "options": [
+    "she",
+    "her",
+    "hers",
+    "herself"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t035",
+   "split": "test",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "The clients reviewed the contract and signed _____ immediately.",
+   "options": [
+    "it",
+    "its",
+    "itself",
+    "they"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t036",
+   "split": "test",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "Our company and _____ partners will attend the trade fair.",
+   "options": [
+    "it",
+    "its",
+    "it's",
+    "itself"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t037",
+   "split": "test",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "Mr. Lee and I will present the proposal _____.",
+   "options": [
+    "ourselves",
+    "myself",
+    "themselves",
+    "us"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t038",
+   "split": "test",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "Employees should keep _____ passwords confidential.",
+   "options": [
+    "they",
+    "them",
+    "their",
+    "theirs"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t039",
+   "split": "test",
+   "part": 5,
+   "trap": "PRONOUN",
+   "question": "The design you submitted is better than _____.",
+   "options": [
+    "we",
+    "our",
+    "ours",
+    "ourselves"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t040",
+   "split": "test",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "The candidate _____ we interviewed yesterday has accepted the offer.",
+   "options": [
+    "whom",
+    "whose",
+    "which",
+    "what"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t041",
+   "split": "test",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "The office building, _____ was built in 1990, will be renovated.",
+   "options": [
+    "who",
+    "which",
+    "that",
+    "where"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t042",
+   "split": "test",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "This is the hotel _____ the conference will be held.",
+   "options": [
+    "which",
+    "who",
+    "where",
+    "whose"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t043",
+   "split": "test",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "Customers _____ orders exceed $100 receive free shipping.",
+   "options": [
+    "who",
+    "whose",
+    "which",
+    "whom"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t044",
+   "split": "test",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "The report _____ you requested is on your desk.",
+   "options": [
+    "who",
+    "whom",
+    "what",
+    "that"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t045",
+   "split": "test",
+   "part": 5,
+   "trap": "RELATIVE",
+   "question": "Ms. Tan, _____ joined the firm in May, manages the Asian accounts.",
+   "options": [
+    "who",
+    "whom",
+    "which",
+    "whose"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t046",
+   "split": "test",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "_____ the price increase, sales remained strong.",
+   "options": [
+    "Although",
+    "In spite of",
+    "Even though",
+    "While"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t047",
+   "split": "test",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "_____ the store was crowded, the staff stayed calm.",
+   "options": [
+    "Despite",
+    "Because of",
+    "Although",
+    "Regardless of"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t048",
+   "split": "test",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "The flight was delayed _____ bad weather.",
+   "options": [
+    "because",
+    "because of",
+    "since",
+    "as"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t049",
+   "split": "test",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "The meeting was canceled _____ the manager was ill.",
+   "options": [
+    "due to",
+    "because of",
+    "because",
+    "owing to"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t050",
+   "split": "test",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "_____ his lack of experience, Mr. Ford was hired for the role.",
+   "options": [
+    "Though",
+    "Notwithstanding",
+    "Even if",
+    "Whereas"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t051",
+   "split": "test",
+   "part": 5,
+   "trap": "CONJ_VS_PREP",
+   "question": "Please keep your receipt _____ you need to return the item.",
+   "options": [
+    "in case",
+    "in case of",
+    "because of",
+    "despite"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t052",
+   "split": "test",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "The product launch was successful; _____, the team will receive a bonus.",
+   "options": [
+    "however",
+    "therefore",
+    "otherwise",
+    "instead"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t053",
+   "split": "test",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "The hotel is close to the station. _____, it offers free parking.",
+   "options": [
+    "In addition",
+    "As a result",
+    "Nevertheless",
+    "Otherwise"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t054",
+   "split": "test",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "Please confirm your booking by Friday; _____, your reservation will be canceled.",
+   "options": [
+    "moreover",
+    "otherwise",
+    "therefore",
+    "likewise"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t055",
+   "split": "test",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "Sales rose in Asia. _____, they fell sharply in Europe.",
+   "options": [
+    "In contrast",
+    "Similarly",
+    "Therefore",
+    "Furthermore"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t056",
+   "split": "test",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "The software is expensive. _____, many firms buy it because it saves time.",
+   "options": [
+    "Consequently",
+    "Similarly",
+    "For example",
+    "Nevertheless"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t057",
+   "split": "test",
+   "part": 5,
+   "trap": "LINKER_MEANING",
+   "question": "Prepare the slides first. _____, send the agenda to all participants.",
+   "options": [
+    "Afterward",
+    "Instead",
+    "However",
+    "Otherwise"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t058",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "The store is open _____ 9 A.M. to 6 P.M.",
+   "options": [
+    "at",
+    "from",
+    "since",
+    "between"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t059",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "The training session will take place _____ Tuesday morning.",
+   "options": [
+    "in",
+    "at",
+    "on",
+    "by"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t060",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "Mr. Wu has worked here _____ 2019.",
+   "options": [
+    "for",
+    "since",
+    "during",
+    "within"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t061",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "The package should arrive _____ three business days.",
+   "options": [
+    "within",
+    "during",
+    "among",
+    "between"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t062",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "Our headquarters is located _____ the third floor.",
+   "options": [
+    "in",
+    "at",
+    "on",
+    "over"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t063",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "Please remain seated _____ the presentation.",
+   "options": [
+    "while",
+    "during",
+    "within",
+    "since"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t064",
+   "split": "test",
+   "part": 5,
+   "trap": "PREPOSITION",
+   "question": "The office will be closed _____ December 24 and January 2.",
+   "options": [
+    "from",
+    "among",
+    "between",
+    "through"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t065",
+   "split": "test",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "This is the _____ hotel in the city.",
+   "options": [
+    "expensive",
+    "more expensive",
+    "most expensive",
+    "expensively"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t066",
+   "split": "test",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "The new printer works _____ than the old one.",
+   "options": [
+    "fast",
+    "faster",
+    "fastest",
+    "most fast"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t067",
+   "split": "test",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "Our prices are as _____ as those of our competitors.",
+   "options": [
+    "low",
+    "lower",
+    "lowest",
+    "the lowest"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t068",
+   "split": "test",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "Of the three proposals, Ms. Ali's was the _____.",
+   "options": [
+    "good",
+    "better",
+    "well",
+    "best"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t069",
+   "split": "test",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "The second quarter was _____ more profitable than the first.",
+   "options": [
+    "very",
+    "much",
+    "most",
+    "so"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t070",
+   "split": "test",
+   "part": 5,
+   "trap": "COMPARISON",
+   "question": "The more customers we serve, the _____ our revenue grows.",
+   "options": [
+    "faster",
+    "fast",
+    "fastest",
+    "more fast"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t071",
+   "split": "test",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "There is _____ information about the event on our website.",
+   "options": [
+    "many",
+    "a few",
+    "a lot of",
+    "several"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t072",
+   "split": "test",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "_____ of the employees attended the workshop.",
+   "options": [
+    "Every",
+    "Each",
+    "Much",
+    "Little"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t073",
+   "split": "test",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "We received very _____ complaints last month.",
+   "options": [
+    "few",
+    "little",
+    "much",
+    "less"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t074",
+   "split": "test",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "The manager spent too _____ time on minor details.",
+   "options": [
+    "many",
+    "few",
+    "much",
+    "several"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t075",
+   "split": "test",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "Please use the _____ entrance while the main door is repaired.",
+   "options": [
+    "other",
+    "another",
+    "others",
+    "the others"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t076",
+   "split": "test",
+   "part": 5,
+   "trap": "QUANTIFIER",
+   "question": "_____ printer on this floor needs new toner.",
+   "options": [
+    "All",
+    "Few",
+    "Both",
+    "Every"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t077",
+   "split": "test",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "Applicants may submit their forms either online _____ by mail.",
+   "options": [
+    "and",
+    "or",
+    "nor",
+    "but"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t078",
+   "split": "test",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "The new chairs are not only comfortable _____ affordable.",
+   "options": [
+    "but also",
+    "and also",
+    "or else",
+    "as well"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t079",
+   "split": "test",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "Neither the manager _____ her assistant attended the meeting.",
+   "options": [
+    "or",
+    "and",
+    "nor",
+    "but"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t080",
+   "split": "test",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "The job involves planning events, managing budgets, and _____ with clients.",
+   "options": [
+    "communicate",
+    "communicating",
+    "communicated",
+    "communication"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t081",
+   "split": "test",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "Both the CEO _____ the CFO will speak at the event.",
+   "options": [
+    "or",
+    "nor",
+    "but",
+    "and"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t082",
+   "split": "test",
+   "part": 5,
+   "trap": "PAIRED_PARALLEL",
+   "question": "The training was informative, practical, and _____.",
+   "options": [
+    "enjoy",
+    "enjoyable",
+    "enjoyably",
+    "enjoyment"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t083",
+   "split": "test",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "If the shipment _____ late, we will contact the supplier.",
+   "options": [
+    "arrives",
+    "will arrive",
+    "arrived",
+    "had arrived"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t084",
+   "split": "test",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "_____ we known about the delay, we would have rescheduled.",
+   "options": [
+    "If",
+    "Had",
+    "Should",
+    "Were"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t085",
+   "split": "test",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "If I _____ you, I would accept the offer.",
+   "options": [
+    "am",
+    "was being",
+    "were",
+    "had been"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t086",
+   "split": "test",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "_____ the meeting run late, dinner will be served in the lounge.",
+   "options": [
+    "If",
+    "Should",
+    "Had",
+    "Unless"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t087",
+   "split": "test",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "The director insists that every employee _____ the safety course.",
+   "options": [
+    "completes",
+    "complete",
+    "completed",
+    "completing"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t088",
+   "split": "test",
+   "part": 5,
+   "trap": "CONDITIONAL_INVERSION",
+   "question": "If the company had invested earlier, it _____ more profit now.",
+   "options": [
+    "would make",
+    "will make",
+    "makes",
+    "has made"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t089",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "The company will _____ a new manager for the Tokyo office.",
+   "options": [
+    "appoint",
+    "appeal",
+    "apply",
+    "approve"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t090",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "Please keep your receipt as _____ of purchase.",
+   "options": [
+    "result",
+    "proof",
+    "sign",
+    "mark"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t091",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "The hotel received excellent _____ from guests on travel websites.",
+   "options": [
+    "reviews",
+    "views",
+    "revisions",
+    "visits"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t092",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "The CEO will _____ the keynote speech at the conference.",
+   "options": [
+    "send",
+    "carry",
+    "deliver",
+    "bring"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t093",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "Due to high _____, the concert tickets sold out in an hour.",
+   "options": [
+    "request",
+    "order",
+    "need",
+    "demand"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t094",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "All employees are _____ to a 30-minute lunch break.",
+   "options": [
+    "qualified",
+    "entitled",
+    "enabled",
+    "permitted"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t095",
+   "split": "test",
+   "part": 5,
+   "trap": "WORD_MEANING",
+   "question": "The manager asked us to _____ the budget before the meeting.",
+   "options": [
+    "review",
+    "remind",
+    "refer",
+    "rely"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t096",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "Ms. Hall is in charge _____ the marketing campaign.",
+   "options": [
+    "for",
+    "of",
+    "with",
+    "on"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t097",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "All staff are required to take part _____ the fire drill.",
+   "options": [
+    "on",
+    "at",
+    "in",
+    "of"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t098",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "The company has decided to _____ advantage of the new tax incentives.",
+   "options": [
+    "make",
+    "do",
+    "take",
+    "have"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t099",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "Please _____ a decision by the end of the week.",
+   "options": [
+    "do",
+    "make",
+    "give",
+    "put"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t100",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "The success of the project depends _____ teamwork.",
+   "options": [
+    "of",
+    "at",
+    "on",
+    "for"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t101",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "Mr. Owen will be responsible _____ training new staff.",
+   "options": [
+    "for",
+    "of",
+    "to",
+    "with"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t102",
+   "split": "test",
+   "part": 5,
+   "trap": "COLLOCATION",
+   "question": "The new policy will come into _____ on January 1.",
+   "options": [
+    "force",
+    "power",
+    "strength",
+    "control"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t103",
+   "split": "test",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "The new rules will _____ all departments.",
+   "options": [
+    "affect",
+    "effect",
+    "effective",
+    "affection"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t104",
+   "split": "test",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "The company will _____ a new hiring policy next year.",
+   "options": [
+    "adapt",
+    "adopt",
+    "adept",
+    "adopted"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t105",
+   "split": "test",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "The manager gave us some useful _____ on the presentation.",
+   "options": [
+    "advise",
+    "advice",
+    "advices",
+    "advised"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t106",
+   "split": "test",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "Profits _____ sharply in the last quarter.",
+   "options": [
+    "raised",
+    "rose",
+    "arose",
+    "aroused"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t107",
+   "split": "test",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "Please make sure the information is _____ before sending the report.",
+   "options": [
+    "accurate",
+    "accused",
+    "acute",
+    "accustomed"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t108",
+   "split": "test",
+   "part": 5,
+   "trap": "LOOKALIKE",
+   "question": "The new procedure will _____ the time needed to process orders.",
+   "options": [
+    "lesson",
+    "lessen",
+    "listen",
+    "loosen"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t109",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "The company moved to a larger office last year. At that time, it _____ about 50 employees.",
+   "options": [
+    "has",
+    "had",
+    "will have",
+    "has had"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t110",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "We are pleased to announce a new partnership. Starting next month, our customers _____ discounts at all partner stores.",
+   "options": [
+    "received",
+    "have received",
+    "will receive",
+    "were receiving"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t111",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "Ms. Novak joined the team in 2018. Since then, she _____ three major projects.",
+   "options": [
+    "leads",
+    "led",
+    "has led",
+    "will lead"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t112",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "The workshop ended an hour ago. The participants _____ their feedback forms already.",
+   "options": [
+    "have submitted",
+    "submit",
+    "will submit",
+    "are submitting"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t113",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "Our website is currently down for maintenance. Technicians _____ to restore the service right now.",
+   "options": [
+    "worked",
+    "work",
+    "have worked",
+    "are working"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t114",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "Last Friday, the board met to discuss the merger. After a long debate, it _____ the proposal.",
+   "options": [
+    "approves",
+    "approved",
+    "will approve",
+    "has approved"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t115",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "The new laptops arrived this morning. _____ will be distributed to staff on Monday.",
+   "options": [
+    "It",
+    "They",
+    "This",
+    "Its"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t116",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "Our customer survey showed strong interest in evening classes. _____ result surprised the management team.",
+   "options": [
+    "These",
+    "Those",
+    "They",
+    "This"
+   ],
+   "answer": "D"
+  },
+  {
+   "id": "t117",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "The hotel offers a shuttle bus to the airport. _____ service is free for all guests.",
+   "options": [
+    "This",
+    "These",
+    "Those",
+    "They"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t118",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "Several employees suggested longer lunch breaks. Management will consider _____ suggestions next week.",
+   "options": [
+    "this",
+    "that",
+    "these",
+    "it"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t119",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "The printer on the second floor is broken. Please do not use _____ until it is repaired.",
+   "options": [
+    "them",
+    "it",
+    "its",
+    "those"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t120",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "Ms. Grant and Mr. Holt organized the event. _____ efforts were praised by the director.",
+   "options": [
+    "Their",
+    "His",
+    "Her",
+    "Its"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t121",
+   "split": "test",
+   "part": 6,
+   "trap": "WORD_FORM",
+   "question": "To all staff: The cafeteria on the ground floor will close for renovation from May 3 to May 17. During this period, employees may use the break room on the fourth floor. We apologize for any inconvenience and appreciate your _____ while the work is completed. Facilities Management",
+   "options": [
+    "patient",
+    "patiently",
+    "patience",
+    "patients"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t122",
+   "split": "test",
+   "part": 6,
+   "trap": "WORD_FORM",
+   "question": "Dear Mr. Alvarez, Thank you for your order of 200 office chairs. Unfortunately, the model you selected is _____ unavailable from our supplier. We expect new stock to arrive in two weeks. Please let us know whether you would like to wait or choose a different model.",
+   "options": [
+    "temporary",
+    "temporarily",
+    "temporariness",
+    "temporaries"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t123",
+   "split": "test",
+   "part": 6,
+   "trap": "CONTEXT_TENSE",
+   "question": "Greenfield Bank is updating its mobile app. Last week, we added a feature that lets customers pay bills with one tap. Next month, the app _____ customers to open savings accounts online. Watch for an announcement in your inbox.",
+   "options": [
+    "allowed",
+    "has allowed",
+    "will allow",
+    "was allowing"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t124",
+   "split": "test",
+   "part": 6,
+   "trap": "VERB_TENSE",
+   "question": "Notice to tenants: The water supply to the building was shut off this morning for pipe repairs. The plumbers _____ on the third floor at the moment, and service should return by 4 P.M. Thank you for your patience.",
+   "options": [
+    "worked",
+    "are working",
+    "have worked",
+    "will have worked"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t125",
+   "split": "test",
+   "part": 6,
+   "trap": "LINKER_MEANING",
+   "question": "Thank you for attending our product launch. We hope you enjoyed the presentation. Our sales team will contact you next week with pricing details. _____, you can visit our website to request a free sample.",
+   "options": [
+    "In the meantime",
+    "As a result",
+    "Nevertheless",
+    "Otherwise"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t126",
+   "split": "test",
+   "part": 6,
+   "trap": "LINKER_MEANING",
+   "question": "Rexon Logistics has opened a new warehouse in Dalton. The facility is twice the size of our previous site. _____, we can now store more inventory and ship orders faster to customers in the region.",
+   "options": [
+    "However",
+    "Instead",
+    "As a result",
+    "On the other hand"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t127",
+   "split": "test",
+   "part": 6,
+   "trap": "REFERENCE",
+   "question": "Dear volunteers, The city marathon will take place on Sunday, June 9. We need help at the water stations along the route. _____ positions require a three-hour commitment, from 7 A.M. to 10 A.M. Please reply to this e-mail if you are available.",
+   "options": [
+    "This",
+    "These",
+    "It",
+    "That"
+   ],
+   "answer": "B"
+  },
+  {
+   "id": "t128",
+   "split": "test",
+   "part": 6,
+   "trap": "PREPOSITION",
+   "question": "Attention, conference attendees: The keynote speech has been moved to the Grand Ballroom. It will begin _____ 9:30 A.M. instead of 9:00 A.M. Coffee will be served in the lobby before the session.",
+   "options": [
+    "on",
+    "in",
+    "at",
+    "by"
+   ],
+   "answer": "C"
+  },
+  {
+   "id": "t129",
+   "split": "test",
+   "part": 6,
+   "trap": "WORD_MEANING",
+   "question": "Dear Ms. Cho, We are pleased to inform you that your proposal for the community garden has been approved. The city council was impressed by the plan's low cost and clear schedule. Funding will be _____ to your organization by the end of the month.",
+   "options": [
+    "released",
+    "relieved",
+    "retained",
+    "resigned"
+   ],
+   "answer": "A"
+  },
+  {
+   "id": "t130",
+   "split": "test",
+   "part": 6,
+   "trap": "VOICE",
+   "question": "Brightway Hotels is proud to announce the opening of its newest location in Lakeview. The hotel _____ by a local architecture firm and features a rooftop garden and 120 guest rooms. Reservations can be made on our website.",
+   "options": [
+    "designed",
+    "was designed",
+    "has designed",
+    "designing"
+   ],
+   "answer": "B"
+  }
+ ]
+}

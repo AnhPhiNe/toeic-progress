@@ -17,7 +17,8 @@ export const MAX_TWIN_STAGE = 10;
 /** Right answers in a row, on different twins of one trap, that clear it ("gỡ xong"). */
 export const TRAP_CLEAR_STREAK = 3;
 /** Traps the server refuses: a same-trap question makes no sense there. */
-export const NO_TWIN_TRAPS: readonly string[] = ['OTHER', 'SENTENCE_INSERT'];
+// Lead-in traps stay off until they pass the eval (docs/TWINS_EVAL.md); keep in step with backend NO_TWIN_TRAPS.
+export const NO_TWIN_TRAPS: readonly string[] = ['OTHER', 'SENTENCE_INSERT', 'CONTEXT_TENSE', 'REFERENCE'];
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 type Letter = typeof LETTERS[number];
 

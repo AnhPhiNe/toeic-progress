@@ -12,8 +12,10 @@ describe('twin requests', () => {
       options: ['install', 'installs', 'installation', 'installed'], correctAnswer: 'C', verdict: 'Sau mạo từ cần danh từ.' });
   });
 
-  it('never asks for OTHER, SENTENCE_INSERT, Part 7, three options or an unknown answer', () => {
+  it('never asks for OTHER, SENTENCE_INSERT, the lead-in traps, Part 7, three options or an unknown answer', () => {
     expect(twinRequest(trapCard('a', {}, 'OTHER'))).toBeNull();
+    expect(twinRequest(trapCard('a', { part: 6 }, 'CONTEXT_TENSE'))).toBeNull();
+    expect(twinRequest(trapCard('a', { part: 6 }, 'REFERENCE'))).toBeNull();
     expect(twinRequest(trapCard('a', {}, 'SENTENCE_INSERT'))).toBeNull();
     expect(twinRequest(trapCard('a', { part: 7 }))).toBeNull();
     expect(twinRequest(trapCard('a', { options: ['(A) a', '(B) b', '(C) c'] }))).toBeNull();

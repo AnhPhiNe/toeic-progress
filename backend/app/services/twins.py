@@ -1,8 +1,8 @@
 """Trap twins ("câu tương tự theo bẫy"): two NEW Part 5-style questions that test the same trap as a saved mistake.
 
-TOEIC never repeats a question, but it repeats traps. One call writes two twins; a second, blind call solves them
-(sentence + options only) and any twin whose solved letter differs from the written answer is dropped, together with
-twins that break the shape rules or stay too close to the original. Not charged as a Sóc use: the route bounds it by
+TOEIC never repeats a question, but it repeats traps. One call writes two twins; a second, blind call marks every
+option that fits (sentence + options only) and a twin is kept only when exactly its keyed option fits. Twins that break
+the shape rules or stay too close to the original are dropped before that. Not charged as a Sóc use: the route bounds it by
 the per-account AI minute limit and the provider budget, like the word card "Xem thêm".
 """
 import json
@@ -22,7 +22,9 @@ WHY_MAX = 300
 # Overlap of content words (Jaccard) at or above this is a paraphrase, not a new question.
 SIMILAR = 0.5
 # A same-trap twin makes no sense for these: "other" has no shared trap, and a sentence-insert needs a passage.
-NO_TWIN_TRAPS = ("OTHER", "SENTENCE_INSERT")
+# The two lead-in traps are off until they pass the eval: on the 2026-12-06 test set only 16/24 of their twins were
+# correct (the blank sentence gave the answer away, or two options fitted), against 96% for Part 5 (docs/TWINS_EVAL.md).
+NO_TWIN_TRAPS = ("OTHER", "SENTENCE_INSERT", "CONTEXT_TENSE", "REFERENCE")
 TWIN_TRAPS = tuple(code for code in TRAP_CODES if code not in NO_TWIN_TRAPS)
 CACHE_SIZE = 500
 _cache: "OrderedDict[str, list[dict]]" = OrderedDict()
@@ -58,6 +60,13 @@ TRAP_HINTS = {
                  "sentence with the blank, and what it mentions decides.",
 }
 
+# One definition of "correct", shared word for word by the writer, the check and the eval judge.
+TOEIC_STANDARD = """An option is CORRECT only if the official TOEIC answer key would accept it: formal written English
+in a business / workplace setting, judged on grammar (word form, tense, verb form, agreement, pronoun, clause
+structure), vocabulary (word meaning, fixed collocations) and meaning in context (logic of the sentence and of any
+lead-in sentence). Spoken or casual usage, regional or dialect usage, and strained readings that need extra context
+do NOT make an option correct. The wrong options must be clearly wrong by this standard."""
+
 PROMPT = """You write TOEIC Reading practice items for Vietnamese learners.
 Input: one Part 5/6 question the learner got wrong (sentence with a blank, 4 options, correct letter), its trap code,
 the trap description and, if given, a short Vietnamese note on why it was wrong.
@@ -68,16 +77,21 @@ Rules for each twin:
   at most 250 characters in total). NEW content: a different topic, different nouns and verbs and a different
   structure from the original; never a paraphrase of it. The two twins differ from each other too.
 - options: 4 short options (at most 4 words each), all different. The 3 wrong options must embody the SAME trap as
-  the original question (see the trap description), not random words. Exactly one option is grammatically and
-  logically correct; the other three must be clearly wrong in this sentence.
+  the original question (see the trap description), not random words. Exactly one option is correct by the standard
+  below; the other three must be clearly wrong in this sentence by that standard.
 - answer: the letter (A-D) of the correct option in your options list.
 - why: Vietnamese, 1-2 short sentences (at most 200 characters): name the trap in plain words and say why the right
   option fits. Quote the right option itself; never refer to it by its letter.
+""" + TOEIC_STANDARD + """
 Return only the JSON."""
 
-SOLVE_PROMPT = """You are a careful TOEIC Reading expert. For each question, choose the single option that correctly
-fills the blank (_____). If no option fits, or more than one fits equally well, answer NONE.
-Return only the JSON: answers in the same order as the questions."""
+# The check marks EVERY option that fits, not one answer: a single blind answer cannot say that two options fit, so it
+# can pass an ambiguous item (measured in scripts/ai/twins-eval, docs/TWINS_EVAL.md).
+SOLVE_PROMPT = """You are a careful TOEIC Reading expert checking new practice questions before learners see them.
+For each question, mark each of the 4 options: true if it is correct in the blank (_____) by the standard below,
+false otherwise. If two options would both be accepted by that standard, mark both true.
+""" + TOEIC_STANDARD + """
+Return only the JSON, questions in the same order."""
 
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["twins"],
@@ -92,9 +106,10 @@ SCHEMA = {
 }
 
 SOLVE_SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["answers"],
-    "properties": {"answers": {"type": "array", "maxItems": 2,
-                               "items": {"type": "string", "enum": [*LETTERS, "NONE"]}}},
+    "type": "object", "additionalProperties": False, "required": ["questions"],
+    "properties": {"questions": {"type": "array", "maxItems": 2, "items": {
+        "type": "object", "additionalProperties": False, "required": ["fits"],
+        "properties": {"fits": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "boolean"}}}}}},
 }
 
 STOPWORDS = frozenset(
@@ -160,14 +175,12 @@ def shuffle(twin: dict, rng: random.Random) -> dict:
 
 
 def screen(raw_twins, question: str, options: list[str]) -> list[dict]:
-    """The twins that pass every local check: shape, not a paraphrase of the original or of each other."""
-    original_options = {_tidy(option).lower() for option in options}
+    """The twins that pass every local check: shape, not a paraphrase of the original or of each other. Reusing the
+    original's option set is fine (closed-class traps such as pronouns or prepositions have few natural sets)."""
     kept: list[dict] = []
     for raw in raw_twins if isinstance(raw_twins, list) else []:
         twin = shape(raw)
         if twin is None or too_similar(twin["sentence"], question):
-            continue
-        if {option.lower() for option in twin["options"]} == original_options:
             continue
         if any(too_similar(twin["sentence"], other["sentence"]) for other in kept):
             continue
@@ -188,6 +201,14 @@ def _payload(provider, instructions: str, source: dict, name: str, schema: dict,
         "store": False,
         "service_tier": "default",
     }
+
+
+def only_key_fits(item, answer: str) -> bool:
+    """Keep a twin only when the check finds exactly one fitting option and it is the keyed one."""
+    fits = item.get("fits") if isinstance(item, dict) else None
+    if not isinstance(fits, list) or len(fits) != 4 or not all(isinstance(fit, bool) for fit in fits):
+        return False
+    return sum(fits) == 1 and fits[LETTERS.index(answer)]
 
 
 async def _ask(provider, api_key: str, payload: dict, endpoint: str, owner_id, plan) -> dict:
@@ -219,12 +240,12 @@ async def make_twins(provider, *, card_id: str, part: int, trap: str, question: 
         return []
     blind = {"questions": [{"sentence": twin["sentence"], "options": dict(zip(LETTERS, twin["options"], strict=True))}
                            for twin in candidates]}
-    solved = await _ask(provider, api_key, _payload(provider, SOLVE_PROMPT, blind, "trap_twins_check", SOLVE_SCHEMA, 800),
+    solved = await _ask(provider, api_key, _payload(provider, SOLVE_PROMPT, blind, "trap_twins_check", SOLVE_SCHEMA, 1200),
                         "twins_check", owner_id, plan)
-    answers = solved.get("answers")
-    if not isinstance(answers, list) or len(answers) != len(candidates):
+    checked = solved.get("questions")
+    if not isinstance(checked, list) or len(checked) != len(candidates):
         return []
-    twins = [twin for twin, letter in zip(candidates, answers, strict=True) if letter == twin["answer"]]
+    twins = [twin for twin, item in zip(candidates, checked, strict=True) if only_key_fits(item, twin["answer"])]
     if twins:
         _cache[key] = [dict(twin) for twin in twins]
         while len(_cache) > CACHE_SIZE:

@@ -10,11 +10,12 @@ from app.services.twins import cache_key, cached, make_twins
 
 router = APIRouter()
 
-# TRAP_CODES without OTHER and SENTENCE_INSERT (services.twins.NO_TWIN_TRAPS): a same-trap twin makes no sense there.
+# TRAP_CODES without services.twins.NO_TWIN_TRAPS (OTHER, SENTENCE_INSERT and, until they pass the eval, the lead-in
+# traps CONTEXT_TENSE and REFERENCE).
 TwinTrap = Literal[
     "WORD_FORM", "VERB_TENSE", "VOICE", "VERB_FORM", "AGREEMENT", "PRONOUN", "RELATIVE", "CONJ_VS_PREP",
     "LINKER_MEANING", "PREPOSITION", "COMPARISON", "QUANTIFIER", "PAIRED_PARALLEL", "CONDITIONAL_INVERSION",
-    "WORD_MEANING", "COLLOCATION", "LOOKALIKE", "CONTEXT_TENSE", "REFERENCE",
+    "WORD_MEANING", "COLLOCATION", "LOOKALIKE",
 ]
 # The generation call and the blind check each cost one provider budget unit.
 TWINS_PROVIDER_COST = 2
