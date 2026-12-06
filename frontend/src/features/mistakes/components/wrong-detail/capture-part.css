@@ -1,5 +1,5 @@
 /* Sổ tay "Chụp câu sai": the Part first, then that Part's zones (same zones as Gỡ câu sai). */
-.wd-vars { --pk: var(--rd-pink, #ff7a9c); --pd: #d64570; --pl: #fff0f4; --pline: #ffd3df; --ok: #2f9e4a; --okl: #e3f6e6; --mut: var(--rd-mut, #7a857e); --ink: var(--rd-ink, #2f3a33); --line: #ece8ea; color: var(--ink); }
+.wd-vars { --pk: var(--rd-pink, #ff7a9c); --pd: #d64570; --pl: #fff0f4; --pline: #ffd3df; --ok: #2f9e4a; --okl: #e3f6e6; --mut: var(--rd-mut, #636e67); --ink: var(--rd-ink, #2f3a33); --line: #ece8ea; color: var(--ink); }
 .wd-vars button { font-family: var(--rd-font); cursor: pointer; }
 .wd-vars :focus-visible { outline: 3px solid var(--rd-blue, #1c8fe3); outline-offset: 2px; }
 .wd-pg.is-cam { font-size: 18px; }

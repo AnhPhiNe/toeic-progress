@@ -87,7 +87,7 @@ textarea.rde-in { min-height: 0; font-weight: 700; resize: vertical; }
 .rde-score--phone .rde-score-lr { min-width: 0; }
 .rde-sub { display: block; font-weight: 700; font-size: 12px; color: var(--rd-mut); }
 .rde-parts--v .rde-part > b { background: var(--rd-violet); }
-.rde-ptiles button { height: 46px; border: 0; border-radius: 14px; background: var(--rd-soft); font: 900 16px var(--rd-font); color: #7a857e; cursor: pointer; }
+.rde-ptiles button { height: 46px; border: 0; border-radius: 14px; background: var(--rd-soft); font: 900 16px var(--rd-font); color: #636e67; cursor: pointer; }
 .rde-ptiles button[aria-pressed="true"] { background: var(--rd-violet); color: #fff; box-shadow: 0 3px 0 var(--rd-violet-d); }
 .rde-details { border-radius: 18px; background: var(--rd-soft); }
 .rde-details summary { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; list-style: none; cursor: pointer;

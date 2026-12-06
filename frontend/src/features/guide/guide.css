@@ -19,7 +19,7 @@
 .gt-dots + .gt-skip { margin-left: 0; }
 .gt-skip:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; border-radius: 6px; }
 .gt-card p b { font-weight: 900; }
-.gt-x { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; border: 0; border-radius: 9px; background: #f3f4f2; color: #7a857e;
+.gt-x { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; border: 0; border-radius: 9px; background: #f3f4f2; color: #636e67;
   display: grid; place-items: center; font-family: var(--rd-font); font-weight: 900; font-size: 13px; cursor: pointer; }
 .gt-ok { border: 0; border-radius: 12px; padding: 8px 15px; font-family: var(--rd-font); font-weight: 900; font-size: 14px; color: #fff; cursor: pointer; }
 .gt-ok:active { transform: translateY(2px); }

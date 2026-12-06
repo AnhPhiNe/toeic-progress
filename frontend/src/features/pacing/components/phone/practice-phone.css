@@ -143,7 +143,7 @@
 .pp2-chip .bk-dish-icon { width: 30px; height: 30px; }
 .pp2-chip b { font-weight: 900; font-size: 13.5px; white-space: nowrap; }
 .pp2-chip span { font-weight: 800; font-size: 11.5px; color: var(--rd-mut); }
-.pp2-chip em { font-style: normal; font-weight: 800; font-size: 11px; color: #b8beb9; }
+.pp2-chip em { font-style: normal; font-weight: 800; font-size: 11px; color: #636e67; }
 .pp2-chip em.has-rec { color: #b07a00; font-weight: 900; }
 .pp2-chip.is-on { background: #fffbea; box-shadow: 0 0 0 2.5px #ffc83d, 0 3px 0 #f1c450; }
 .pp2 .pp-submodes { margin-bottom: 0; }

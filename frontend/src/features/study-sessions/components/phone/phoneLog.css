@@ -2,7 +2,7 @@
 .pl-root { position: fixed; inset: 0; z-index: 50; background: #fbfaf7; }
 .pl-dialog { height: 100%; outline: none; }
 .pl-form { height: 100%; }
-.pl { --pl-bg: #fbfaf7; --pl-card: #fff; --pl-line: #ebe7df; --pl-ink: #2f3a33; --pl-mut: #7a857e; --pl-faint: #a3aba5;
+.pl { --pl-bg: #fbfaf7; --pl-card: #fff; --pl-line: #ebe7df; --pl-ink: #2f3a33; --pl-mut: #636e67; --pl-faint: #a3aba5;
   position: relative; display: flex; flex-direction: column; height: 100dvh; background: var(--pl-bg); color: var(--pl-ink); font-family: var(--rd-font); }
 .dark .pl { --pl-bg: #0B132B; --pl-card: #141e3a; --pl-line: #24305a; --pl-ink: #f1f5f9; --pl-mut: #9aa6bd; --pl-faint: #75819a; }
 

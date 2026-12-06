@@ -251,6 +251,8 @@ for (const size of [DESKTOP, PHONE]) {
     await shot(page, `7-so-tay-trong-${kind}`);
     if (phone) {
       await expect(capture.getByRole('button', { name: /^Chụp hoặc chọn ảnh/ }).last()).toBeVisible();
+      // Typing a question by hand is a visible link on the empty screen, not hidden in the ⋯ menu.
+      await expect(capture.getByRole('button', { name: 'Không có ảnh? Tự gõ một câu' })).toBeVisible();
       await capture.getByRole('button', { name: 'Part 7 · Đọc hiểu', exact: true }).click();
       await capture.getByRole('button', { name: /^Nhóm 186–190/ }).click();
       await capture.getByRole('tab', { name: /^Đoạn văn/ }).click();
@@ -264,8 +266,7 @@ for (const size of [DESKTOP, PHONE]) {
       await expect(capture.getByRole('button', { name: /^Gửi Sóc đọc/ })).toBeVisible();
       await expect(capture.getByRole('button', { name: /^Chụp tiếp/ })).toBeVisible();
       await shot(page, `7-so-tay-san-sang-${kind}`);
-      await capture.getByRole('button', { name: 'Thêm lựa chọn', exact: true }).click();
-      await expect(page.getByRole('dialog', { name: 'Thêm lựa chọn' }).getByRole('button', { name: /^Tự gõ một câu/ })).toBeVisible();
+      await expect(capture.getByRole('button', { name: 'Không có ảnh? Tự gõ một câu' })).toHaveCount(0);
     } else {
       await expect(capture.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
       await expect(capture.getByRole('button', { name: 'Chọn ảnh từ máy' }).first()).toBeVisible();

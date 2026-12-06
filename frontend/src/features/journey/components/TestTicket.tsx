@@ -55,7 +55,7 @@ export function TestTicket({ kind, first, score, goal, delta, listening, reading
             </g>
             <text x={x1 + 4} y={ya + 28} fontWeight="900" fontSize="14" fill="#d9547a" textAnchor="middle">{goal}</text>
             <g transform={`translate(${gx} ${gy}) rotate(${ang}) scale(.85)`}>
-              <line x1="-30" y1="0" x2="-44" y2="0" stroke="#7a857e" strokeWidth="1.5" />
+              <line x1="-30" y1="0" x2="-44" y2="0" stroke="#636e67" strokeWidth="1.5" />
               <path d={`M${-44 - bw} -10 H-44 V10 H${-44 - bw} L${-50 - bw} 0Z`} fill={dn ? '#fff' : '#ffd766'} stroke={dn ? '#d5dcd6' : '#e8b62c'} strokeWidth="1.5" />
               <text x={-44 - bw / 2 - 2} y="4.5" fontWeight="900" fontSize="12" fill={dn ? '#4d5850' : '#5a4410'} textAnchor="middle">{ban}</text>
               <path d="M-30 2 C-30 -8 -20 -12 -8 -12 L14 -12 C26 -12 34 -6 36 0 C34 6 26 10 14 10 L-8 10 C-20 10 -30 8 -30 2Z" fill="#fff" stroke="#1c8fe3" strokeWidth="2.5" />
@@ -75,7 +75,7 @@ export function TestTicket({ kind, first, score, goal, delta, listening, reading
         </div>
       </div>
       <div className="jr-tks">
-        <div className="jr-tkd" style={{ color: dn ? '#7a857e' : '#2f8a42' }}>{d}</div>
+        <div className="jr-tkd" style={{ color: dn ? '#636e67' : '#2f8a42' }}>{d}</div>
         <span className="jr-tktag" style={{ background: tag[1], color: tag[2] }}>{tag[0]}</span>
         {retake && <span className="jr-tkre">làm lại</span>}
         <div className="jr-tkdt">{date}<br />{test}</div>

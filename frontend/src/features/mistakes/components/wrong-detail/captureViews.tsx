@@ -298,7 +298,7 @@ export function SoatView({ phone, testName, onClose, rows, openRow, setOpenRow, 
         {!phone && <span className="wd-sp" />}
         {allRight && onDoneRight
           ? <button type="button" className={'rd-btn rd-btn--pink ' + (phone ? 'cv-wide' : 'wd-main')} onClick={onDoneRight}>Xong</button>
-          : <button type="button" className={'rd-btn rd-btn--pink ' + (phone ? 'cv-wide' : 'wd-main')} disabled={!saveCount} onClick={onSave}>Lưu tất cả ({saveCount})</button>}
+          : <button type="button" className={'rd-btn ' + (phone ? 'cv-wide' : 'wd-main')} disabled={!saveCount} onClick={onSave}>Lưu tất cả ({saveCount})</button>}
       </footer>
     </>
   );

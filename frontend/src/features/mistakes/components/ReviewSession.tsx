@@ -284,7 +284,10 @@ export function ReviewSession({ cards, onClose, onGrade }: Props) {
               <div className="rv-pscroll" ref={jump.box} tabIndex={0} aria-label="Nội dung đoạn văn">
                 {revealed && marked.count > 0
                   ? <EvidencePassage context={context} evidences={evidences} marked={marked} at={marked.count > 1 ? jump.at : -1} />
-                  : <PassageText className="cd-psg" text={context} />}
+                  : card.part === 6
+                    // Part 6: mark the blank this card asks about, as the card detail does.
+                    ? <EvidencePassage context={context} evidences={[]} at={-1} hideHighlights part={6} focusNumber={card.questionNumber} />
+                    : <PassageText className="cd-psg" text={context} />}
               </div>
             </section>
             <div className="rv-right">

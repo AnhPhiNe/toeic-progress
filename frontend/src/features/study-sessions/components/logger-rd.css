@@ -176,7 +176,7 @@
 
 /* ---- Bài luyện Part v2 (mock-log-part.html, hướng 1; fixed Part size) ---- */
 .rdw-parts { display: flex; gap: 6px; }
-.rdw-parts button { flex: 1; height: 48px; border: 0; border-radius: 14px; background: #f6f8f6; font: 900 18px var(--rd-font); color: #7a857e; cursor: pointer; transition: transform .1s, background .15s; }
+.rdw-parts button { flex: 1; height: 48px; border: 0; border-radius: 14px; background: #f6f8f6; font: 900 18px var(--rd-font); color: #636e67; cursor: pointer; transition: transform .1s, background .15s; }
 .rdw-parts button:hover:not(:disabled):not(.is-on) { background: #efeaff; color: var(--rd-violet-d); }
 .rdw-parts button.is-on { background: var(--rd-violet); color: #fff; box-shadow: 0 3px 0 var(--rd-violet-d); transform: translateY(-2px); }
 .rdw-parts.is-adding button:not(.is-on):not(.rdw-add) { box-shadow: inset 0 0 0 2px #d6ccfb; background: #fff; }

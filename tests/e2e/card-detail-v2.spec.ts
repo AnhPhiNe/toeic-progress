@@ -80,7 +80,7 @@ test.describe('desktop 1440x900', () => {
     await card.getByRole('button', { name: 'Vì sao B', exact: true }).click();
     // The old long explanation and per-option meaning block are gone.
     await expect(page.getByRole('button', { name: /Xem giải thích/ })).toHaveCount(0);
-    await expect(card.getByText('Mẹo nhanh:')).toBeVisible();
+    await expect(card.getByText('Vì sao sai:')).toBeVisible();
     await expect(card.locator('.cd-sign b')).toHaveText('still');
     // One green action, the rest as small links (design/previews/desktop-clean).
     await expect(card.getByRole('button', { name: /^Hiểu rồi/ })).toBeVisible();
@@ -161,7 +161,7 @@ test.describe('phone 390x844', () => {
     expect(covered).toBe(true);
     const done = page.getByRole('button', { name: 'Hiểu rồi · Câu sau ›', exact: true });
     expect(((await done.boundingBox())!).y).toBeGreaterThan(700);
-    await expect(page.getByText('Mẹo nhanh:')).toBeVisible();
+    await expect(page.getByText('Vì sao sai:')).toBeVisible();
     await shot(page, 'phone-part5');
 
     await page.getByRole('button', { name: 'Chưa biết: rely on', exact: true }).click();

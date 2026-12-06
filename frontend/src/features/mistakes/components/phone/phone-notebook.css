@@ -32,7 +32,7 @@
 /* tabs */
 .pn-tabs { display: flex; gap: 4px; align-items: center; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
 .pn-tabs::-webkit-scrollbar { display: none; }
-.pn-tabs button { flex: none; min-height: 40px; border: 0; border-radius: 99px; padding: 0 8.5px; background: #f3f1ec; color: #7a857e; font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.pn-tabs button { flex: none; min-height: 40px; border: 0; border-radius: 99px; padding: 0 8.5px; background: #f3f1ec; color: #636e67; font-weight: 900; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .pn-words { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .pn-words li { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 1.5px #efeae4; padding: 10px 10px 10px 14px; }
 .pn-word-go { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--rd-ink); }
@@ -88,7 +88,7 @@
 .pn-ex__opt span { border-radius: 10px; background: #f7f5f0; padding: 4px 9px; font-weight: 900; font-size: 12.5px; }
 .pn-ex__opt .is-bad { background: #ffe9ee; color: #d3456b; box-shadow: inset 0 0 0 2px #ff7a9c; }
 .pn-ex__opt .is-ok { background: #e3f7e7; color: #2f8a42; box-shadow: inset 0 0 0 2px #46b35a; }
-.pn-ex .pn-ex__why { font-size: 12.5px; color: #7a857e; margin-top: 8px; }
+.pn-ex .pn-ex__why { font-size: 12.5px; color: #636e67; margin-top: 8px; }
 .pn-steps { list-style: none; margin: 16px 0 18px; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .pn-steps li { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 14px; }
 .pn-steps i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #d6416a; font-style: normal; font-size: 13px; box-shadow: 0 2px 0 rgba(0,0,0,.06); }
@@ -145,7 +145,7 @@
 .pr-opt { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; width: 100%; border: 0; border-radius: 16px; background: #fff; padding: 10px 14px; text-align: left; cursor: pointer;
   font-weight: 900; font-size: 15.5px; color: var(--rd-ink); box-shadow: 0 2px 0 #efeae0; }
 .pr-opt:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
-.pr-opt em { flex: none; width: 28px; height: 28px; border-radius: 9px; background: #f3f1ec; display: grid; place-items: center; font-style: normal; font-size: 13px; color: #7a857e; }
+.pr-opt em { flex: none; width: 28px; height: 28px; border-radius: 9px; background: #f3f1ec; display: grid; place-items: center; font-style: normal; font-size: 13px; color: #636e67; }
 .pr-opt span { flex: 1; min-width: 0; }
 .pr-opt small { flex: none; font-weight: 900; font-size: 12px; }
 .pr-opt:disabled { cursor: default; }
@@ -313,11 +313,11 @@
 /* capture-calm bottom bar */
 .pc-foot.is-calm { gap: 16px; }
 .pc-send.is-outline { background: #fff; color: #d64570; box-shadow: 0 0 0 2px #ff7a9c; }
-.pc-tiny { text-align: center; font-weight: 800; font-size: 13.5px; color: #7a857e; margin: -8px 0 0; }
+.pc-tiny { text-align: center; font-weight: 800; font-size: 13.5px; color: #636e67; margin: -8px 0 0; }
 .pc-menu { display: flex; flex-direction: column; padding-bottom: 8px; }
 .pc-menu button { border: 0; background: none; text-align: left; padding: 14px 12px; min-height: 56px; border-radius: 13px; }
 .pc-menu b { display: block; font-weight: 900; font-size: 16px; }
-.pc-menu small { display: block; font-weight: 700; font-size: 12.5px; color: #7a857e; margin-top: 1px; }
+.pc-menu small { display: block; font-weight: 700; font-size: 12.5px; color: #636e67; margin-top: 1px; }
 .pc .cv-warn-row { margin: 0 16px; }
 .pc-foot.is-calm .pc-send { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
 .pc-foot.is-calm .pc-send svg { flex: none; }
@@ -328,3 +328,30 @@
 .pc.is-light .pc-read p { color: #6f7a73; font-weight: 700; }
 .pc.is-light .pc-read h3 { color: var(--rd-ink); }
 .ph-sheet .sd { margin-top: 12px; }
+
+/* Review rows on a phone: the box keeps its size and a 44px touch area around it (no overlap with the title). */
+.pc-rev .cap-row { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; }
+.pc-rev .cap-ck { position: relative; min-width: 0; min-height: 0; width: 28px; height: 28px; }
+.pc-rev .cap-ck::after { content: ''; position: absolute; inset: -8px; }
+.pc-rev .cap-qbtn { flex-direction: column; align-items: flex-start; gap: 4px; }
+.pc-rev .cap-row-acts { flex-direction: column; gap: 0; margin: -10px -8px 0 0; }
+.pc-rev .cap-del { width: 44px; height: 44px; }
+/* Saving is green, the next step is pink. */
+.pc-send.is-save { background: var(--rd-green); box-shadow: 0 5px 0 var(--rd-green-d); }
+.pc-send.is-save:active:not(:disabled) { box-shadow: 0 2px 0 var(--rd-green-d); }
+.pc-send.is-save:disabled { background: #4a544d; color: #aab3ad; box-shadow: none; }
+.pc-all.pc-manual { min-height: 44px; color: #136fb3; font-size: 14px; }
+
+/* Double / triple passages in review (design/previews/passage-2026-12-06): one chip per passage, one framed passage. */
+.pr-chips { display: flex; gap: 6px; padding: 2px 14px 8px; }
+.pr-chip { position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px;
+  background: #f6f4f0; color: #5f6b64; font-family: var(--rd-font); font-weight: 900; font-size: 13px; padding: 0 8px; cursor: pointer; }
+.pr-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-chip i { flex: none; width: 20px; height: 20px; border-radius: 99px; background: #e6e9e6; color: #5f6b64; display: grid; place-items: center; font-style: normal; font-size: 11.5px; }
+.pr-chip.is-on { background: #e6f3fd; color: #136fb3; box-shadow: inset 0 0 0 2px var(--rd-blue); }
+.pr-chip.is-on i { background: var(--rd-blue); color: #fff; }
+.pr-chip b { position: absolute; top: -7px; right: -3px; min-width: 20px; height: 20px; border-radius: 99px; background: #a06c00; color: #fff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px #fff; }
+.pr-psg.is-multi .pr-ptx { height: min(260px, 36dvh); }
+.pr-psg.is-multi.is-short .pr-ptx { height: min(180px, 26dvh); }
+.pr-psg.is-multi .psg-card { margin: 0; }
+.pr-full .psg { white-space: normal; }

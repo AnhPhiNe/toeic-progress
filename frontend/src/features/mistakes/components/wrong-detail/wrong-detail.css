@@ -1,6 +1,6 @@
 /* Gỡ câu sai (design/previews/mock-wrong-detail.html): Sổ tay pink, soft tinted panels, lip buttons, no black borders. */
 .wd-dim { position: fixed; inset: 0; z-index: 60; background: rgba(47, 58, 51, .45); display: flex; align-items: center; justify-content: center; padding: 24px; animation: wd-fade .15s ease-out;
-  --pk: var(--rd-pink, #ff7a9c); --pd: #d64570; --pl: #fff0f4; --pline: #ffd3df; --ok: #2f9e4a; --okl: #e3f6e6; --mut: var(--rd-mut, #7a857e); --ink: var(--rd-ink, #2f3a33); --line: #ece8ea; }
+  --pk: var(--rd-pink, #ff7a9c); --pd: #d64570; --pl: #fff0f4; --pline: #ffd3df; --ok: #2f9e4a; --okl: #e3f6e6; --mut: var(--rd-mut, #636e67); --ink: var(--rd-ink, #2f3a33); --line: #ece8ea; }
 .wd-dim.is-phone { padding: 0; background: #fff; align-items: stretch; }
 .wd { position: relative; width: 1100px; max-width: 100%; height: min(760px, calc(100dvh - 48px)); display: flex; flex-direction: column; background: #fff; border-radius: 28px;
   box-shadow: 0 30px 70px rgba(0, 0, 0, .25); overflow: hidden; color: var(--ink); animation: wd-pop .18s ease-out; }

@@ -20,7 +20,7 @@ interface Props {
 }
 
 const TREND_TEXT = { down: 'câu sai đang giảm', up: 'câu sai đang tăng', flat: 'câu sai giữ nguyên' } as const;
-const TREND_INK = { down: '#2f8a42', up: '#c23c63', flat: '#7a857e' } as const;
+const TREND_INK = { down: '#2f8a42', up: '#c23c63', flat: '#636e67' } as const;
 const HELP: Array<[string, string]> = [
   ['big', 'Đảo to là Part có nhiều câu'],
   ['lush', 'Nắng và cây rậm là Part vững'],

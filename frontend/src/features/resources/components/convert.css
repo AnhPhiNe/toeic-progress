@@ -103,7 +103,7 @@
 .cv-rs.is-next .cv-rs__dot { box-shadow: none; outline: 3px dashed var(--c); outline-offset: 3px; }
 .cv-rs.is-off .cv-rs__dot { box-shadow: 0 0 0 3px #e2deef; color: #b9b2d8; }
 .cv-rs b { display: block; margin-top: 10px; font-weight: 900; font-size: 14px; }
-.cv-rs.is-past b { color: #7a857e; }
+.cv-rs.is-past b { color: #636e67; }
 .cv-rs.is-now b { color: var(--teal-d); font-size: 15px; }
 .cv-rs.is-now { margin-bottom: 0; }
 .cv-rs small { display: block; font-weight: 900; font-size: 13px; color: var(--c); margin-top: 1px; }

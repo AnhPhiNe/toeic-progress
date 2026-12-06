@@ -14,7 +14,7 @@ export function PhoneNotebookEmpty({ onCapture, onManual }: { onCapture: () => v
         <div className="pn-ex__tp"><span className="pn-chip" style={{ background: '#7c5ce0', color: '#fff' }}>Part 5 · câu 117</span><span className="pn-chip" style={{ background: '#fff4d1', color: '#a06a00' }}>Bẫy từ vựng</span></div>
         <p>The manager asked all staff to ______ the new safety rules by Friday.</p>
         <div className="pn-ex__opt"><span>(A) adhere</span><span className="is-bad">(B) comply</span><span className="is-ok">(C) follow</span></div>
-        <p className="pn-ex__why"><b>Sai vì:</b> “comply” phải đi với “with”.</p>
+        <p className="pn-ex__why"><b>Vì sao sai:</b> “comply” phải đi với “with”.</p>
       </div>
 
       <ol className="pn-steps" aria-label="Ba bước">

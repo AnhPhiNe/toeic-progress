@@ -42,7 +42,7 @@ export function NotebookEmpty({ onCapture, onManual }: Props) {
             <div className="nbe-tp"><span className="nbe-tag is-part">Part 5 · câu 117</span><span className="nbe-tag is-trap">Bẫy từ vựng</span></div>
             <p className="nbe-q">The manager asked all staff to <u>______</u> the new safety rules by Friday.</p>
             <div className="nbe-opt"><span>(A) adhere</span><span className="is-bad">(B) comply</span><span className="is-ok">(C) follow</span></div>
-            <p className="nbe-why"><b>Sai vì:</b> “comply” phải đi với “with”, ở đây không có “with”.</p>
+            <p className="nbe-why"><b>Vì sao sai:</b> “comply” phải đi với “with”, ở đây không có “with”.</p>
           </div>
         </div>
       </section>

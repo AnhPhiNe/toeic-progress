@@ -14,7 +14,7 @@ export function AISignInPrompt({ onSignIn, onClose }: { onSignIn: () => void; on
         className="rd w-full max-w-[380px] rounded-[28px] bg-[#FBFDF8] px-6 pb-6 pt-4 text-center text-[#2f3a33] shadow-[0_24px_60px_-26px_rgba(30,60,20,.45)] animate-sheet-up sm:animate-modal-pop">
         <Soc state="think" size={104} className="mx-auto" />
         <h2 id="ai-sign-in-title" className="mt-1 text-[21px] font-extrabold tracking-tight">Đăng nhập để dùng AI</h2>
-        <p className="mx-auto mt-1.5 max-w-[300px] text-[14px] font-bold leading-relaxed text-[#7a857e]">
+        <p className="mx-auto mt-1.5 max-w-[300px] text-[14px] font-bold leading-relaxed text-[#636e67]">
           Một lần đăng nhập Google, AI sẽ đọc ảnh kết quả và giải thích câu sai giúp bạn. Dữ liệu trên máy này vẫn được giữ.
         </p>
         <button type="button" onClick={onSignIn}

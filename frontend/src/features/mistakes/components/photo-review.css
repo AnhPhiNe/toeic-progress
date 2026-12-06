@@ -42,7 +42,7 @@
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: var(--rd-mut, #7a857e);
+  color: var(--rd-mut, #636e67);
 }
 
 .phr-x {
@@ -225,7 +225,7 @@
 .phr-foot-note {
   font-size: 12px;
   font-weight: 700;
-  color: #7a857e;
+  color: #636e67;
   margin-right: auto;
 }
 

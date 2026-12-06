@@ -85,7 +85,7 @@ export function ReviewList({ items, onToggle, onPatch, onRemove, unsureLabel }: 
                   <button type="button" onClick={() => onPatch(item.id, { draft: { ...item.draft, answerDoubt: '' } })}>Giữ {answer}</button>
                 </div>
               )}
-              {why && !previewOpen && <p className="cap-why"><b>{isRight ? 'Giải thích:' : 'Sai vì:'}</b> {why}</p>}
+              {why && !previewOpen && <p className="cap-why"><b>{isRight ? 'Giải thích:' : 'Vì sao sai:'}</b> {why}</p>}
               {previewOpen && <RowPreview item={item} answer={answer === '?' ? '' : answer} doubt={doubt} />}
               {open && <RowEditor item={item} onClose={() => setEditing(null)} onPatch={patch => onPatch(item.id, patch)} onRemove={() => { setEditing(null); onRemove(item.id); }} />}
             </div>

@@ -24,6 +24,7 @@ import { saveCaptureItems } from '@/features/mistakes/services/saveCapture';
 import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/features/mistakes/components/wrong-detail/CaptureFailure';
 import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingStatus';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
+import { AiCostLine } from '@/features/mistakes/components/AiCostLine';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import { PhoneSheet } from '@/app/components/phone';
 import '@/features/mistakes/components/capture-rd.css';
@@ -185,15 +186,21 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
   const wide = 'pc-send';
   let primary: ReactNode;
   let under: ReactNode = null;
+  let above: ReactNode = null;
   if (!testName && state.images.length) primary = <button type="button" className={wide} disabled>Chọn đề trước khi gửi</button>;
   else if (badImage) primary = <button type="button" className={wide} onClick={() => { removeImage(badImage.id); controls.current?.open(badImage.zone); }}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp lại ảnh {problemIndex + 1}</button>;
   else if (sendReady) {
+    above = <AiCostLine charged={state.requestsTotal > 0} />;
     primary = <button type="button" className={wide} onClick={send}>Gửi Sóc đọc <ArrowRight className="h-5 w-5" aria-hidden="true" /></button>;
-    under = <button type="button" className={wide + ' is-outline'} disabled={full} onClick={() => controls.current?.open()}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp tiếp</button>;
+    under =<button type="button" className={wide + ' is-outline'} disabled={full} onClick={() => controls.current?.open()}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp tiếp</button>;
   } else if (passageOnly) {
     primary = <button type="button" className={wide} onClick={() => { setActiveZone('questions'); controls.current?.open('questions'); }}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp câu hỏi</button>;
     under = <p className="pc-tiny">Cần ảnh câu hỏi để gửi</p>;
-  } else primary = <button type="button" className={wide} disabled={full} onClick={() => controls.current?.open()}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp hoặc chọn ảnh</button>;
+  } else {
+    primary = <button type="button" className={wide} disabled={full} onClick={() => controls.current?.open()}><Camera className="h-5 w-5" aria-hidden="true" /> Chụp hoặc chọn ảnh</button>;
+    if (!state.images.length) under = <button type="button" className="pc-all pc-manual" onClick={() => { closeCapture(); onManual(); }}>Không có ảnh? Tự gõ một câu</button>;
+  }
+  const hasMenu = sendReady && Boolean(testName);
 
   return createPortal(
     <div ref={ref} role="dialog" aria-modal="true" aria-label="Chụp câu sai" tabIndex={-1} className="rd pc is-light">
@@ -203,7 +210,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
             <button type="button" className="pc-x" aria-label="Đóng" onClick={close}>×</button>
             <b>Chụp câu sai</b>
             <button type="button" className="pc-i" aria-label="Mẹo chụp rõ" onClick={() => setTips(true)}>i</button>
-            <button type="button" className="pc-i" aria-label="Thêm lựa chọn" aria-haspopup="dialog" onClick={() => setSheet(true)}><MoreHorizontal className="h-5 w-5" aria-hidden="true" /></button>
+            {hasMenu && <button type="button" className="pc-i" aria-label="Thêm lựa chọn" aria-haspopup="dialog" onClick={() => setSheet(true)}><MoreHorizontal className="h-5 w-5" aria-hidden="true" /></button>}
           </div>
           {hasQueueStatus && (
             <div className="pc-queue" role="status" aria-live="polite">
@@ -241,6 +248,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
           {(error || state.error) && <p role="alert" className="pc-err">{error || state.error}</p>}
           {(state.overflow || full) && <p className="pc-err" role="status">Mỗi lần gửi tối đa {MAX_CAPTURE_IMAGES} ảnh.</p>}
           <div className="pc-foot is-calm">
+            {above}
             {primary}
             {under}
           </div>
@@ -320,7 +328,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
                     {checked.length > 0 && (
                       <button type="button" className="pc-send is-light is-half" disabled={saving} onClick={() => saveItems(true)}>Lưu &amp; chụp tiếp</button>
                     )}
-                    <button type="button" className="pc-send" disabled={!checked.length || saving} onClick={() => saveItems(false)}>Lưu {checked.length} câu vào Sổ tay</button>
+                    <button type="button" className="pc-send is-save" disabled={!checked.length || saving} onClick={() => saveItems(false)}>Lưu {checked.length} câu vào Sổ tay</button>
                   </div>
                 )}
             </div>
@@ -344,8 +352,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
       {sheet && (
         <PhoneSheet title="Thêm lựa chọn" hideTitle onClose={() => setSheet(false)}>
           <div className="pc-menu">
-            <button type="button" onClick={() => { setSheet(false); closeCapture(); onManual(); }}><b>Tự gõ một câu</b><small>Gõ câu hỏi và đáp án thay vì chụp</small></button>
-            {sendReady && Boolean(testName) && <button type="button" onClick={() => { setSheet(false); sendAndContinue(); }}><b>Gửi &amp; chụp tiếp</b><small>Gửi mẻ này, Sóc đọc nền, chụp nhóm tiếp theo</small></button>}
+            {hasMenu && <button type="button" onClick={() => { setSheet(false); sendAndContinue(); }}><b>Gửi &amp; chụp tiếp</b><small>Gửi mẻ này, Sóc đọc nền, chụp nhóm tiếp theo</small></button>}
           </div>
         </PhoneSheet>
       )}

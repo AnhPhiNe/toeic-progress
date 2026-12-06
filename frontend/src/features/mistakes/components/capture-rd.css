@@ -133,7 +133,7 @@
 .cap-qbtn { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; border: 0; background: none; padding: 0; margin-top: 3px; text-align: left; cursor: pointer; font-weight: 700; font-size: 13px; color: #5e6962; }
 .cap-qbtn:hover { color: var(--rd-ink); }
 .cap-qbtn span { min-width: 0; overflow-wrap: anywhere; }
-.cap-qbtn em { flex: none; font-style: normal; font-weight: 900; font-size: 11.5px; color: #8c9690; white-space: nowrap; }
+.cap-qbtn em { flex: none; font-style: normal; font-weight: 900; font-size: 11.5px; color: #636e67; white-space: nowrap; }
 .cap-qbtn:hover em { color: var(--rd-pink-d); }
 .cap-prev { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #f0ecee; display: flex; flex-direction: column; gap: 8px; }
 .cap-prev-psg-btn { border: 0; background: none; padding: 0; text-align: left; font-weight: 800; font-size: 12.5px; color: #6a756e; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -251,3 +251,7 @@
 .cf-screen .cf-more { font-size: 13px; color: var(--rd-mut); }
 .cf-more button { border: 0; background: none; padding: 0; font: 900 13px var(--rd-font); color: var(--rd-violet-d); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cf-more button:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; border-radius: 4px; }
+
+/* "Tốn 1 lượt cho cả lần chụp · còn N lượt" above the send button. */
+.ai-cost { margin: 0; text-align: center; font-weight: 800; font-size: 13px; color: #5f6b64; }
+.ai-cost b { font-weight: 900; color: var(--rd-violet-d); }

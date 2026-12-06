@@ -21,8 +21,8 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.rd-date-val.is-empty { color: var(--rd-mut, #7a857e); font-weight: 700; }
-.rd-date-ico { flex: none; color: var(--rd-mut, #7a857e); pointer-events: none; }
+.rd-date-val.is-empty { color: var(--rd-mut, #636e67); font-weight: 700; }
+.rd-date-ico { flex: none; color: var(--rd-mut, #636e67); pointer-events: none; }
 .rd-date-in {
   position: absolute;
   inset: 0;

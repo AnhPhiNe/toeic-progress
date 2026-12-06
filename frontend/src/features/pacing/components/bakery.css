@@ -150,7 +150,7 @@
 .bk-row-text .bk-pill { display: inline-block; margin-top: 5px; }
 .bk-row-text b { font-weight: 900; font-size: 14.5px; line-height: 1.25; }
 .bk-row-text small { font-weight: 800; font-size: 12px; color: var(--rd-mut); margin-top: 1px; }
-.bk-pill { flex: none; font-weight: 900; font-size: 12px; border-radius: 99px; padding: 3px 9px; background: #f1f3f1; color: #7a857e; white-space: nowrap; }
+.bk-pill { flex: none; font-weight: 900; font-size: 12px; border-radius: 99px; padding: 3px 9px; background: #f1f3f1; color: #636e67; white-space: nowrap; }
 .bk-pill.is-early { background: var(--rd-green-l); color: var(--rd-green-d); }
 .bk-pill.is-late { background: #ffe6ec; color: #d64570; }
 .bk-pill.is-even { background: var(--rd-gold-l); color: #a87a00; }

@@ -19,9 +19,9 @@
 
 /* Phone: a white card. */
 .fsk.is-card { width: 100%; border-radius: 28px; background: #fff; color: #2f3a33; padding: 18px 18px 16px; box-shadow: 0 8px 0 rgba(0, 0, 0, .12); }
-.fsk.is-card .fsk-kick { color: #7a857e; }
+.fsk.is-card .fsk-kick { color: #636e67; }
 .fsk.is-card h3 { color: #2f9e4a; }
-.fsk.is-card p { color: #7a857e; }
+.fsk.is-card p { color: #636e67; }
 .fsk.is-card .fsk-go { background: linear-gradient(180deg, #4cc062, #2f9e4a); color: #fff; box-shadow: 0 5px 0 #2a8a40; }
 .fsk.is-card .fsk-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a8a40; }
 

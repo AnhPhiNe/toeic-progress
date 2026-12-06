@@ -55,7 +55,7 @@
   box-shadow: 0 0 0 2px var(--line), 0 4px 0 var(--line); display: inline-flex; align-items: center; gap: 7px; justify-content: center; }
 .cv-num[aria-pressed='true'] { background: var(--pk); color: #fff; box-shadow: 0 4px 0 var(--pd); }
 .cv-num.is-done { background: #f1f3f1; color: #9aa39d; box-shadow: none; font-size: 15px; }
-.cv-num.is-done small { font-weight: 800; font-size: 11.5px; color: #7a857e; }
+.cv-num.is-done small { font-weight: 800; font-size: 11.5px; color: #636e67; }
 .cv-lq { font-weight: 900; font-size: 16px; margin: 18px 0 10px; }
 .cv-reasons { display: flex; flex-wrap: wrap; gap: 10px; }
 .cv-reason { border: 0; border-radius: 16px; padding: 10px 16px; font-weight: 900; font-size: 15px; background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--line), 0 4px 0 var(--line);
@@ -91,7 +91,7 @@
 .cv-si em.is-nx { background: #fff3c4; color: #7a5600; }
 .cv-si em.is-rdg { background: var(--vl); color: #5b3cc4; }
 .cv-si em.is-fail { background: #ffe3ea; color: var(--pd); }
-.cv-si em.is-skip { background: #f1f3f1; color: #7a857e; }
+.cv-si em.is-skip { background: #f1f3f1; color: #636e67; }
 .cv-tk { width: 26px; height: 26px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2.5px #dfe3e0; display: grid; place-items: center; color: #fff; overflow: hidden; }
 .cv-tk.is-on { background: #46b35a; box-shadow: none; }
 .cv-tk.is-rd { box-shadow: none; background: var(--vl); }

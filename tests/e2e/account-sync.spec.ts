@@ -55,6 +55,7 @@ async function setupAccount(page: Page) {
     contentType: 'application/javascript', body: `
       import { cloud } from './supabaseClient.ts';
       export const apiAvailable = true;
+      export const AI_QUEUE_EVENT = 'toeic:ai-queue';
       export class ApiRequestError extends Error {}
       export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
       export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }
@@ -300,6 +301,7 @@ test('a score form left open in another tab after sign-out is refused with a not
   await context.route('**/src/shared/api/api.ts*', route => route.fulfill({
     contentType: 'application/javascript', body: `
       export const apiAvailable = true;
+      export const AI_QUEUE_EVENT = 'toeic:ai-queue';
       export class ApiRequestError extends Error {}
       export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
       export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }
