@@ -48,6 +48,7 @@ ROUTES = {
     "/api/v1/feedback": "sync",
     "/api/v1/milestone": "public",
     "/api/v1/words/info": "ai",
+    "/api/v1/ai/twins": "ai",
 }
 
 

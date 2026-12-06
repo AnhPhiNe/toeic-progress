@@ -290,6 +290,8 @@ class Mistake(Payload):
     answerDoubt: Literal["", "A", "B", "C", "D"] | None = None
     optionNotes: list["OptionNote"] | None = Field(default=None, max_length=4)
     explanation: "Explanation | None" = None
+    # Trap twins: up to two new questions with the same Part 5/6 trap, answered in the daily session.
+    twins: list["TwinQuestion"] | None = Field(default=None, max_length=2)
 
     @field_validator("lastReviewedAt", mode="before")
     @classmethod
@@ -720,6 +722,36 @@ class Explanation(BaseModel):
     evidences: list[Evidence] = Field(default_factory=list, max_length=3)
     # keyVocabulary as rows, so the app can save one word for review. Older cards only have keyVocabulary.
     words: list[KeyWord] = Field(default_factory=list, max_length=4)
+
+
+def _parse_day(value):
+    return date.fromisoformat(value) if isinstance(value, str) else value
+
+
+class TwinAnswer(BaseModel):
+    """One answer to a trap twin in the daily session."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    at: Day
+    ok: bool
+
+    _day = field_validator("at", mode="before")(_parse_day)
+
+
+class TwinQuestion(BaseModel):
+    """A new question testing the same trap as its card (POST /api/v1/ai/twins), with its own review schedule."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+    id: str = Field(min_length=1, max_length=60)
+    sentence: str = Field(min_length=1, max_length=600)
+    options: list[Annotated[str, Field(max_length=300)]] = Field(min_length=4, max_length=4)
+    answer: Literal["A", "B", "C", "D"]
+    why: str = Field(max_length=400)
+    stage: int = Field(default=0, ge=0, le=10)
+    next: Day | None = None
+    history: list[TwinAnswer] = Field(default_factory=list, max_length=12)
+
+    _day = field_validator("next", mode="before")(_parse_day)
 
 
 Mistake.model_rebuild()
