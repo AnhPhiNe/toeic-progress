@@ -9,7 +9,7 @@ const RPCS = [
   'claim_explanation_question(uuid,uuid,integer,text,timestamp with time zone,uuid,uuid)',
   'finish_explanation_question(uuid,uuid,integer,uuid,jsonb)', 'get_ai_access(uuid)', 'get_ai_usage(uuid,boolean,integer)',
   'league_join(uuid,date,text,text)', 'league_leave(uuid,date)', 'league_refresh(uuid,date,integer)', 'league_state(uuid)', 'league_update(uuid,date,text,text)',
-  'list_pending_account_deletions(integer,integer)', 'mark_account_deletion_pending(uuid)', 'note_account_deletion_attempt(uuid,text)',
+  'list_pending_account_deletions(integer,integer)', 'log_milestone(uuid,text,uuid)', 'mark_account_deletion_pending(uuid)', 'note_account_deletion_attempt(uuid,text)',
   'prepare_account_deletion(uuid,text)', 'rank_state(uuid)',
   'record_ai_usage(uuid,text,text,text,integer,integer,integer,integer,text)',
   'redeem_code(uuid,text)', 'refund_ai_request(uuid,uuid,boolean)', 'reserve_ai_batch_request(uuid,boolean,uuid,uuid,text,text,integer,integer,integer,integer,integer,integer)',

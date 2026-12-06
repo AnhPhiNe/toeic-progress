@@ -9,6 +9,8 @@ LARGE_BODY_PATHS = {
     "/api/v1/ai/read-results": 10 * 1024 * 1024,
 }
 BODY_METHODS = frozenset({"POST", "PUT", "PATCH"})
+# Tiny public routes a first-time visitor may call without any session, and their body cap (bytes).
+PUBLIC_SMALL_PATHS = {"/api/v1/milestone": 256}
 
 
 def _has_bearer_header(scope) -> bool:
@@ -43,12 +45,15 @@ class BodyLimitMiddleware:
             return await self.app(scope, receive, send)
         path = scope.get("path", "")
         # Never buffer multi-megabyte request bodies (or wait 45s) for unauthenticated /api/* callers.
-        if path.startswith("/api/") and not _has_bearer_header(scope):
+        public_cap = PUBLIC_SMALL_PATHS.get(path) if method == "POST" else None
+        if path.startswith("/api/") and not public_cap and not _has_bearer_header(scope):
             return await JSONResponse({"detail": "Cần phiên đăng nhập hoặc phiên khách để tiếp tục."}, status_code=401)(
                 scope, receive, send
             )
         large = self.large_paths.get(path) if method == "POST" else None
         maximum, timeout = (large, self.large_timeout) if large else (self.maximum, self.timeout)
+        if public_cap:
+            maximum, timeout = public_cap, 5
         declared = _declared_content_length(scope)
         if declared is not None and declared > maximum:
             return await JSONResponse({"detail": "Yêu cầu quá lớn."}, status_code=413)(scope, receive, send)

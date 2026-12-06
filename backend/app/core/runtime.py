@@ -46,6 +46,7 @@ ROUTES = {
     "/api/v1/rank/leave": "sync",
     "/api/v1/rank/me": "sync",
     "/api/v1/feedback": "sync",
+    "/api/v1/milestone": "public",
     "/api/v1/words/info": "ai",
 }
 
