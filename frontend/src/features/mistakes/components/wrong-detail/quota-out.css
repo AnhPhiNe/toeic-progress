@@ -1,0 +1,9 @@
+.qo { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 100%; padding: 8px 4px 0; }
+.qo-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 8px; }
+.qo h3 { margin: 6px 0 0; font-weight: 900; font-size: 23px; line-height: 1.25; letter-spacing: -.3px; color: var(--rd-ink); max-width: 300px; }
+.qo p { margin: 0; font-weight: 700; font-size: 14.5px; line-height: 1.5; color: var(--rd-mut); max-width: 320px; }
+.qo-acts { align-self: stretch; display: grid; gap: 12px; padding-bottom: 6px; }
+.qo-acts .rd-btn { width: 100%; height: 54px; padding: 0 18px; border-radius: 18px; font-size: 16.5px; }
+.qo-acts .rd-btn--white { box-shadow: 0 0 0 2px #e6e9e6, 0 5px 0 2px #e6e9e6; }
+.qo-acts .qo-more { max-width: none; margin-top: 4px; font-size: 13px; }
+.qo-more button { border: 0; background: none; padding: 4px 2px; font: 900 13px var(--rd-font); color: var(--rd-blue-d); cursor: pointer; }

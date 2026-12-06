@@ -1,0 +1,129 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Điện thoại · Từng Part và thẻ câu sai</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>
+:root{--ink:#2f3a33;--mut:#79837c;--line:#eceee9;--g:#46b35a;--gd:#2f8a42;--p:#e0577d;--pd:#d6416a;--font:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebe8;padding:30px;width:1700px}
+h1.t{font-weight:900;font-size:24px;letter-spacing:-.5px}
+.intro{font-weight:700;color:var(--mut);line-height:1.55;margin:6px 0 18px;max-width:1600px}.intro b{color:var(--ink)}
+.row{display:flex;gap:28px;align-items:flex-start;margin-bottom:34px}.col{display:flex;flex-direction:column;gap:10px}.lbl{font-weight:900;font-size:15px}
+img.before{width:375px;height:812px;object-fit:cover;object-position:top;border-radius:40px;box-shadow:0 0 0 10px #2f3a33}
+.ph{width:375px;height:812px;background:#fbfaf7;border-radius:40px;box-shadow:0 0 0 10px #2f3a33,0 20px 50px rgba(0,0,0,.18);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.nav{height:70px;flex:none;background:#fff;box-shadow:0 -1.5px 0 var(--line);display:flex;justify-content:space-around;align-items:center;font-weight:900;font-size:11px;color:var(--mut)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:4px}.nav i{width:28px;height:28px;border-radius:10px;background:#eef0ec}.nav .on{color:var(--ink)}.nav .on i{background:#ffd76a}
+/* ---------- Từng Part ---------- */
+.jp-h{display:flex;align-items:center;padding:16px 16px 8px}.jp-h b{font-weight:900;font-size:24px;letter-spacing:-.5px;flex:1}.av{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--line)}
+.seg{margin:0 14px;display:flex;background:#e6f2fb;border-radius:16px;padding:4px}.seg span{flex:1;text-align:center;padding:8px 0;border-radius:12px;font-weight:900;font-size:13px;color:#56615a}.seg span.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #d9e6ef}
+.sea{flex:1;position:relative;background:linear-gradient(180deg,#bfe6fb,#8fd3f3);overflow:hidden;margin-top:10px}
+.pill{position:absolute;left:14px;right:14px;top:10px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border-radius:16px;padding:8px 10px 8px 12px;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.pill b{font-weight:900;font-size:13.5px;flex:1}.pill b em{font-style:normal;color:#e0a400}.pill span{font-weight:900;font-size:12px;border-radius:10px;padding:5px 8px;background:#eef6fc;color:#1468b0;white-space:nowrap}
+.isl{position:absolute;width:118px;height:62px}.isl .land{position:absolute;inset:16px 6px 0;border-radius:50%;background:#f2d29b;box-shadow:inset 0 -8px 0 #e0b877,0 0 0 6px rgba(255,255,255,.35)}
+.isl .grass{position:absolute;left:30px;right:30px;top:18px;height:22px;border-radius:50%;background:#8ccf6f}
+.isl .tag{position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;background:#fff;border-radius:12px;padding:4px 9px;font-weight:900;font-size:12.5px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.tag em{font-style:normal}.ok{color:#2f8a42}.mid{color:#c98a00}.low{color:#d6416a}
+.isl.hl .tag{box-shadow:0 0 0 2.5px #ff8fab}
+.chest{position:absolute;right:26px;top:22px;width:22px;height:16px;border-radius:4px;background:#c98a3b;box-shadow:inset 0 -5px 0 #a26b24}
+.chest i{position:absolute;right:-8px;top:-10px;width:17px;height:17px;border-radius:50%;background:#ff7a9c;color:#fff;font-style:normal;font-weight:900;font-size:10.5px;display:grid;place-items:center}
+.dock{flex:none;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:12px 14px 12px}
+.dk{display:flex;align-items:center;gap:10px}.dk .ch{width:34px;height:26px;border-radius:6px;background:#c98a3b;box-shadow:inset 0 -7px 0 #a26b24;flex:none}
+.dk div{flex:1;min-width:0}.dk small{display:block;font-weight:800;font-size:12px;color:var(--mut)}.dk b{font-weight:900;font-size:16px}.dk b em{font-style:normal;color:var(--pd)}
+.dk .go{flex:none;border-radius:14px;padding:10px 14px;background:var(--g);color:#fff;font-weight:900;font-size:14px;box-shadow:0 4px 0 var(--gd)}
+.dk2{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-weight:800;font-size:12px;color:var(--mut)}.dk2 a{color:#1c8fe3;font-weight:900;text-decoration:none}
+.lg{display:flex;gap:8px}.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+/* ---------- card detail ---------- */
+.cd-h{display:flex;align-items:center;gap:8px;padding:14px 12px 10px;background:#fff;box-shadow:0 1.5px 0 var(--line)}
+.ib{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.cd-t{flex:1;min-width:0}.cd-t b{display:block;font-weight:900;font-size:16px}.cd-t small{font-weight:800;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.cd-t small em{font-style:normal;color:var(--pd)}
+.nv{display:flex;align-items:center;gap:2px;font-weight:900;font-size:12.5px;color:var(--mut)}.nv i{font-style:normal;width:26px;height:30px;display:grid;place-items:center;font-size:16px;color:var(--ink)}
+.cd-b{flex:1;overflow:hidden;padding:14px 14px 0;display:flex;flex-direction:column;gap:12px}
+.q{font-weight:700;font-size:15.5px;line-height:1.55}.q .bl{display:inline-block;border-radius:8px;padding:0 6px;background:#e9f7ec;color:var(--gd);font-weight:900;border-bottom:2px solid var(--g)}
+.q .hint{background:#fff1c4;border-radius:6px;padding:0 4px}
+.ans{background:#fff;border-radius:18px;box-shadow:0 0 0 1.5px var(--line);overflow:hidden}
+.op{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.op+.op{border-top:1.5px solid #f3f4f1}
+.op .l{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex:none}
+.op.ok .l{background:var(--g)}.op.no .l{background:#ff8fab}
+.op div{flex:1;min-width:0}.op b{font-weight:900;font-size:15px}.op b small{font-weight:800;font-size:11px;color:var(--mut);margin-left:6px;border-radius:7px;padding:1px 6px;background:#f1f3ef}
+.op p{font-weight:700;font-size:12.5px;color:var(--mut)}
+.op em{font-style:normal;font-weight:900;font-size:11.5px;border-radius:9px;padding:3px 7px;white-space:nowrap}.op.ok em{background:#e9f7ec;color:var(--gd)}.op.no em{background:#fff0f3;color:var(--pd)}
+.more{display:block;padding:8px 12px;border-top:1.5px solid #f3f4f1;font-weight:900;font-size:12.5px;color:#1c8fe3}
+.why{border-radius:18px;background:#fffaf0;box-shadow:0 0 0 1.5px #f6e4bc;padding:12px 14px}
+.why h4{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;color:#9a6b00}.why h4 img{width:30px}
+.why p{margin-top:6px;font-weight:700;font-size:14px;line-height:1.5;color:#4a554e}.why p b{color:var(--ink)}
+.sec h5{font-weight:900;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:#a3aba5;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border-radius:12px;padding:5px 10px;background:#fff;box-shadow:0 0 0 1.5px var(--line);font-weight:800;font-size:12.5px;color:#56615a}.chips span b{color:var(--ink);font-weight:900}
+.chips span.sig{background:#fff0f3;box-shadow:none;color:var(--pd)}
+.quote{border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line);padding:11px 13px}
+.quote small{display:flex;justify-content:space-between;font-weight:900;font-size:11.5px;color:#a3aba5;margin-bottom:4px}.quote small a{color:#1c8fe3}
+.quote p{font-weight:700;font-size:14.5px;line-height:1.55}.quote .dim{color:#a3aba5}
+.tr{margin-top:6px;font-weight:700;font-size:12.5px;color:var(--mut);border-left:3px solid #ffd76a;padding-left:8px}
+.ftr{flex:none;padding:10px 14px 14px;background:linear-gradient(180deg,rgba(251,250,247,0),#fbfaf7 30%)}
+.btn{border-radius:18px;padding:14px;text-align:center;font-weight:900;font-size:16px;color:#fff;background:var(--g);box-shadow:0 5px 0 var(--gd)}
+.psgs{display:flex;flex-direction:column;gap:10px}
+.ps{border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line);overflow:hidden}
+.ps h6{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f4f8fc;font-weight:900;font-size:12.5px;color:#1468b0}.ps h6 i{font-style:normal;width:20px;height:20px;border-radius:7px;background:#1c8fe3;color:#fff;display:grid;place-items:center;font-size:11px}
+.ps h6 span{margin-left:auto;font-weight:800;color:#a3aba5}
+.ps .tx{padding:9px 12px;font-weight:700;font-size:13.5px;line-height:1.55;color:#4a554e}
+.ps table{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:700}.ps td{padding:4px 12px;border-top:1px solid #f3f4f1}.ps td:last-child{text-align:right;font-weight:900}
+.ev{background:#fff1c4;border-radius:5px;padding:0 3px}
+.up{position:absolute;right:16px;bottom:96px;border-radius:14px;background:#fff;padding:8px 12px;font-weight:900;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.notes{background:#fff;border-radius:22px;padding:18px 22px;width:1600px;font-weight:700;font-size:14px;line-height:1.6;color:#4d5850}.notes b{color:var(--ink)}.notes li{margin-left:18px;margin-bottom:4px}
+</style></head><body>
+<h1 class="t">Điện thoại · Từng Part gọn hơn, thẻ câu sai dễ đọc hơn</h1>
+<p class="intro"><b>Từng Part:</b> bỏ thẻ to "Mất điểm ở đâu?" → một dải mảnh nổi trên biển (đề đang xem + Part nên ghé), tấm dưới chỉ còn <b>một dòng + nút</b>, nên thấy đủ 7 đảo. <b>Thẻ câu sai:</b> chữ nhỏ lại một bậc, đáp án gộp thành <b>một khung 2 dòng</b> (bạn chọn / đáp án), lời giải thành khối "Vì sao B?" có Sóc nhỏ ở tiêu đề, Dấu hiệu và Từ cần nhớ thành chip. Part 6 chỉ hiện <b>câu có chỗ trống</b> (bấm "Cả đoạn" mới mở), dịch nằm ngay dưới. Part 7 đoạn kép/ba: <b>mỗi đoạn một khung có nhãn</b> (Đoạn 1 · Email, Đoạn 2 · Khảo sát), bảng khảo sát thành bảng.</p>
+
+<div class="row">
+ <div class="col"><div class="lbl">Từng Part · trước</div><img class="before" src="before-parts.jpg"></div>
+ <div class="col"><div class="lbl">Từng Part · sau</div><div class="ph" id="parts"></div></div>
+ <div class="col"><div class="lbl">Part 5 · trước</div><img class="before" src="before-p5.jpg"></div>
+ <div class="col"><div class="lbl">Part 5 · sau</div><div class="ph" id="p5"></div></div>
+</div>
+<div class="row">
+ <div class="col"><div class="lbl">Part 6 · trước</div><img class="before" src="before-p6.jpg"></div>
+ <div class="col"><div class="lbl">Part 6 · sau</div><div class="ph" id="p6"></div></div>
+ <div class="col"><div class="lbl">Part 7 · trước</div><img class="before" src="before-p7.jpg"></div>
+ <div class="col"><div class="lbl">Part 7 đoạn kép · sau (kéo xuống Toàn bài)</div><div class="ph" id="p7"></div></div>
+</div>
+<div class="notes"><b>Ghi chú</b><ul>
+<li>Thứ tự trên thẻ giữ như cũ (câu → đáp án → vì sao → chứng cứ → toàn bài), chỉ đổi cách trình bày; nút "Hiểu rồi · Câu sau" giữ nguyên.</li>
+<li>Part 6: dòng "Cả đoạn ›" mở đủ đoạn văn ngay tại chỗ; các chỗ trống khác của đoạn vẫn là [143] [144] mờ.</li>
+<li>Part 7: dữ liệu đã có nhãn "Đoạn 1 — Email" khi Sóc đọc ảnh; mình chỉ tách mỗi đoạn thành một khung. Đoạn đơn thì không có nhãn.</li>
+</ul></div>
+<script>
+const S='../journey-v4/soc/';
+const nav=(on)=>`<div class="nav">${['Hôm nay','Hành trình','Ghi','Luyện tập','Sổ tay'].map((t,i)=>`<span class="${i===on?'on':''}"><i ${i===2?'style="background:#46b35a;width:44px;height:44px;border-radius:15px"':''}></i>${t}</span>`).join('')}</div>`;
+const isl=(x,y,n,p,c,hl,chest)=>`<div class="isl${hl?' hl':''}" style="left:${x}px;top:${y}px"><div class="land"></div><div class="grass"></div><span class="tag">Part ${n} <em class="${c}">${p}%</em></span>${chest?`<span class="chest"><i>${chest}</i></span>`:''}</div>`;
+document.getElementById('parts').innerHTML=`<div class="jp-h"><b>Hành trình điểm</b><span class="av"></span></div>
+<div class="seg"><span>Điểm số</span><span>Tiến bộ</span><span class="on">Từng Part</span><span>Các đề 2</span></div>
+<div class="sea"><div class="pill"><b>Ghé <em>Part 7</em> rồi <em>Part 5</em></b><span>25/11 · Đề E9 ▾</span></div>
+${isl(18,92,1,100,'ok')}${isl(140,110,2,76,'mid')}${isl(250,88,5,70,'low',0,2)}${isl(24,214,3,62,'low')}${isl(140,236,4,60,'low')}${isl(246,206,7,65,'low',1,1)}${isl(120,352,6,82,'mid')}
+</div>
+<div class="dock"><div class="dk"><span class="ch"></span><div><small>Chặng 1 · Part 7 · Đọc hiểu</small><b>19 câu sai · <em>65%</em></b></div><span class="go">Xem câu sai</span></div>
+<div class="dk2"><a>Bấm giờ Part 7 ›</a><span class="lg"><span><i style="background:#46b35a"></i>≥85</span><span><i style="background:#ffc83d"></i>75–84</span><span><i style="background:#ff7a9c"></i>&lt;75</span></span></div></div>${nav(1)}`;
+const head=(t,n)=>`<div class="cd-h"><span class="ib">←</span><div class="cd-t"><b>${t}</b><small>Đề E10 · Từ vựng · <em>ôn hôm nay</em></small></div><div class="nv"><i>‹</i>${n}<i>›</i></div><span class="ib">⋯</span></div>`;
+const foot=`<div class="ftr"><div class="btn">Hiểu rồi · Câu sau ›</div></div>`;
+const why=(h,t)=>`<div class="why"><h4><img src="${S}idle.svg">${h}</h4><p>${t}</p></div>`;
+document.getElementById('p5').innerHTML=head('Câu 106 · Part 5','4/59')+`<div class="cd-b">
+<p class="q">The minutes of last week's board meeting had only three <span class="bl">minor</span> errors.</p>
+<div class="ans"><div class="op ok"><span class="l">B</span><div><b>minor</b><p>nhỏ, không đáng kể</p></div><em>Đáp án</em></div>
+<div class="op no"><span class="l">D</span><div><b>light</b><p>nhẹ, không nặng</p></div><em>Bạn chọn</em></div><span class="more">Xem cả 4 đáp án (A, C)</span></div>
+${why('Vì sao B?','Đi với <b>errors</b> là cụm <b>minor errors</b> = lỗi nhỏ. "Light" nói về trọng lượng, mức độ (light workload).')}
+<div class="sec"><h5>Dấu hiệu</h5><div class="chips"><span class="sig">only three</span><span class="sig">___ errors</span></div></div>
+<div class="sec"><h5>Từ cần nhớ</h5><div class="chips"><span><b>minor errors</b> · lỗi nhỏ</span><span><b>light workload</b> · việc nhẹ</span></div></div>
+</div>`+foot;
+document.getElementById('p6').innerHTML=head('Câu 146 · Part 6','7/59')+`<div class="cd-b">
+<div class="quote"><small><span>CÂU CÓ CHỖ TRỐNG</span><a>Cả đoạn ›</a></small>
+<p><span class="dim">…We guarantee that all work will be completed within five business days.</span> You can count <span class="bl" style="font-weight:900">on</span> Bingo Imprint for unique designs, competitive pricing, and timely delivery.</p>
+<p class="tr">Bạn có thể tin cậy Bingo Imprint về thiết kế độc đáo, giá cạnh tranh và giao hàng đúng hạn.</p></div>
+<div class="ans"><div class="op ok"><span class="l">D</span><div><b>on <small>prep</small></b><p>count on: trông cậy vào</p></div><em>Đáp án</em></div>
+<div class="op no"><span class="l">C</span><div><b>off <small>adv</small></b><p>count off: đếm lần lượt</p></div><em>Bạn chọn</em></div><span class="more">Xem cả 4 đáp án (A, B)</span></div>
+${why('Vì sao D?','Sau <b>count</b> là một công ty để dựa vào → <b>count on</b> = trông cậy vào.')}
+<div class="sec"><h5>Từ cần nhớ</h5><div class="chips"><span><b>unique designs</b> · thiết kế độc đáo</span><span><b>timely delivery</b> · giao đúng hạn</span></div></div>
+</div>`+foot;
+document.getElementById('p7').innerHTML=head('Câu 148 · Part 7','24/59')+`<div class="cd-b">
+<div class="sec"><h5>Toàn bài · 2 đoạn</h5></div>
+<div class="psgs">
+<div class="ps"><h6><i>1</i>Email<span>câu 147–148</span></h6><div class="tx">Dear Ms. Hwang, thank you for choosing Crystal Brothers. Please take a moment to fill in the attached survey so that we can <span class="ev">improve how appointments are booked</span>…</div></div>
+<div class="ps"><h6><i>2</i>Khảo sát<span>câu 149–151</span></h6><div class="tx" style="padding-bottom:4px">Crystal Brothers · Satisfaction Survey · February 22</div>
+<table><tr><td>Living room</td><td>4</td></tr><tr><td>Kitchen</td><td>5</td></tr><tr><td>Dining room</td><td>4</td></tr><tr><td>Bedroom(s)</td><td>5</td></tr><tr><td>Lobby · Conference room(s)</td><td>NP</td></tr><tr><td><span class="ev">Was it easy to make an appointment?</span></td><td>1</td></tr><tr><td>Did our staff follow your instructions?</td><td>5</td></tr></table></div>
+</div></div><span class="up">↑ Kết luận</span>`+foot;
+</script></body></html>

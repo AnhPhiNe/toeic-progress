@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_SUPPORT_EMAIL?: string;
   /** 'off' hides the first-visit page tips (set by the e2e web server). */
   readonly VITE_GUIDE_TIPS?: string;
+  readonly VITE_FIRST_VISIT?: string;
 }
 
 interface ImportMeta {

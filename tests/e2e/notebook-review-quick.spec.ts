@@ -35,7 +35,7 @@ test('desktop review keys: focus starts on the first option, 1–4 picks, Enter 
   await page.keyboard.press('Enter');
   const done = page.getByRole('dialog', { name: 'Ôn xong', exact: true });
   await expect(done).toContainText('Hiểu rồi 1');
-  await expect(done).toContainText('Ngày mai chưa có câu nào đến hạn');
+  await expect(done.locator('.rdn-tile.is-due')).toContainText('chưa có gì ôn ngày mai');
   expect(await stage(page)).toBe(2);
 });
 
@@ -52,8 +52,9 @@ test('desktop review: 0 rates "Vẫn chưa chắc"; a wrong pick shows one "Ti�
   await expect(review.getByRole('button', { name: 'Tiếp', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   const done = page.getByRole('dialog', { name: 'Ôn xong', exact: true });
-  await expect(done).toContainText('Ôn lại ngày mai 2');
-  await expect(done).toContainText('Ngày mai: 2 câu');
+  await expect(done).toContainText('Chưa chắc 2');
+  await expect(done.locator('.rdn-tile.is-due')).toContainText('2');
+  await expect(done.locator('.rdn-tile.is-due')).toContainText('câu ôn ngày mai');
 });
 
 test('phone Part 7 review marks no evidence before answering, then marks it', async ({ page }) => {

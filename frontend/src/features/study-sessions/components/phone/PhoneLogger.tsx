@@ -5,9 +5,11 @@ import { partScoresFromWrong } from '@/shared/domain/questionNumbers';
 import { TestNamePicker } from '@/shared/components/TestNamePicker';
 import { getTodayDateString } from '@/shared/data/storage';
 import { Soc } from '@/shared/ui/soc/Soc';
+import { InAppBrowserSheet, useInAppBrowserSheet } from '@/shared/components/InAppBrowserSheet';
 import { PhoneSheet } from '@/app/components/phone';
 import { getAIConfiguration } from '@/features/mistakes/services/aiMistakeExtractor';
 import type { ResultImageTiming } from '@/shared/types';
+import { QuotaOut } from '@/features/mistakes/components/wrong-detail/QuotaOut';
 import { WrongQuestionGrid } from '../WrongQuestionGrid';
 import { PartTimingModal } from '../PartTimingModal';
 import type { AppliedResultScore, ResultScoreStore } from '../ResultScoreReview';
@@ -109,6 +111,9 @@ export function PhoneLogger(props: PhoneLoggerProps) {
   const [aiOn, setAiOn] = useState(true);
   /** Sóc has read a result photo: the wrong step shows a compact result card instead of the grid. */
   const [aiRead, setAiRead] = useState(false);
+  const [inApp, closeInApp] = useInAppBrowserSheet();
+  /** Sóc's monthly uses ran out while reading the result photo. */
+  const [quotaOut, setQuotaOut] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
   useEffect(() => { let off = false; void getAIConfiguration().then(c => { if (!off) setAiOn(c.resultImages !== false); }).catch(() => {}); return () => { off = true; }; }, []);
 
@@ -215,6 +220,7 @@ export function PhoneLogger(props: PhoneLoggerProps) {
                 setWrongFrom('pick'); props.setInitialFiles(files); setStep('wrong');
               }} />
           </label>
+          <button type="button" className="pl-alt" onClick={() => { setWrongFrom('pick'); setStep('wrong'); }}>✎ Tự chọn câu sai</button>
           <p className="pl-lab pl-lab--gap">ĐỀ NÀO?</p>
           <div className="pl-chips" role="group" aria-label="Đề">
             {chips.map(name => <button key={name} type="button" aria-pressed={name === props.testName} className={'pl-chip' + (name === props.testName ? ' is-on' : '')} onClick={() => props.setTestName(name)}>{name}</button>)}
@@ -232,13 +238,25 @@ export function PhoneLogger(props: PhoneLoggerProps) {
               <input type="date" required max={today} value={props.date} aria-label="Chọn ngày" onChange={event => event.target.value && props.setDate(event.target.value)} />
             </label>
           </div>
-          <button type="button" className="pl-quiet" onClick={() => { setWrongFrom('pick'); setStep('wrong'); }}>✎ Tự chọn câu sai</button>
         </div>
+        {inApp && <InAppBrowserSheet onClose={closeInApp} onStay={() => { closeInApp(); setWrongFrom('pick'); setStep('wrong'); }} />}
       </div>
     );
   }
 
   /* ---------- Full test: wrong questions ---------- */
+  if (step === 'wrong' && quotaOut) {
+    return (
+      <div className="pl" key="quota">
+        <Header title="Ghi điểm đề" onClose={props.onClose} />
+        <div className="pl-body pl-body--fill">
+          <QuotaOut line="Vẫn ghi được câu sai như thường. Chọn từ đề, hoặc nhập điểm tay."
+            primary={{ label: '✎ Tự chọn câu sai', onClick: () => setQuotaOut(false) }}
+            secondary={{ label: 'Nhập điểm tay', onClick: () => { setQuotaOut(false); goManual(); } }} />
+        </div>
+      </div>
+    );
+  }
   if (step === 'wrong') {
     const fromManual = wrongFrom === 'manual';
     const markOnly = props.isEditing;
@@ -258,7 +276,7 @@ export function PhoneLogger(props: PhoneLoggerProps) {
               <small>{props.wrongQuestions.length ? `${props.wrongQuestions.length} câu sai` : 'Chưa chọn câu sai'}</small>
             </div>
           )}
-          <WrongQuestionGrid phone={{ read: aiRead && !markOnly, onRead: () => setAiRead(true) }} testName={props.testName} wrong={props.wrongQuestions} onChange={props.onWrong} onTiming={props.onTiming}
+          <WrongQuestionGrid phone={{ read: aiRead && !markOnly, onRead: () => setAiRead(true), onQuota: () => setQuotaOut(true) }} testName={props.testName} wrong={props.wrongQuestions} onChange={props.onWrong} onTiming={props.onTiming}
             onScores={props.onScores} onScoresPending={props.onScoresPending} scoreStore={props.scoreStore}
             numberDraft={props.numberDraft} onNumberDraft={props.onNumberDraft}
             appliedScore={props.scoreSource !== 'ESTIMATED' ? displayScore : undefined}

@@ -12,6 +12,7 @@ import { CaptureZone, PhotoPreview } from './CaptureZone';
 import { RangeEditor, type SentThumb, type Staged, type Zone } from './views';
 import './capture-v2.css';
 import './capture-calm.css';
+import { AiCostLine } from '@/features/mistakes/components/AiCostLine';
 
 /**
  * Cần chụp, calm version (design/previews/capture-v3): wrong-number chips lead the list, one zone at a time on a phone, quick
@@ -242,6 +243,9 @@ export function CaptureView(props: Props) {
     : staged && !ready ? 'Cần ảnh câu hỏi để gửi' : '';
   const showHero = Boolean(current) && !staged && (saved !== null || (allDone && reviewCount > 0 && currentState === 'done'));
   const hasBlur = Boolean(bad);
+  // One use per capture batch: the line shows until the first group of this flow is sent.
+  const charged = rows.some(({ state }) => state === 'done' || state === 'reading');
+  const costLine = canRead && ready && !showHero ? <AiCostLine charged={charged} /> : null;
 
   const burstModal = burst && <BurstCameraModal maxPhotos={Math.max(1, MAX_CAPTURE_IMAGES - staged)} title={burst === 'passage' ? 'Đoạn văn' : 'Câu hỏi'}
     onClose={() => setBurst(null)} onComplete={files => { const target = burst; setBurst(null); onCameraAdd(files, target); }} />;
@@ -311,6 +315,7 @@ export function CaptureView(props: Props) {
           </>}
         </div>
         <footer className="cv-pfoot cv-bar">
+          {costLine}
           {primary}
           {under}
         </footer>
@@ -377,6 +382,7 @@ export function CaptureView(props: Props) {
                 {showHero ? <span /> : <MoreMenu items={menuItems} />}
                 <span className="wd-sp" />
                 {actionHint && <span className="cv-ahint">{actionHint}</span>}
+                {staged > 0 && costLine}
                 {main}
               </div>
             </section>

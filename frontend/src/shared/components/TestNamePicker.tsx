@@ -139,10 +139,10 @@ export function TestNamePicker({ value, onChange, suggestions, compact = false, 
           onPointerDown={event => event.preventDefault()} onClick={() => finish(option.value)}
           className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm break-words ${index === active ? 'bg-[#e7f6ea] font-extrabold text-[#2f8a42]' : 'text-[#2f3a33] hover:bg-[#f6f8f6]'} ${option.isNew ? 'border-t-2 border-[#e6e9e6] font-extrabold' : ''}`}><span className="min-w-0">{option.label}</span>{searchInPopup && selected && <Check className="h-4 w-4 shrink-0 text-[#46b35a]" aria-hidden="true" />}</button>;
       })}
-      {!choices.length && <p className="px-3 py-2 text-sm font-bold text-[#7a857e]">Nhập tên đề để thêm.</p>}
+      {!choices.length && <p className="px-3 py-2 text-sm font-bold text-[#636e67]">Nhập tên đề để thêm.</p>}
     </div>;
 
-  return <div ref={rootRef} className={compact ? 'flex min-w-0 items-center gap-2 text-[13px] font-bold text-[#7a857e]' : 'relative'}>
+  return <div ref={rootRef} className={compact ? 'flex min-w-0 items-center gap-2 text-[13px] font-bold text-[#636e67]' : 'relative'}>
     {compact && !field && <Folder className="h-4 w-4 shrink-0" aria-hidden="true" />}
     {searchInPopup ? <button ref={triggerRef} type="button" disabled={disabled} aria-label="Chọn đề" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined}
       onPointerDown={event => { if (open) event.preventDefault(); }} onClick={() => { if (open) cancel(); else showPicker(); }}
@@ -152,7 +152,7 @@ export function TestNamePicker({ value, onChange, suggestions, compact = false, 
       <button ref={triggerRef} type="button" disabled={disabled} aria-haspopup="listbox" aria-expanded="false" onClick={showPicker}
         className="min-h-9 cursor-pointer px-1 text-[13px] font-black text-[#2f8a42] disabled:opacity-40">{value ? 'Đổi' : 'Gắn đề'}</button></> : <>
       {searchInput}
-      {compact && <button type="button" disabled={disabled} aria-label="Hủy đổi đề" className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center text-[#7a857e]" onPointerDown={event => event.preventDefault()} onClick={cancel}><X className="h-4 w-4" aria-hidden="true" /></button>}
+      {compact && <button type="button" disabled={disabled} aria-label="Hủy đổi đề" className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center text-[#636e67]" onPointerDown={event => event.preventDefault()} onClick={cancel}><X className="h-4 w-4" aria-hidden="true" /></button>}
     </>}
     {open && createPortal(<div ref={popupRef} data-modal-owner={listId}
       style={{ left: position.left, top: position.top, width: position.width, maxHeight: position.height }}

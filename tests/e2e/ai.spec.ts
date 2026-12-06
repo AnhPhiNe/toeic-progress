@@ -35,7 +35,7 @@ test('review reveals meanings after answering and saves a real timestamp', async
   await modal.getByRole('button', { name: 'Tiếp', exact: true }).click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!).mistakes[0]);
   expect(saved.lastReviewedAt).toMatch(/T.*Z$/);
-  await expect(page.getByRole('dialog', { name: 'Ôn xong' })).toContainText('Ôn lại ngày mai 1');
+  await expect(page.getByRole('dialog', { name: 'Ôn xong' })).toContainText('Chưa chắc 1');
   await page.getByRole('button', { name: 'Về Sổ tay', exact: true }).click();
   await expect(page.locator('.nb-due')).toHaveText(/^ôn \d\d\/\d\d$/);
 });

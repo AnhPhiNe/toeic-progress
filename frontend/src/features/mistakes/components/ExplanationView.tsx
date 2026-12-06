@@ -63,7 +63,7 @@ export const ExplanationView: React.FC<ExplanationViewProps> = ({
       {tip && (
         <div className="flex gap-2.5 rounded-2xl bg-[#fff4dc] px-4 py-3 text-[15.5px] leading-relaxed text-[#3d3a2e]">
           <Lightbulb className="w-4 h-4 mt-1 shrink-0 text-[#b07400]" />
-          <p><span className="font-black text-[#9a6200]">Mẹo 10s:</span> {tip}</p>
+          <p><span className="font-black text-[#9a6200]">Vì sao sai:</span> {tip}</p>
         </div>
       )}
       {(collapsible && hasDetails) || actions ? (

@@ -118,8 +118,11 @@ export async function openFromNotebook(page: Page, name = TEST) {
 export const stored = (page: Page, name = TEST) => page.evaluate(test => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!).mistakes
   .filter((card: { sourceTestName?: string; deletedAt?: string | null }) => card.sourceTestName === test && !card.deletedAt), name);
 
-/** Capture's other ways: the phone's ⋯ sheet, or the computer's "Cách khác" menu. */
+/** Capture's other ways: the phone's link or ⋯ sheet, or the computer's "Cách khác" menu. */
 export async function captureMore(flow: Locator, name: string) {
+  // On the phone's empty Sổ tay capture, typing by hand is a visible link instead of a ⋯ item.
+  const link = flow.getByRole('button', { name: `Không có ảnh? ${name}`, exact: true });
+  if (await link.isVisible()) { await link.click(); return; }
   const dots = flow.getByRole('button', { name: 'Thêm lựa chọn', exact: true });
   if (await dots.isVisible()) {
     await dots.click();

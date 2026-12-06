@@ -70,7 +70,7 @@
 .rk-link.is-quiet { color: #a3aba5; margin-left: auto; text-decoration: none; }
 .rk-toggle { display: inline-flex; background: #f1f2ef; border-radius: 12px; padding: 3px; flex: none; }
 .rk-toggle button { border: 0; border-radius: 10px; background: none; padding: 7px 16px; font-weight: 900; font-size: 14px; color: #4b5650; cursor: pointer; }
-.rk-toggle button.is-on { background: var(--rd-green); color: #fff; box-shadow: 0 3px 0 var(--rd-green-d); }
+.rk-toggle button.is-on { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); box-shadow: 0 3px 0 var(--rd-green-soft-lip); }
 .rk-scroll { overflow-y: auto; flex: 1; margin: 0 -18px; padding: 0 0 12px; }
 .rk-list, .rk-zone__rows { list-style: none; margin: 0; padding: 0; }
 .rk-list { padding: 0 0 4px; }

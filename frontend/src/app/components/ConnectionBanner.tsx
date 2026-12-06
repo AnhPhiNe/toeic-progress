@@ -28,7 +28,7 @@ export const ConnectionBanner: React.FC<ConnectionBannerProps> = ({
   const failed = accountActive && (status === 'error' || status === 'disconnected');
   const toast = savedFlash && !failed && (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 lg:bottom-6">
-      <span className="inline-flex items-center gap-2 rd rounded-full bg-[#46b35a] px-4 py-2 text-sm font-black text-white shadow-[0_4px_0_#2f8a42]">
+      <span className="inline-flex items-center gap-2 rd rounded-full bg-[var(--rd-green-soft-bg)] px-4 py-2 text-sm font-black text-[var(--rd-green-soft-ink)] shadow-[0_4px_0_var(--rd-green-soft-lip)]">
         <CloudCheck className="h-4 w-4" aria-hidden="true" />Đã lưu và đồng bộ
       </span>
     </div>
@@ -55,7 +55,7 @@ export const ConnectionBanner: React.FC<ConnectionBannerProps> = ({
             {error && <p className="text-[13px] opacity-80">{error}</p>}
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={onRetry} className="rounded-xl bg-[#46b35a] px-3 py-1.5 text-[13px] font-black text-white shadow-[0_3px_0_#2f8a42] hover:brightness-105 active:translate-y-0.5 active:shadow-none cursor-pointer">Thử lại</button>
+            <button type="button" onClick={onRetry} className="rounded-xl bg-[var(--rd-green-soft-bg)] px-3 py-1.5 text-[13px] font-black text-[var(--rd-green-soft-ink)] shadow-[0_3px_0_var(--rd-green-soft-lip)] hover:brightness-105 active:translate-y-0.5 active:shadow-none cursor-pointer">Thử lại</button>
             <button type="button" onClick={onUseGuest} className="rounded-xl bg-white px-3 py-1.5 text-[13px] font-black text-[#2f3a33] shadow-[0_3px_0_#f0dfa8] hover:brightness-105 cursor-pointer">Dùng chế độ khách</button>
           </div>
         </div>

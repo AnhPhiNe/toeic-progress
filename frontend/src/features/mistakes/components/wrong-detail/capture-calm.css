@@ -1,5 +1,5 @@
 /* capture-calm (design/previews/capture-v3): the calmer Cần chụp. Loaded after capture-v2.css, so it wins ties. */
-.wd.cv .rd-btn--green { --rd-btn: #46b35a; --rd-btn-d: #2f8a42; }
+.wd.cv .rd-btn--green { --rd-btn: var(--rd-green-soft-bg); --rd-btn-d: var(--rd-green-soft-lip); --rd-btn-ink: var(--rd-green-soft-ink); }
 .wd.cv .rd-btn:disabled { opacity: .5; }
 
 /* list: wrong-number chips lead */
@@ -10,12 +10,12 @@
 .cv-nums-l { display: flex; gap: 4px; flex: none; }
 .cv-nc { font-weight: 900; font-size: 13.5px; border-radius: 99px; padding: 2px 9px; background: #ffe3ea; color: var(--pd); }
 .cv-nc.is-done { background: #e3f6e6; color: #2f8a42; }
-.cv-nc.is-cur { background: var(--pk); color: #fff; }
+.cv-nc.is-cur { background: var(--rd-pink-btn); color: #fff; }
 .cv-rg { margin-left: auto; font-weight: 700; font-size: 12.5px; color: var(--mut); white-space: nowrap; }
 .cv-si em { margin-left: 0; }
 .cv-si em.is-rdg { flex-basis: 100%; background: none; padding: 0 0 0 36px; color: #5b3cc4; font-size: 12px; }
 .cv-si.is-active { box-shadow: 0 0 0 2.5px var(--pk), 0 3px 0 #ffd3de; }
-.cv-tk.is-cur { background: var(--pk); box-shadow: 0 2px 0 var(--pd); }
+.cv-tk.is-cur { background: var(--rd-pink-btn); box-shadow: 0 2px 0 var(--rd-pink-btn-d); }
 .cv-tk.is-on { animation: cv-bounce .5s ease-out; }
 .cv-tk.is-rd > * { margin-top: 10px; }
 @keyframes cv-bounce { 0% { transform: scale(.5); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
@@ -39,9 +39,9 @@
 .cz-h { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 16px; color: #5e6962; min-height: 26px; }
 .cz.is-active .cz-h { color: var(--ink); }
 .cz-h em { font-style: normal; width: 26px; height: 26px; border-radius: 9px; background: #d9ddda; color: #fff; display: grid; place-items: center; font-size: 14px; box-shadow: 0 2px 0 rgba(0, 0, 0, .12); }
-.cz.is-active .cz-h em { background: var(--pk); box-shadow: 0 2px 0 var(--pd); }
+.cz.is-active .cz-h em { background: var(--rd-pink-btn); box-shadow: 0 2px 0 var(--rd-pink-btn-d); }
 .cz-cnt { margin-left: auto; font-weight: 800; font-size: 13px; color: var(--mut); display: inline-flex; align-items: center; gap: 8px; }
-.cz-cnt i { font-style: normal; border-radius: 99px; background: var(--pk); color: #fff; font-weight: 900; font-size: 12px; padding: 2px 9px; }
+.cz-cnt i { font-style: normal; border-radius: 99px; background: var(--rd-pink-btn); color: #fff; font-weight: 900; font-size: 12px; padding: 2px 9px; }
 .cz-hr { margin-left: auto; }
 .cz-empty { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; }
 .cz-empty .soc { animation: cz-soc-float 3.4s ease-in-out infinite; }

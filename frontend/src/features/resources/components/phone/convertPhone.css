@@ -9,7 +9,7 @@
 .cvp__bk { width: 44px; height: 44px; margin: -4px 0 -4px -4px; }
 .cvp__bk > span { width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,.9); color: var(--rd-ink); display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0,0,0,.06); }
 .cvp__i { margin: -6px -6px -6px auto; width: 44px; height: 44px; }
-.cvp__i > span { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.85); color: #7a857e; display: grid; place-items: center; }
+.cvp__i > span { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.85); color: #636e67; display: grid; place-items: center; }
 .cvp__bk:focus-visible, .cvp__i:focus-visible { outline: 3px solid #ffd25e; border-radius: 14px; }
 .cvp__tot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; }
 .cvp__tot small { display: block; font-weight: 900; font-size: 13px; opacity: .8; letter-spacing: 1px; }

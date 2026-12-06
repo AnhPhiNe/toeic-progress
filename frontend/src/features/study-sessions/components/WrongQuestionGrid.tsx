@@ -15,6 +15,7 @@ import { normalizeQuestionList, parseQuestionList, PART_NUMBERS, questionsOfPart
 import { triggerHaptic } from '@/shared/lib/haptics';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { requestAISignIn } from '@/shared/lib/aiSignIn';
+import { isMonthQuotaError } from '@/features/mistakes/lib/aiFailure';
 import type { ResultImageTiming } from '@/shared/types';
 import { createResultScoreDraft, ResultScoreReview, tryAutoApplyResultScores, type AppliedResultScore, type ResultScoreStore } from './ResultScoreReview';
 import { useWrongNumberDraft, type WrongNumberDraft } from '../lib/wrongNumberDraft';
@@ -22,7 +23,7 @@ import { useWrongNumberDraft, type WrongNumberDraft } from '../lib/wrongNumberDr
 const listening = (part: PartNumber) => part <= 4;
 
 /** Tap the questions answered wrong, one Part at a time; or type the numbers ("3 15 101-104"). */
-export function WrongQuestionGrid({ wrong, onChange, onScores, onScoresPending, scoreStore, numberDraft, onNumberDraft, onTiming, appliedScore, estimatedScore, onRevertScore, initialFiles, onInitialFilesHandled, phone, testName }: { /** Phone logger: after Sóc reads a photo the grid collapses to a result card; "Sửa" opens it in a sheet. */ phone?: { read: boolean; onRead: () => void }; testName?: string; wrong: number[]; onChange: (wrong: number[]) => void; onScores?: (score: AppliedResultScore) => void; onScoresPending?: (pending: boolean) => void; scoreStore?: ResultScoreStore; numberDraft?: WrongNumberDraft; onNumberDraft?: (value: WrongNumberDraft) => void; onTiming?: (value: ResultImageTiming) => void; appliedScore?: { listening?: string; reading?: string; total?: string }; estimatedScore?: { listening?: string; reading?: string; total?: string }; onRevertScore?: () => void; initialFiles?: File[]; onInitialFilesHandled?: () => void }) {
+export function WrongQuestionGrid({ wrong, onChange, onScores, onScoresPending, scoreStore, numberDraft, onNumberDraft, onTiming, appliedScore, estimatedScore, onRevertScore, initialFiles, onInitialFilesHandled, phone, testName }: { /** Phone logger: after Sóc reads a photo the grid collapses to a result card; "Sửa" opens it in a sheet. */ phone?: { read: boolean; onRead: () => void; /** The learner's Sóc uses are spent: the logger shows its own screen instead of a one-line error. */ onQuota?: () => void }; testName?: string; wrong: number[]; onChange: (wrong: number[]) => void; onScores?: (score: AppliedResultScore) => void; onScoresPending?: (pending: boolean) => void; scoreStore?: ResultScoreStore; numberDraft?: WrongNumberDraft; onNumberDraft?: (value: WrongNumberDraft) => void; onTiming?: (value: ResultImageTiming) => void; appliedScore?: { listening?: string; reading?: string; total?: string }; estimatedScore?: { listening?: string; reading?: string; total?: string }; onRevertScore?: () => void; initialFiles?: File[]; onInitialFilesHandled?: () => void }) {
   const [part, setPart] = useState<PartNumber>(1);
   const { typing, text, setText, setTyping, open: openNumbers, cancel: cancelNumbers } = useWrongNumberDraft(wrong, numberDraft, onNumberDraft);
   const [invalid, setInvalid] = useState<string[]>([]);
@@ -118,7 +119,7 @@ export function WrongQuestionGrid({ wrong, onChange, onScores, onScoresPending, 
 
   return (
     <div className="space-y-3">
-      <ResultImageButton marks={wrong} phone={Boolean(phone)} compactPhone={Boolean(phone?.read)} phoneCard={readCard} onTiming={onTiming} onScores={onScores} onScoresPending={onScoresPending} scoreStore={scoreStore} appliedScore={appliedScore} onRevertScore={onRevertScore} initialFiles={initialFiles} onInitialFilesHandled={onInitialFilesHandled} onRead={numbers => {
+      <ResultImageButton marks={wrong} phone={Boolean(phone)} compactPhone={Boolean(phone?.read)} phoneCard={readCard} onQuota={phone?.onQuota} onTiming={onTiming} onScores={onScores} onScoresPending={onScoresPending} scoreStore={scoreStore} appliedScore={appliedScore} onRevertScore={onRevertScore} initialFiles={initialFiles} onInitialFilesHandled={onInitialFilesHandled} onRead={numbers => {
         // Marks from the screenshot are added to any taps; the grid opens on the first marked Part.
         const merged = normalizeQuestionList([...wrong, ...numbers]);
         onChange(merged);
@@ -166,7 +167,8 @@ export function ResultImageButton({
   pasteEnabled = true,
   phone = false,
   compactPhone = false,
-  phoneCard
+  phoneCard,
+  onQuota
 }: {
   onRead: (numbers: number[]) => void;
   marks: number[];
@@ -186,6 +188,7 @@ export function ResultImageButton({
   /** Phone, after Sóc read a photo: only `phoneCard` and a "Cách khác" link stay; every other photo option moves into that sheet. */
   compactPhone?: boolean;
   phoneCard?: ReactNode;
+  onQuota?: () => void;
   onScores?: (score: AppliedResultScore) => void;
   onScoresPending?: (pending: boolean) => void;
   scoreStore?: ResultScoreStore;
@@ -388,7 +391,10 @@ export function ResultImageButton({
         : count ? `AI đã tô ${count} câu${skippedCount ? ` (${skippedCount} câu bỏ trống)` : ''}. Kiểm tra lại trên lưới.`
           : 'Không thấy câu sai nào trong ảnh. Chạm vào các câu sai bên dưới.');
     } catch (reason) {
-      if (isCurrent()) setError(reason instanceof Error ? reason.message : 'Chưa đọc được ảnh. Chạm vào các câu sai bên dưới.');
+      if (isCurrent()) {
+        if (onQuota && isMonthQuotaError(reason)) onQuota();
+        else setError(reason instanceof Error ? reason.message : 'Chưa đọc được ảnh. Chạm vào các câu sai bên dưới.');
+      }
     } finally {
       if (lifecycle.current === generation) { running.current = false; setBusy(false); remove(); }
     }

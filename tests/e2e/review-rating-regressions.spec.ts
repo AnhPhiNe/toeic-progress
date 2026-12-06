@@ -21,8 +21,8 @@ async function openReview(page: Page) {
 // Two self-check buttons after a right pick: "Vẫn chưa chắc" is AGAIN, "Hiểu rồi" GOOD. A wrong quiz option always
 // schedules AGAIN (tomorrow), because understanding an explanation is not active recall yet, so it shows one "Tiếp".
 for (const [label, pick, button, stage, days, summaryText] of [
-  ['Vẫn chưa chắc after a right pick (again)', 'B', 'Vẫn chưa chắc', 0, 1, 'Ôn lại ngày mai 1'],
-  ['Tiếp after a wrong pick (again)', 'A', 'Tiếp', 0, 1, 'Ôn lại ngày mai 1'],
+  ['Vẫn chưa chắc after a right pick (again)', 'B', 'Vẫn chưa chắc', 0, 1, 'Chưa chắc 1'],
+  ['Tiếp after a wrong pick (again)', 'A', 'Tiếp', 0, 1, 'Chưa chắc 1'],
   ['Hiểu rồi after a right pick (good)', 'B', 'Hiểu rồi', 3, 14, 'Hiểu rồi 1'],
 ] as const) {
   test(`self-rating ${label} persists its own schedule and survives reload`, async ({ page }) => {
@@ -53,7 +53,7 @@ test('desktop Enter activates the focused rating button instead of forcing Hiể
   await unsure.focus();
   await page.keyboard.press('Enter');
   const done = page.getByRole('dialog', { name: 'Ôn xong', exact: true });
-  await expect(done).toContainText('Ôn lại ngày mai 1');
+  await expect(done).toContainText('Chưa chắc 1');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!).mistakes[0].reviewStage)).toBe(0);
   await done.getByRole('button', { name: 'Hoàn tác câu vừa chấm', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Ôn câu sai', exact: true })).toBeVisible();

@@ -1,4 +1,4 @@
-node_modules
+﻿node_modules
 dist
 dist-ssr
 *.local
@@ -7,6 +7,8 @@ dist-ssr
 !.env.example
 *.log
 test-results/
+test-results-*/
+supabase/.temp/
 playwright-report/
 .venv/
 __pycache__/

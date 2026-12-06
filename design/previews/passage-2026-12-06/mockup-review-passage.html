@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,system-ui,sans-serif;background:#ece8e1;color:#2f3a33;padding:28px;display:flex;gap:28px;align-items:flex-start}
+figure{width:390px;flex:none}
+figcaption{font-weight:900;font-size:18px;margin-bottom:4px}
+.why{font-weight:700;font-size:13px;color:#5f6b64;margin-bottom:10px;line-height:1.4;height:56px}
+.ph{width:390px;height:844px;background:linear-gradient(#fff1f4,#fbfaf6 220px);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.13);position:relative}
+.top{display:flex;align-items:center;gap:10px;padding:16px 16px 8px}
+.x{width:40px;height:40px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 0 #ecebe6;flex:none}
+.prog{flex:1;height:10px;border-radius:99px;background:#f3dde3;overflow:hidden}.prog i{display:block;height:100%;border-radius:99px;background:#ff7a9c}
+.cnt{font-weight:900;color:#d6416a;font-size:14px}
+.body{flex:1;padding:4px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;min-height:0}
+.body>*{flex:none}
+.psg{background:#fff;border-radius:20px;box-shadow:0 0 0 2px #f6e8ec;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.hd{display:flex;align-items:center;gap:8px}
+.tag{font-size:12px;font-weight:900;color:#fff;background:#d6416a;border-radius:99px;padding:3px 10px}
+.tag2{font-size:12px;font-weight:900;color:#a06c00;background:#fff3d1;border-radius:99px;padding:3px 10px}
+.chips{display:flex;gap:6px}
+.chip{flex:1;min-height:44px;border-radius:12px;background:#f6f4f0;color:#5f6b64;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;position:relative;padding:0 6px;white-space:nowrap}
+.chip i{font-style:normal;width:20px;height:20px;border-radius:99px;background:#e6e9e6;color:#5f6b64;display:grid;place-items:center;font-size:11.5px;flex:none}
+.chip.on{background:#e6f3fd;color:#136fb3;box-shadow:inset 0 0 0 2px #1c8fe3}
+.chip.on i{background:#1c8fe3;color:#fff}
+.chip b{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;border-radius:99px;background:#d99a00;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #fff}
+.meta{font-size:12.5px;font-weight:800;color:#636e67;background:#f7f6f2;border-radius:10px;padding:6px 10px;line-height:1.45}
+.meta b{color:#2f3a33}
+.txt{font-size:14px;font-weight:600;line-height:1.55;max-height:186px;overflow:hidden;position:relative}
+.txt.tall{max-height:240px}
+.txt p+p{margin-top:6px}
+.txt:after{content:'';position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(transparent,#fff)}
+.txt mark{background:#ffe49a;border-radius:4px;padding:0 2px;color:inherit}
+.txt .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:99px;background:#a06c00;color:#fff;font-size:11px;font-weight:900;margin-right:3px;vertical-align:1px}
+.more{align-self:center;font-weight:900;font-size:13px;color:#5f6b64;background:#f3f1ec;border-radius:99px;padding:7px 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-weight:700}
+th{text-align:left;background:#f3f1ec;padding:7px 9px;font-weight:900}
+td{padding:7px 9px;border-top:1px solid #efece6}
+td:last-child,th:last-child{text-align:right}
+.q{font-weight:900;font-size:15.5px;padding:0 2px}
+.opt{background:#fff;border-radius:14px;min-height:46px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:800;font-size:14.5px;box-shadow:0 0 0 2px #f1efe9}
+.opt i{font-style:normal;width:24px;height:24px;border-radius:8px;background:#f3f1ec;color:#7a857e;display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
+.opt.me{background:#ffe9ef;color:#c22f5a;box-shadow:0 0 0 2px #ff9db6}.opt.me i{background:#ff7a9c;color:#fff}
+.opt.ok{background:#e7f6ea;color:#237a37;box-shadow:0 0 0 2px #7fd08d}.opt.ok i{background:#46b35a;color:#fff}
+.opt.dim{opacity:.55}
+.opt small{margin-left:auto;font-size:11.5px;font-weight:900}
+.verdict{display:flex;gap:10px;align-items:center;background:#fff6dd;border-radius:14px;padding:10px 12px;font-weight:800;font-size:13.5px;line-height:1.45}
+.ev{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ev span{font-size:12px;font-weight:900;color:#a06c00;background:#fff;border-radius:99px;padding:4px 10px;box-shadow:0 0 0 1.5px #ffd98a}
+.foot{padding:8px 14px 20px;flex:none}
+.btn{height:54px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:16.5px;color:#fff;background:#46b35a;box-shadow:0 5px 0 #2f8a42}
+.sc{display:inline-block;flex:none}.sc svg{width:100%;height:auto;display:block;overflow:visible}
+.dimbg{position:absolute;inset:0;background:rgba(30,35,30,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:#fbfaf6;border-radius:26px 26px 0 0;padding:10px 14px 18px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.grab{width:44px;height:5px;border-radius:99px;background:#d9d6cf;align-self:center}
+.sheet h2{font-size:19px;font-weight:900}
+.card{background:#fff;border-radius:16px;box-shadow:0 0 0 2px #e6eef6;overflow:hidden;flex:none}
+.card .ch{display:flex;gap:8px;align-items:center;background:#eef6fd;padding:8px 12px;font-weight:900;font-size:13px;color:#136fb3}
+.card .ch i{font-style:normal;width:20px;height:20px;border-radius:99px;background:#1c8fe3;color:#fff;display:grid;place-items:center;font-size:11.5px}
+.card .cb{padding:8px 12px 10px;font-size:13.5px;font-weight:600;line-height:1.55}
+.card .cb mark{background:#ffe49a;border-radius:4px;padding:0 2px}
+.card.fold .cb{color:#7a857e;font-weight:800;font-size:12.5px}
+</style><body><figure><figcaption>1 · Trước khi trả lời</figcaption><div class="why">Thấy ngay có 3 đoạn. Mỗi lúc đọc một đoạn, chạm chip để đổi. Đầu email thu thành một dòng.</div><div class="ph"><div class="top"><span class="x">×</span><span class="prog"><i style="width:8%"></i></span><span class="cnt">1/2</span></div><div class="body"><div class="psg"><div class="hd"><span class="tag">Part 7 · câu 193</span><span class="tag2">Từ vựng</span><span style="margin-left:auto;font-size:12px;font-weight:900;color:#7a857e">3 đoạn</span></div><div class="chips"><span class="chip on"><i>1</i>Email</span><span class="chip"><i>2</i>Email</span><span class="chip"><i>3</i>Bảng giá</span></div><div class="meta"><b>Lena Ortiz</b> → Harbor Hotel · 2/5 · <b>My stay in May</b></div><div class="txt"><p>Dear Reservations Team,</p><p>I am writing about my upcoming stay from May 14 to May 17. When I booked, I requested a room with an ocean view, but my confirmation lists a city-view room. I would also like to know whether breakfast is included, as the website was not clear on this point.</p></div><span class="more">Xem cả 3 đoạn ⌄</span></div><div class="q">What is suggested about Ms. Ortiz?</div><div class="opt "><i>A</i>She will pay extra for her room.</div><div class="opt "><i>B</i>She will receive free breakfast.</div><div class="opt "><i>C</i>She booked a city-view room.</div><div class="opt "><i>D</i>She will use the airport shuttle.</div></div></div></figure><figure><figcaption>2 · Đoạn có bảng</figcaption><div class="why">Bảng hiện thành bảng thật, không còn dấu | và ---.</div><div class="ph"><div class="top"><span class="x">×</span><span class="prog"><i style="width:8%"></i></span><span class="cnt">1/2</span></div><div class="body"><div class="psg"><div class="hd"><span class="tag">Part 7 · câu 193</span><span class="tag2">Từ vựng</span><span style="margin-left:auto;font-size:12px;font-weight:900;color:#7a857e">3 đoạn</span></div><div class="chips"><span class="chip"><i>1</i>Email</span><span class="chip"><i>2</i>Email</span><span class="chip on"><i>3</i>Bảng giá</span></div><div class="txt tall" style="max-height:none"><table><tr><th>Service</th><th>Price</th></tr><tr><td>Airport shuttle</td><td>$25</td></tr><tr><td>Late checkout (until 2 P.M.)</td><td>$30</td></tr><tr><td>Spa package</td><td>$80</td></tr><tr><td>Parking (per night)</td><td>$15</td></tr></table></div><span class="more">Xem cả 3 đoạn ⌄</span></div><div class="q">What is suggested about Ms. Ortiz?</div><div class="opt "><i>A</i>She will pay extra for her room.</div><div class="opt "><i>B</i>She will receive free breakfast.</div><div class="opt "><i>C</i>She booked a city-view room.</div><div class="opt "><i>D</i>She will use the airport shuttle.</div></div></div></figure><figure><figcaption>3 · Sau khi trả lời</figcaption><div class="why">Chip đánh dấu đoạn nào có bằng chứng ①②. Khung tự mở đoạn có bằng chứng đầu tiên chưa đọc, chạm ① để xem đoạn kia.</div><div class="ph"><div class="top"><span class="x">×</span><span class="prog"><i style="width:50%"></i></span><span class="cnt">1/2</span></div><div class="body"><div class="psg"><div class="hd"><span class="tag">Part 7 · câu 193</span><span class="tag2">Từ vựng</span><span style="margin-left:auto;font-size:12px;font-weight:900;color:#7a857e">3 đoạn</span></div><div class="chips"><span class="chip"><i>1</i>Email<b>①</b></span><span class="chip on"><i>2</i>Email<b>②</b></span><span class="chip"><i>3</i>Bảng giá</span></div><div class="meta"><b>Daniel Okafor</b> → Lena Ortiz · 3/5 · <b>RE: My stay in May</b></div><div class="txt"><p>Dear Ms. Ortiz,</p><p>Thank you for contacting us. I apologize for the error. I have changed your booking to an ocean-view room at no extra charge. <mark><span class="n">2</span>Breakfast is included for all guests staying three nights or more.</mark> Please see the attached price list…</p></div></div><div class="opt me"><i>A</i>She will pay extra for her room.<small>bạn chọn</small></div><div class="opt ok"><i>B</i>She will receive free breakfast.<small>đáp án</small></div>
+    <div class="verdict"><span class="sc" style="width:38px"><svg viewBox="0 0 240 260" class="s-focus"><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class=""><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class=""><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g><g fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.5"><circle cx="82" cy="112" r="20"></circle><circle cx="138" cy="112" r="20"></circle><path d="M102 110 Q110 104 118 110"></path></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M102 136 H118" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span><div>Ở 14–17/5 là 3 đêm; email 2 nói ở từ 3 đêm được ăn sáng. Phải ghép hai đoạn.<div class="ev"><span>① Đoạn 1</span><span>② Đoạn 2</span></div></div></div></div>
+    <div class="foot"><div class="btn">Tiếp</div></div></div></figure><figure><figcaption>4 · “Xem cả đoạn”</figcaption><div class="why">Luôn chia khung từng đoạn, giữ phần tô vàng. Đoạn dài không liên quan có thể thu gọn.</div><div class="ph"><div class="top"><span class="x">×</span><span class="prog"><i style="width:50%"></i></span><span class="cnt">1/2</span></div><div class="body"></div><div class="dimbg"></div><div class="sheet"><span class="grab"></span><h2>Cả bài · câu 193</h2>
+    <div class="card"><div class="ch"><i>1</i>Email · Lena Ortiz → Harbor Hotel</div><div class="cb">Dear Reservations Team,<br>I am writing about <mark>① my upcoming stay from May 14 to May 17</mark>. When I booked, I requested a room with an ocean view, but my confirmation lists a city-view room…</div></div>
+    <div class="card"><div class="ch"><i>2</i>Email · Daniel Okafor → Lena Ortiz</div><div class="cb">Dear Ms. Ortiz,<br>Thank you for contacting us. I apologize for the error. I have changed your booking to an ocean-view room at no extra charge. <mark>② Breakfast is included for all guests staying three nights or more.</mark></div></div>
+    <div class="card fold"><div class="ch"><i>3</i>Bảng giá</div><div class="cb">4 dòng · Airport shuttle $25, Late checkout $30… ⌄</div></div>
+    <div style="font-weight:900;font-size:13px;color:#5f6b64">Câu trong nhóm: <span style="background:#d6416a;color:#fff;border-radius:99px;padding:2px 9px">193</span> 194 195</div></div></div></figure></body>

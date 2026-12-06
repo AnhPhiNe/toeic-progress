@@ -38,11 +38,11 @@
 .pub-step__scene { position: relative; border-radius: 18px; background: var(--tone-l); overflow: hidden; }
 .pub-step__art { display: block; width: 100%; height: auto; }
 .pub-step__n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-  font-weight: 900; font-size: 16px; color: #fff; background: var(--tone); box-shadow: 0 3px 0 var(--tone-d); }
+  font-weight: 900; font-size: 16px; color: var(--tone-i, #fff); background: var(--tone-b, var(--tone)); box-shadow: 0 3px 0 var(--tone-lip, var(--tone-d)); }
 .pub-step h3 { display: flex; align-items: center; gap: 10px; margin: 16px 8px 0; font-weight: 900; font-size: 19px; line-height: 1.25; text-align: left; text-wrap: balance; }
 .pub-step p { margin: 6px 8px 0 48px; font-size: 15.5px; font-weight: 700; color: #6c7770; line-height: 1.5; text-align: left; text-wrap: pretty; }
-.pub-step--green { --tone: var(--rd-green); --tone-d: var(--rd-green-d); --tone-l: var(--rd-green-l); }
-.pub-step--violet { --tone: var(--rd-violet); --tone-d: var(--rd-violet-d); --tone-l: var(--rd-violet-l); }
+.pub-step--green { --tone-b: var(--rd-green-soft-bg); --tone-i: var(--rd-green-soft-ink); --tone-lip: var(--rd-green-soft-lip); --tone: var(--rd-green); --tone-d: var(--rd-green-d); --tone-l: var(--rd-green-l); }
+.pub-step--violet { --tone-b: var(--rd-violet-soft-bg); --tone-i: var(--rd-violet-soft-ink); --tone-lip: var(--rd-violet-soft-lip); --tone: var(--rd-violet); --tone-d: var(--rd-violet-d); --tone-l: var(--rd-violet-l); }
 .pub-step--gold { --tone: #f0b02a; --tone-d: var(--rd-gold-d); --tone-l: var(--rd-gold-l); }
 
 /* Fun extras: Xếp hạng, Hồ sơ Sóc */
@@ -139,9 +139,9 @@
 .pub-demo__opt:hover { border-color: #ff9bb5; background: #fff8fa; }
 .pub-demo__opt em { font-style: normal; width: 28px; height: 28px; border-radius: 9px; background: var(--rd-soft); display: grid; place-items: center; font-weight: 900; font-size: 13.5px; color: #5c675f; flex: none; }
 .pub-demo__opt.is-ok { border-color: #93d6a2; background: var(--rd-green-l); }
-.pub-demo__opt.is-ok em { background: var(--rd-green); color: #fff; }
+.pub-demo__opt.is-ok em { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); }
 .pub-demo__opt.is-bad { border-color: #ffb8ca; background: #ffeef2; }
-.pub-demo__opt.is-bad em { background: var(--rd-pink); color: #fff; }
+.pub-demo__opt.is-bad em { background: var(--rd-pink-btn); color: #fff; }
 .pub-demo__opt.is-dim { opacity: .62; }
 .pub-demo__tip { margin-top: 16px; display: flex; align-items: center; gap: 14px; background: #fff8e6; border-radius: 18px; padding: 12px 18px; }
 .pub-demo__tip p { margin: 0; font-weight: 700; font-size: 14.5px; color: #3a2f12; line-height: 1.5; }

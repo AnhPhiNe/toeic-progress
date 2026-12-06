@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { logMilestone } from '@/shared/analytics/milestones';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
@@ -64,6 +65,6 @@ function PlanContact({ reason, onClose }: { reason: ContactReason; onClose: () =
 /** Mounted once; any screen opens the sheet with openPlanContact(reason). */
 export function PlanContactHost() {
   const [reason, setReason] = useState<ContactReason | null>(null);
-  useEffect(() => onPlanContact(setReason), []);
+  useEffect(() => onPlanContact(next => { logMilestone('contact_tap'); setReason(next); }), []);
   return reason ? <PlanContact reason={reason} onClose={() => setReason(null)} /> : null;
 }

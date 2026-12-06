@@ -26,6 +26,8 @@ import { CaptureFailureRow, CaptureFailureScreen, groupFailures } from '@/featur
 import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingStatus';
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
+import { AiCostLine } from '@/features/mistakes/components/AiCostLine';
+import { InAppBrowserSheet, useInAppBrowserSheet } from '@/shared/components/InAppBrowserSheet';
 import './capture-rd.css';
 import '@/features/mistakes/components/wrong-detail/capture-calm.css';
 
@@ -56,6 +58,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const [clarity, setClarity] = useState<Record<string, ClarityResult | null>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pastedTextPrompt, setPastedTextPrompt] = useState('');
+  const [inApp, closeInApp] = useInAppBrowserSheet();
   const measured = useRef(new Set<string>());
   const alive = useRef(true);
   const [owner] = useState(getActiveAccountId);
@@ -294,6 +297,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
               ...(sendReady && Boolean(testName) && nextGroup === null ? [{ key: 'continue', icon: <span>›</span>, title: 'Gửi & chụp tiếp', sub: 'Gửi mẻ này, Sóc đọc nền, chụp trang khác', run: sendAndContinue }] : [])
             ]} />
             <div className="cap-foot-acts">
+              {sendReady && Boolean(testName) && <AiCostLine charged={state.requestsTotal > 0} />}
               {sendHint && <span className="cv-ahint">{sendHint}</span>}
               {nextGroup !== null && sendReady && testName
                 // A Part 6/7 set with groups left: the main step reads this group in the background and opens the next one.
@@ -384,7 +388,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
                     {checked.length > 0 && (
                       <button type="button" className="rd-btn rd-btn--white cap-sm" disabled={saving} onClick={() => saveItems(true)}>Lưu &amp; chụp tiếp</button>
                     )}
-                    <button type="button" className="rd-btn rd-btn--pink" disabled={!checked.length || saving} onClick={() => saveItems(false)}>Lưu {checked.length} câu vào Sổ tay</button>
+                    <button type="button" className="rd-btn" disabled={!checked.length || saving} onClick={() => saveItems(false)}>Lưu {checked.length} câu vào Sổ tay</button>
                   </>}
             </div>
           </div>
@@ -402,6 +406,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
             }}
           />
         )}
+        {inApp && <InAppBrowserSheet onClose={closeInApp} onStay={() => { closeInApp(); closeCapture(); onManual(); }} />}
       </div>
     </div>
   );

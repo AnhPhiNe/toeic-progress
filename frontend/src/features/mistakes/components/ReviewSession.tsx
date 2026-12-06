@@ -7,18 +7,17 @@ import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { resolveQuizOptions } from '@/features/mistakes/lib/quizOptions';
 import { readQuestion } from '@/features/mistakes/lib/questionText';
 import { missedPick, reviewRating, type ReviewAnswer, type ReviewRating } from '@/features/mistakes/lib/spacedRepetition';
-import { nextReviewLine } from '@/features/mistakes/lib/notebookSummary';
 import { isNumberLabel } from '@/features/mistakes/lib/questionSnippet';
 import { cardEvidences, markPassage, signalLine } from '@/features/mistakes/lib/cardDetail';
-import { getTodayDateString, loadMistakes } from '@/shared/data/storage';
 import { getUserChoice } from '@/features/mistakes/lib/userChoice';
 import { PassageText } from './PassageText';
 import { EvidenceJumper, EvidencePassage, SignalBlock, TipBlock, VerdictBlock, useEvidenceJump } from './CardParts';
 import { trapApplies } from '@/features/mistakes/lib/traps';
 import { Soc } from '@/shared/ui/soc/Soc';
+import { ReviewDoneActions, ReviewDoneData, ReviewDoneStats, type ReviewDoneNav } from './ReviewDone';
 import './review-rd.css';
 
-interface Props {
+interface Props extends ReviewDoneNav {
   cards: MistakeEntry[];
   onClose: () => void;
   onGrade: (snapshot: MistakeEntry, answer: ReviewAnswer) => { before: MistakeEntry; after: MistakeEntry; undo?: () => void };
@@ -35,7 +34,7 @@ interface LastGrade {
  * Reviewing due mistakes on computers in the Card-v2 aesthetic: centered layout (or 2-column passage + question
  * for reading cards), Sóc mascot feedback, yellow evidence highlights on reveal, and celebratory finish screen.
  */
-export function ReviewSession({ cards, onClose, onGrade }: Props) {
+export function ReviewSession({ cards, onClose, onGrade, onNextTask, onGoToday }: Props) {
   const dialogRef = useModalA11y(true, onClose);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -161,18 +160,19 @@ export function ReviewSession({ cards, onClose, onGrade }: Props) {
         <div className="rv-done">
           <div className="rv-conf" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
           <Soc state={perfect ? 'yay' : 'cheerB'} size={160} />
-          <h2>Xong {cards.length} câu!</h2>
-          <p className="rv-done-sub">{perfect ? 'Chuẩn hết lượt này luôn — Sóc vỗ tay!' : 'Hôm nay đã tính vào chuỗi ngày. Câu chưa chắc Sóc hẹn mai ôn tiếp.'}</p>
-          <div className="rv-stats" aria-label="Tổng kết phiên ôn">
-            <div className="is-ok"><span>Hiểu rồi</span> <b>{tally.got}</b></div>
-            <div className="is-again"><span>Ôn lại ngày mai</span> <b>{tally.again}</b></div>
-          </div>
-          <p className="rv-next">{nextReviewLine(loadMistakes(), getTodayDateString())}</p>
-          {error && <p role="alert" className="rv-err">{error}</p>}
-          <div className="rv-done-acts">
-            {lastGrade && <button type="button" className="rd-btn rd-btn--white" onClick={undoLast}>Hoàn tác câu vừa chấm</button>}
-            <button type="button" className="rd-btn rd-btn--pink" onClick={onClose}>Về Sổ tay</button>
-          </div>
+          <ReviewDoneData session={{ cards: cards.length, exclude: 'REVIEW_MISTAKES' }}>
+            {summary => (
+              <>
+                <h2>{summary.title}</h2>
+                <p className="rv-done-sub">{perfect ? 'Chuẩn hết lượt này luôn, Sóc vỗ tay!' : 'Câu chưa chắc Sóc hẹn mai ôn tiếp.'} {tally.got > 0 && <>Hiểu rồi <b>{tally.got}</b></>}{tally.got > 0 && tally.again > 0 && ' · '}{tally.again > 0 && <>Chưa chắc <b>{tally.again}</b></>}</p>
+                <ReviewDoneStats summary={summary} />
+                {error && <p role="alert" className="rv-err">{error}</p>}
+                <ReviewDoneActions summary={summary} nav={{ onNextTask, onGoToday }} backLabel="Về Sổ tay" onBack={onClose}>
+                  {lastGrade && <button type="button" className="rdn-link" onClick={undoLast}>Hoàn tác câu vừa chấm</button>}
+                </ReviewDoneActions>
+              </>
+            )}
+          </ReviewDoneData>
         </div>
       </div>
     );
@@ -284,7 +284,10 @@ export function ReviewSession({ cards, onClose, onGrade }: Props) {
               <div className="rv-pscroll" ref={jump.box} tabIndex={0} aria-label="Nội dung đoạn văn">
                 {revealed && marked.count > 0
                   ? <EvidencePassage context={context} evidences={evidences} marked={marked} at={marked.count > 1 ? jump.at : -1} />
-                  : <PassageText className="cd-psg" text={context} />}
+                  : card.part === 6
+                    // Part 6: mark the blank this card asks about, as the card detail does.
+                    ? <EvidencePassage context={context} evidences={[]} at={-1} hideHighlights part={6} focusNumber={card.questionNumber} />
+                    : <PassageText className="cd-psg" text={context} />}
               </div>
             </section>
             <div className="rv-right">

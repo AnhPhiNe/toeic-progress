@@ -174,8 +174,8 @@ test('Part 7 capture keeps the passage as labelled text with its table, editable
   await expect(capture.getByText(/^Soát \d+ câu sai/)).toBeVisible();
   await capture.getByRole('button', { name: /What is the purpose of the e-mail/ }).click();
   await capture.getByRole('button', { name: /^▸ Đoạn văn: Đoạn 1 — Email/ }).click();
-  await expect(capture.getByText('Đoạn 1 — Email', { exact: true })).toBeVisible();
-  await expect(capture.getByText('Đoạn 2 — Phiếu giao hàng', { exact: true })).toBeVisible();
+  await expect(capture.getByRole('region', { name: 'Đoạn 1 — Email' })).toBeVisible();
+  await expect(capture.getByRole('region', { name: 'Đoạn 2 — Phiếu giao hàng' })).toBeVisible();
   await expect(capture.getByRole('columnheader', { name: 'Qty', exact: true })).toBeVisible();
   await expect(capture.getByRole('cell', { name: 'Towels', exact: true })).toBeVisible();
   await expect(capture.getByText(/Ảnh gốc|lưu ảnh|Lưu ảnh/)).toHaveCount(0);
@@ -191,7 +191,7 @@ test('Part 7 capture keeps the passage as labelled text with its table, editable
   expect(saved.context).toContain('| Towels | 3 |'); expect(saved.sourceImageIds).toBeUndefined();
   expect(JSON.stringify(saved)).not.toContain('data:image');
   await page.locator('.nb-row').filter({ hasText: 'What is the purpose of the e-mail' }).click();
-  await expect(page.getByText('Đoạn 2 — Phiếu giao hàng', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Đoạn 2 — Phiếu giao hàng' })).toBeVisible();
   await expect(page.getByRole('cell', { name: '3', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ảnh gốc', exact: true })).toHaveCount(0);
 });

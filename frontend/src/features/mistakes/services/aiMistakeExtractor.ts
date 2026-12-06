@@ -1,4 +1,5 @@
 import { AISignInRequiredError } from '@/features/mistakes/lib/aiErrors';
+import { logMilestone } from '@/shared/analytics/milestones';
 import { z } from 'zod';
 import { generateUUID } from '@/shared/domain/uuid';
 import { backendRequest, apiAvailable } from '@/shared/api/api';
@@ -151,6 +152,7 @@ export async function extractMistakeWithAI(rawInput: string, getCaptcha: () => P
   // Supabase consumes the sign-up token. The API needs a NEW, single-use token.
   const captchaToken = session.user.is_anonymous ? await getCaptcha() : undefined;
   checkOwner(session);
+  logMilestone('capture_sent');
   const value = await backendRequest<{ draft: unknown; usage: AIUsage }>('/api/v1/ai/extract', 'POST', {
     text: rawInput.trim(), request_id: generateUUID(), consent: true, captcha_token: captchaToken,
     provider: 'openai', ...(input ? { input } : {}), ...(images.length ? { images: images.map(image => ({ dataUrl: image.dataUrl })) } : {}),
@@ -274,6 +276,7 @@ export async function extractPageWithAI(questions: { number: number; part: numbe
   }
   const captchaToken = session.user.is_anonymous ? await getCaptcha() : undefined;
   checkOwner(session);
+  logMilestone('capture_sent');
   const value = await backendRequest<{ items: unknown; missing: unknown; rejectionReasons?: unknown; explainTicket?: unknown; usage: AIUsage }>('/api/v1/ai/extract-page', 'POST', {
     request_id: generateUUID(), consent: true, provider: 'openai', captcha_token: captchaToken,
     ...(batchId ? { batch_id: batchId } : {}),

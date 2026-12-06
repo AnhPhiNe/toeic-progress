@@ -7,19 +7,22 @@ import { triggerHaptic } from '@/shared/lib/haptics';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { resolveQuizOptions } from '@/features/mistakes/lib/quizOptions';
 import { readQuestion } from '@/features/mistakes/lib/questionText';
-import { nextReviewLine } from '@/features/mistakes/lib/notebookSummary';
 import { missedPick, reviewRating, type ReviewAnswer, type ReviewRating } from '@/features/mistakes/lib/spacedRepetition';
 import { getUserChoice } from '@/features/mistakes/lib/userChoice';
 import { isNumberLabel } from '@/features/mistakes/lib/questionSnippet';
 import { groupLabel, groupNumbers, reviewFocus, splitFocus } from '@/features/mistakes/lib/passageFocus';
-import { getTodayDateString, loadMistakes } from '@/shared/data/storage';
+import { loadMistakes } from '@/shared/data/storage';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { PhoneSheet } from '@/app/components/phone';
-import { PassageText } from '../PassageText';
+import { EvidencePassage, passageGroups } from '../CardParts';
+import { isMultiPassage } from '../PassageText';
+import { cardEvidences, markPassage } from '@/features/mistakes/lib/cardDetail';
+import { parsePassage } from '@/features/mistakes/lib/passageText';
 import { categoryChip, PART_COLORS } from './partStyle';
+import { ReviewDoneActions, ReviewDoneData, ReviewDoneStats, type ReviewDoneNav } from '../ReviewDone';
 import './phone-notebook.css';
 
-interface Props {
+interface Props extends ReviewDoneNav {
   cards: MistakeEntry[];
   onClose: () => void;
   onGrade: (snapshot: MistakeEntry, answer: ReviewAnswer) => { before: MistakeEntry; after: MistakeEntry; undo?: () => void };
@@ -38,7 +41,7 @@ interface LastGrade {
  * Reviewing due mistakes on phones (design/previews/mock-phone-notebook.html): one question full screen, four big options,
  * Sóc's explanation, then "Vẫn chưa chắc" or "Hiểu rồi" with the grading of the computer ReviewSession.
  */
-export function ReviewPhone({ cards, onClose, onGrade }: Props) {
+export function ReviewPhone({ cards, onClose, onGrade, onNextTask, onGoToday }: Props) {
   const ref = useModalA11y(true, onClose);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -122,17 +125,24 @@ export function ReviewPhone({ cards, onClose, onGrade }: Props) {
   if (done) {
     return createPortal(
       <div ref={ref} className="rd pr" role="dialog" aria-modal="true" aria-label="Ôn xong" tabIndex={-1}>
-        <div className="pr-done">
-          <Soc state="cheerC" size={150} />
-          <h2>Xong {cards.length} câu!</h2>
-          <p>Hiểu rồi <b>{tally.got}</b> · Ôn lại ngày mai <b>{tally.again}</b>. Hôm nay đã tính vào chuỗi ngày.</p>
-          <p className="pr-next">{nextReviewLine(loadMistakes(), getTodayDateString())}</p>
-          {error && <p role="alert" className="pr-err">{error}</p>}
-        </div>
-        <div className="pr-bot">
-          {lastGrade && <button type="button" className="pr-btn pr-btn--white" onClick={undoLast}>Hoàn tác</button>}
-          <button type="button" className="pr-btn pr-btn--go" onClick={onClose}>Về Sổ tay</button>
-        </div>
+        <ReviewDoneData session={{ cards: cards.length, exclude: 'REVIEW_MISTAKES' }}>
+          {summary => (
+            <>
+              <div className="pr-done">
+                <Soc state="cheerC" size={150} />
+                <h2>{summary.title}</h2>
+                <p>{tally.got > 0 && <>Hiểu rồi <b>{tally.got}</b></>}{tally.got > 0 && tally.again > 0 && ' · '}{tally.again > 0 && <>Chưa chắc <b>{tally.again}</b></>}</p>
+                <ReviewDoneStats summary={summary} />
+                {error && <p role="alert" className="pr-err">{error}</p>}
+              </div>
+              <div className="pr-bot is-done">
+                <ReviewDoneActions summary={summary} nav={{ onNextTask, onGoToday }} backLabel="Về Sổ tay" onBack={onClose}>
+                  {lastGrade && <button type="button" className="rdn-link" onClick={undoLast}>Hoàn tác</button>}
+                </ReviewDoneActions>
+              </div>
+            </>
+          )}
+        </ReviewDoneData>
       </div>, document.body);
   }
 
@@ -202,7 +212,7 @@ export function ReviewPhone({ cards, onClose, onGrade }: Props) {
           <div className="pr-why">
             <Soc state={right ? 'cheerC' : 'idle'} size={56} />
             <div className="pr-why-body">
-              {ex?.verdict?.trim() ? <p className="pr-tip">{ex.verdict.trim()}</p> : quickTip && <p className="pr-tip"><b>Mẹo nhanh:</b> {quickTip}</p>}
+              {ex?.verdict?.trim() ? <p className="pr-tip">{ex.verdict.trim()}</p> : quickTip && <p className="pr-tip"><b>Vì sao sai:</b> {quickTip}</p>}
               {sayLine && <p>{right ? <><b>Lần này đúng rồi!</b>{before && before !== answer ? ` Lần trước bạn chọn (${before}).` : ''} </> : null}{analysis}</p>}
               {reason && <p className="pr-extra"><b>Bạn ghi:</b> {reason}</p>}
               {evidence && <span className="pr-quote">“{evidence.replace(/^["“”]|["“”]$/g, '')}”</span>}
@@ -240,12 +250,21 @@ export function ReviewPhone({ cards, onClose, onGrade }: Props) {
 function PassageBox({ card, context, revealed, meta, onFull }: {
   card: MistakeEntry; context: string; revealed: boolean; meta: React.ReactNode; onFull: () => void;
 }) {
+  const multi = useMemo(() => isMultiPassage(parsePassage(context)), [context]);
+  const siblings = useMemo(() => groupLabel(groupNumbers(card, loadMistakes())), [card]);
+  return multi
+    ? <MultiPassageBox card={card} context={context} revealed={revealed} meta={meta} siblings={siblings} onFull={onFull} />
+    : <SinglePassageBox card={card} context={context} revealed={revealed} meta={meta} siblings={siblings} onFull={onFull} />;
+}
+
+function SinglePassageBox({ card, context, revealed, meta, siblings, onFull }: {
+  card: MistakeEntry; context: string; revealed: boolean; meta: React.ReactNode; siblings: string; onFull: () => void;
+}) {
   const short = revealed;
   const range = useMemo(() => reviewFocus(context, card, revealed), [card, context, revealed]);
   const parts = splitFocus(context, range);
   const box = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLElement>(null);
-  const siblings = useMemo(() => groupLabel(groupNumbers(card, loadMistakes())), [card]);
   const center = () => {
     const el = box.current, hl = mark.current;
     if (!el || !hl) return;
@@ -271,17 +290,59 @@ function PassageBox({ card, context, revealed, meta, onFull }: {
   );
 }
 
-/** Sheet with the whole passage, the highlight kept, and the numbers of the questions that share it. */
-function FullPassage({ card, context, revealed, onClose }: { card: MistakeEntry; context: string; revealed: boolean; onClose: () => void }) {
-  const range = useMemo(() => reviewFocus(context, card, revealed), [card, context, revealed]);
-  const parts = splitFocus(context, range);
-  const numbers = useMemo(() => groupNumbers(card, loadMistakes()), [card]);
-  const mark = useRef<HTMLElement>(null);
-  useEffect(() => { mark.current?.scrollIntoView({ block: 'center' }); }, []);
+
+/**
+ * Double / triple passages (design/previews/passage-2026-12-06): one chip per passage and one framed passage at a
+ * time. After the answer the chips carry ①② where the evidence is and the box opens the passage of the first one.
+ */
+function MultiPassageBox({ card, context, revealed, meta, siblings, onFull }: {
+  card: MistakeEntry; context: string; revealed: boolean; meta: React.ReactNode; siblings: string; onFull: () => void;
+}) {
+  const evidences = useMemo(() => (revealed ? cardEvidences(card) : []), [card, revealed]);
+  const marked = useMemo(() => markPassage(context, evidences), [context, evidences]);
+  const groups = useMemo(() => passageGroups(marked.blocks), [marked]);
+  const firstWithEvidence = groups.findIndex(group => group.orders.includes(0));
+  const [sel, setSel] = useState(0);
+  useEffect(() => { if (revealed && firstWithEvidence >= 0) setSel(firstWithEvidence); }, [revealed, firstWithEvidence]);
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const hl = el.querySelector<HTMLElement>('mark.cd-ev, tr.cd-ev-row');
+    el.scrollTop = hl ? Math.max(0, hl.offsetTop - 24) : 0;
+  }, [sel, revealed]);
   return (
-    <PhoneSheet title={`Đoạn văn · câu ${groupLabel(numbers) || card.questionNumber || ''}`.trim()} onClose={onClose}>
-      {parts.focus ? <p className="pr-full">{parts.before}<mark ref={mark}>{parts.focus}</mark>{parts.after}</p>
-        : <PassageText className="pr-full" text={context} />}
+    <section className={'pr-psg is-multi' + (revealed ? ' is-short' : '')} aria-label="Đoạn văn">
+      <div className="pr-phd">{meta}{siblings && <span className="pr-grp">{siblings}</span>}</div>
+      <div className="pr-chips" role="tablist" aria-label={`${groups.length} đoạn`}>
+        {groups.map((group, index) => (
+          <button key={index} type="button" role="tab" aria-selected={index === sel} className={'pr-chip' + (index === sel ? ' is-on' : '')}
+            aria-label={`Đoạn ${group.num}: ${group.title}${group.orders.length ? `, có bằng chứng ${group.orders.map(order => order + 1).join(', ')}` : ''}`}
+            onClick={() => setSel(index)}>
+            <i aria-hidden="true">{group.num}</i><span>{group.title}</span>
+            {group.orders.length > 0 && <b aria-hidden="true">{group.orders.map(order => order + 1).join(',')}</b>}
+          </button>
+        ))}
+      </div>
+      <div className="pr-ptx" ref={box} tabIndex={0} role="tabpanel" aria-label={`Đoạn ${groups[sel]?.num ?? ''}`}>
+        <EvidencePassage context={context} evidences={evidences} marked={marked} at={-1} hideHighlights={!revealed} part={card.part} onlyPassage={sel} />
+      </div>
+      <button type="button" className="pr-more" onClick={onFull}>Xem cả {groups.length} đoạn ⌄</button>
+    </section>
+  );
+}
+
+/** Sheet with the whole passage, each passage framed, the highlight kept, and the numbers of the questions that share it. */
+function FullPassage({ card, context, revealed, onClose }: { card: MistakeEntry; context: string; revealed: boolean; onClose: () => void }) {
+  const evidences = useMemo(() => (revealed ? cardEvidences(card) : []), [card, revealed]);
+  const numbers = useMemo(() => groupNumbers(card, loadMistakes()), [card]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current?.querySelector<HTMLElement>('mark.cd-ev, .cd-blank.is-focus')?.scrollIntoView({ block: 'center' }); }, []);
+  return (
+    <PhoneSheet title={`Cả bài · câu ${groupLabel(numbers) || card.questionNumber || ''}`.trim()} onClose={onClose}>
+      <div ref={box} className="pr-full">
+        <EvidencePassage context={context} evidences={evidences} at={-1} hideHighlights={!revealed} part={card.part} focusNumber={card.part === 6 ? card.questionNumber : undefined} />
+      </div>
       {numbers.length > 0 && (
         <div className="pr-nums">Câu trong nhóm:
           {numbers.map(n => <span key={n} className={n === card.questionNumber ? 'is-me' : ''}>{n}</span>)}

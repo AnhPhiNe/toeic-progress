@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { SIGN_IN_PATH } from '@/app/routing/routes';
+import { DEMO_PATH } from '@/features/entry/lib/entry';
 import { HeroSceneDesk, HeroScenePhone, RankArt, StepCaptureArt, StepClimbArt, StepExplainArt } from './PublicScenes';
 
 const STEPS = [
@@ -35,6 +36,7 @@ export function Landing({ brand }: { brand: ReactNode }) {
           <div className="pub-hero__phoneart"><HeroScenePhone /></div>
           <div className="pub-hero__cta">
             <a href="/" className="rd-btn pub-hero__go">Bắt đầu miễn phí</a>
+            <p className="pub-hero__login"><a href={DEMO_PATH}>Xem Sóc chữa thử một đề</a> · không cần đăng nhập</p>
             <p className="pub-hero__login">Đã có tài khoản? <a href={SIGN_IN_PATH}>Đăng nhập</a></p>
           </div>
         </div>

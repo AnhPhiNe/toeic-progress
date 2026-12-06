@@ -103,23 +103,24 @@ test('desktop: "Xem câu sai" opens the notebook on that Part', async ({ page })
   await expect(page).not.toHaveURL(/\/phan-tich$/);
 });
 
-test('phone: short card, map, one bottom sheet with the main button and a text link', async ({ page }) => {
+test('phone: slim pill, map, a one-line sheet with the main button and a text link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page);
-  await expect(page.getByText('Mất điểm ở đâu?')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ghé Part 7 rồi Part 3 trước' })).toBeVisible();
   for (const p of [1, 2, 3, 4, 5, 6, 7]) await expect(island(page, p)).toHaveCount(1);
   const sheet = page.locator('.jp-sheet');
   await expect(sheet).toContainText('Chặng 1 · Part 7 · Đọc hiểu');
   await expect(sheet).toContainText('13 câu sai');
-  await expect(sheet).toContainText('76% đúng');
+  await expect(sheet).toContainText('· 76%');
   const main = sheet.getByRole('button', { name: 'Xem 13 câu sai Part 7' });
   await expect(main).toBeVisible();
   const link = sheet.getByRole('button', { name: 'Bấm giờ Part 7', exact: true });
   await expect(link).toBeVisible();
   const [mb, lb] = [await main.boundingBox(), await link.boundingBox()];
   expect(lb!.y).toBeGreaterThan(mb!.y + mb!.height - 1);
-  await expect(sheet).toContainText('Sau đó: Part 3 · 10 câu sai');
+  // Every island stays clear of the pill and the sheet.
+  const sheetTop = (await sheet.boundingBox())!.y, pillBottom = (await page.locator('.jp-pill').boundingBox())!.y + (await page.locator('.jp-pill').boundingBox())!.height;
+  for (const p of [1, 2, 3, 4, 5, 6, 7]) { const b = (await island(page, p).boundingBox())!; expect(b.y + b.height).toBeLessThanOrEqual(sheetTop + 2); expect(b.y).toBeGreaterThanOrEqual(pillBottom - 30); }
   const legend = page.getByRole('group', { name: 'Màu phần trăm đúng' });
   await expect(legend).toContainText('≥85');
   await expect(legend).toContainText('75–84');

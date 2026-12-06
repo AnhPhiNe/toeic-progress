@@ -36,7 +36,7 @@
 .il-pop.is-below::after { bottom: auto; top: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: #fff; }
 .il-pop b { display: block; font-size: 16px; font-weight: 900; color: var(--rd-ink); }
 .il-pop span { display: block; font-size: 13px; font-weight: 700; color: #6c7770; margin-top: 2px; }
-.il-pop button { margin-top: 9px; border: 0; border-radius: 11px; background: #ff7a9c; color: #fff; font: 900 13.5px var(--rd-font); padding: 7px 12px; box-shadow: 0 3px 0 #e0577d; cursor: pointer; }
+.il-pop button { margin-top: 9px; border: 0; border-radius: 11px; background: var(--rd-pink-btn); color: #fff; font: 900 13.5px var(--rd-font); padding: 7px 12px; box-shadow: 0 3px 0 var(--rd-pink-btn-d); cursor: pointer; }
 .il-pop button:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
 
 /* Sea of the Từng Part map: a few seconds of gentle motion after load, then still */

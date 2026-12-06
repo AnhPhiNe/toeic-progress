@@ -18,7 +18,7 @@ export function AccountSyncIndicator({ available, status, waking, onOpenSettings
   const { localOnly, waiting, failed, label } = describeSync(available, status, { waking });
   const Icon = localOnly ? HardDrive : waiting ? RefreshCw : failed ? CloudOff : CloudCheck;
   const color = failed ? 'text-[#a56f00]'
-    : status === 'synced' && !localOnly ? 'text-[#2f8a42]' : 'text-[#7a857e]';
+    : status === 'synced' && !localOnly ? 'text-[#2f8a42]' : 'text-[#636e67]';
   const retry = async () => {
     if (retrying) return;
     setRetrying(true);

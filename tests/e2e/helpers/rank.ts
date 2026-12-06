@@ -67,6 +67,7 @@ export async function signIn(page: Page, initial: State, patch: Partial<DataBund
   await page.route('**/src/shared/api/api.ts*', route => route.fulfill({
     contentType: 'application/javascript', body: `
       export const apiAvailable = true;
+      export const AI_QUEUE_EVENT = 'toeic:ai-queue';
       export class ApiRequestError extends Error {}
       export class NetworkError extends Error { constructor(m) { super(m); this.name = 'NetworkError'; } }
       export function retryHint(seconds) { return 'Thử lại sau ' + seconds + ' giây.'; }

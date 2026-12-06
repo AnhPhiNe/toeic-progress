@@ -38,7 +38,7 @@ export function StreakChip({ streak, longestStreak, studiedDates, today }: Strea
     <button ref={chipRef} type="button" aria-haspopup="dialog" aria-expanded={anchor !== null} aria-label={`Chuỗi học ${streak} ngày, xem tuần này`}
       onClick={() => setAnchor(chipRef.current?.getBoundingClientRect() ?? null)}
       className={'rd flex h-9 items-center gap-1 rounded-xl px-2.5 text-[13px] font-black tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#1c8fe3] cursor-pointer '
-        + (lit ? 'bg-[#fff1e3] text-[#2f3a33]' : 'bg-[#f6f8f6] text-[#7a857e]')
+        + (lit ? 'bg-[#fff1e3] text-[#2f3a33]' : 'bg-[#f6f8f6] text-[#636e67]')
         + (anchor ? ' ring-[3px] ring-[#ffc99a] ring-offset-1' : '')}>
       <Flame size={16} strokeWidth={2.5} className={lit ? 'text-[#e2701a]' : 'text-[#b3bab4]'} aria-hidden="true" />
       {streak}
@@ -72,9 +72,9 @@ function StreakPopover({ anchor, streak, longestStreak, studiedDates, today, onC
           <div className="min-w-0">
             <p className="flex items-baseline gap-1.5 leading-none">
               <span className="text-[30px] font-black tracking-tight tabular-nums">{streak}</span>
-              <span className="text-base font-extrabold text-[#7a857e]">ngày liên tiếp</span>
+              <span className="text-base font-extrabold text-[#636e67]">ngày liên tiếp</span>
             </p>
-            <p className="mt-1.5 text-[13px] font-bold leading-snug text-[#7a857e]">{message}</p>
+            <p className="mt-1.5 text-[13px] font-bold leading-snug text-[#636e67]">{message}</p>
           </div>
         </div>
         <ol className="mt-[18px] flex justify-between border-t-2 border-[#e6e9e6] pt-3.5" aria-label="Tuần này">
@@ -85,7 +85,7 @@ function StreakPopover({ anchor, streak, longestStreak, studiedDates, today, onC
               <li key={day.iso} aria-label={`${day.label}: ${done ? 'đã học' : isToday ? 'hôm nay, chưa học' : 'chưa học'}`}
                 className={'flex flex-col items-center gap-1.5 text-[11px] font-bold ' + (done ? 'text-[#2f3a33]' : isToday ? 'text-[#e2701a]' : 'text-[#b3bab4]')}>
                 <span className={'flex h-[30px] w-[30px] items-center justify-center rounded-full ' + (done
-                  ? 'bg-[#e2701a] text-white'
+                  ? 'bg-[var(--rd-fire-soft-bg)] text-[var(--rd-fire-soft-ink)] shadow-[0_2px_0_var(--rd-fire-soft-lip)]'
                   : isToday ? 'border-2 border-dashed border-[#e2701a]' : 'bg-[#f6f8f6]')}>
                   {done && (isToday ? <Flame size={16} strokeWidth={2.6} aria-hidden="true" /> : <Check size={16} strokeWidth={3} aria-hidden="true" />)}
                 </span>
@@ -94,7 +94,7 @@ function StreakPopover({ anchor, streak, longestStreak, studiedDates, today, onC
             );
           })}
         </ol>
-        <p className="mt-3.5 flex justify-between text-[12.5px] font-bold text-[#7a857e]">
+        <p className="mt-3.5 flex justify-between text-[12.5px] font-bold text-[#636e67]">
           Kỷ lục chuỗi <strong className="font-black text-[#2f3a33]">{Math.max(longestStreak, streak)} ngày</strong>
         </p>
       </div>
@@ -153,7 +153,7 @@ export function StreakCelebration({ streak, studiedToday, today, held = false }:
           <Flame className="streak-celebration-flame h-16 w-16 text-[#e2701a]" strokeWidth={2.2} aria-hidden="true" />
         </span>
         <p className="mt-2 text-[28px] font-black tracking-tight text-[#2f3a33]">{streak} ngày liên tiếp</p>
-        <p className="mt-1 text-sm font-bold text-[#7a857e]">Học thêm ngày mai để giữ lửa</p>
+        <p className="mt-1 text-sm font-bold text-[#636e67]">Học thêm ngày mai để giữ lửa</p>
       </div>
     </div>
   );

@@ -25,8 +25,8 @@
 .cap-foot .rd-btn { padding: 13px 24px; }
 .cap-foot .rd-btn:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
 .cap-sm { padding: 9px 14px; font-size: 14px; border-radius: 13px; }
-.rd-btn.cap-sm { box-shadow: 0 4px 0 var(--rd-btn-d, var(--rd-green-d)); }
-.rd-btn.cap-sm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-btn-d, var(--rd-green-d)); }
+.rd-btn.cap-sm { box-shadow: 0 4px 0 var(--rd-btn-d, var(--rd-green-soft-lip)); }
+.rd-btn.cap-sm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-btn-d, var(--rd-green-soft-lip)); }
 .cap-dim .rd-btn:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
 
 .cap-link { border: 0; background: none; padding: 4px 0; font-weight: 900; font-size: 14.5px; color: var(--rd-pink-d); cursor: pointer; }
@@ -72,8 +72,8 @@
 .cap-thumbs.is-read .cap-th.is-waiting { opacity: .75; }
 .cap-scan { position: absolute; left: 0; right: 0; top: 6px; height: 3px; background: var(--rd-pink); box-shadow: 0 0 12px var(--rd-pink); animation: cap-scan 1.5s ease-in-out infinite alternate; }
 @keyframes cap-scan { to { top: calc(100% - 9px); } }
-.cap-done { position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--rd-green); color: #fff; font-weight: 900; font-size: 12px; display: grid; place-items: center; }
-.cap-done.is-bad { background: var(--rd-pink-d); }
+.cap-done { position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); font-weight: 900; font-size: 12px; display: grid; place-items: center; }
+.cap-done.is-bad { background: var(--rd-pink-btn); color: #fff; }
 
 .cap-hint { margin-top: 14px; font-weight: 800; font-size: 13px; color: #a87a00; }
 .cap-note { margin-top: 12px; font-weight: 700; font-size: 13.5px; color: #5e6962; background: #f6f8f6; border-radius: 12px; padding: 8px 12px; }
@@ -89,7 +89,7 @@
 .cap-text-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 9px 12px; border-radius: 14px; background: #fff9e6; box-shadow: inset 0 0 0 1.5px #f5dfa2; font-size: 13px; font-weight: 700; color: #6b4c00; }
 .cap-text-banner span { flex: 1 1 200px; min-width: 0; }
 .cap-text-banner b { font-weight: 900; }
-.cap-text-go { border: 0; border-radius: 10px; padding: 6px 11px; background: var(--rd-pink); color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.cap-text-go { border: 0; border-radius: 10px; padding: 6px 11px; background: var(--rd-pink-btn); color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
 .cap-text-go:hover { filter: brightness(.96); }
 .cap-text-x { width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: #8c6a12; display: grid; place-items: center; cursor: pointer; flex: none; }
 .cap-text-x:hover { background: rgba(140, 106, 18, .12); }
@@ -105,7 +105,7 @@
 .cap-row.is-unsure { background: #fffbea; box-shadow: 0 0 0 2px #ffe08a; }
 .cap-row.is-right { background: #f7fbf8; box-shadow: 0 0 0 1.5px #d8ecdc; }
 .cap-row.is-off .cap-row-body > p:not(.cap-why), .cap-row.is-off .cap-chips { opacity: .6; }
-.cap-ck { width: 26px; height: 26px; border: 0; border-radius: 8px; background: var(--rd-pink); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 14px; cursor: pointer; padding: 0; margin-top: 1px; }
+.cap-ck { width: 26px; height: 26px; border: 0; border-radius: 8px; background: var(--rd-pink-btn); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 14px; cursor: pointer; padding: 0; margin-top: 1px; }
 .cap-ck[aria-checked="false"] { background: #fff; box-shadow: inset 0 0 0 2.5px #ddd; }
 .cap-row.is-right .cap-ck[aria-checked="false"] { box-shadow: inset 0 0 0 2px #c2dfc8; }
 .cap-row-body { min-width: 0; }
@@ -133,7 +133,7 @@
 .cap-qbtn { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; border: 0; background: none; padding: 0; margin-top: 3px; text-align: left; cursor: pointer; font-weight: 700; font-size: 13px; color: #5e6962; }
 .cap-qbtn:hover { color: var(--rd-ink); }
 .cap-qbtn span { min-width: 0; overflow-wrap: anywhere; }
-.cap-qbtn em { flex: none; font-style: normal; font-weight: 900; font-size: 11.5px; color: #8c9690; white-space: nowrap; }
+.cap-qbtn em { flex: none; font-style: normal; font-weight: 900; font-size: 11.5px; color: #636e67; white-space: nowrap; }
 .cap-qbtn:hover em { color: var(--rd-pink-d); }
 .cap-prev { margin-top: 10px; padding-top: 10px; border-top: 1.5px solid #f0ecee; display: flex; flex-direction: column; gap: 8px; }
 .cap-prev-psg-btn { border: 0; background: none; padding: 0; text-align: left; font-weight: 800; font-size: 12.5px; color: #6a756e; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -241,13 +241,17 @@
 .cap-ready { margin-top: 14px; display: inline-flex; align-items: center; gap: 14px; border: 0; border-radius: 16px; background: #e9f7ec; padding: 10px 14px 10px 16px;
   font-family: var(--rd-font); font-size: 14.5px; color: #2f8a42; cursor: pointer; }
 .cap-ready b { font-weight: 900; }
-.cap-ready span { font-weight: 900; background: var(--rd-pink); color: #fff; border-radius: 12px; padding: 7px 12px; box-shadow: 0 3px 0 var(--rd-pink-d); }
+.cap-ready span { font-weight: 900; background: var(--rd-pink-btn); color: #fff; border-radius: 12px; padding: 7px 12px; box-shadow: 0 3px 0 var(--rd-pink-btn-d); }
 
 /* Gói & lượt Sóc (design/previews/plans-v5): the use given back, and the out-of-uses links. */
 .cf-screen .cf-refund { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 14px; background: var(--rd-green-l);
   box-shadow: 0 0 0 2px #c9ecd0; color: var(--rd-green-d); font-size: 14.5px; }
-.cf-refund span { width: 26px; height: 26px; border-radius: 9px; background: var(--rd-green); color: #fff; display: grid; place-items: center; font-weight: 900; }
+.cf-refund span { width: 26px; height: 26px; border-radius: 9px; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); display: grid; place-items: center; font-weight: 900; }
 .cf-refund b { font-weight: 900; }
 .cf-screen .cf-more { font-size: 13px; color: var(--rd-mut); }
 .cf-more button { border: 0; background: none; padding: 0; font: 900 13px var(--rd-font); color: var(--rd-violet-d); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cf-more button:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; border-radius: 4px; }
+
+/* "Tốn 1 lượt cho cả lần chụp · còn N lượt" above the send button. */
+.ai-cost { margin: 0; text-align: center; font-weight: 800; font-size: 13px; color: #5f6b64; }
+.ai-cost b { font-weight: 900; color: var(--rd-violet-d); }

@@ -1,9 +1,10 @@
-import { Fragment, useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Lightbulb } from 'lucide-react';
 import type { EvidenceNote, KeyWord } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { markPassage, quotedParts, type MarkedBlock, type OptionRow } from '@/features/mistakes/lib/cardDetail';
 import { TRAPS, trapLabel } from '@/features/mistakes/lib/traps';
+import { framePassages, isMultiPassage } from './PassageText';
 import './card-detail.css';
 
 const normPart6 = (s: string) => s.toLowerCase().replace(/[_＿—–-]{2,}|\[?\b\d{1,3}\b\]?|[.,;:!?\s]+/g, ' ').trim();
@@ -152,7 +153,7 @@ export function TipBlock({ tip, size = 54, icon = 'soc' }: { tip: string; size?:
       {icon === 'bulb'
         ? <span className="cd-tip-bulb" aria-hidden="true"><Lightbulb size={22} /></span>
         : <Soc state="idle" size={size} />}
-      <p><b>Mẹo nhanh:</b> <span>{tip}</span></p>
+      <p><b>Vì sao sai:</b> <span>{tip}</span></p>
     </div>
   );
 }
@@ -301,17 +302,26 @@ function renderInlineText(text: string, formatBlanks: boolean, focus?: string) {
     : <span key={i} className={'cd-blank' + (focus && (chunk.num === focus || chunk.num === '___') ? ' is-focus' : '')}>{chunk.num === '___' && focus ? focus : chunk.num === '___' ? '____' : `[${chunk.num}]`}</span>)}</>;
 }
 
-export function EvidencePassage({ context, evidences, at, marked, hideHighlights = false, part, focusNumber }: { context: string; evidences: readonly EvidenceNote[]; at: number; marked?: { blocks: MarkedBlock[]; count: number }; hideHighlights?: boolean; part?: number; focusNumber?: number }) {
+export function EvidencePassage({ context, evidences, at, marked, hideHighlights = false, part, focusNumber, onlyFocus = false, onlyPassage }: { context: string; evidences: readonly EvidenceNote[]; at: number; marked?: { blocks: MarkedBlock[]; count: number }; hideHighlights?: boolean; part?: number; focusNumber?: number;
+  /** Part 6 on phones: only the paragraph holding this card's blank (the whole passage if none is found). */
+  onlyFocus?: boolean;
+  /** Double / triple passages: draw only this passage (an index of `passageGroups`), framed like the others. */
+  onlyPassage?: number }) {
   const focus = focusNumber ? String(focusNumber) : undefined;
   const computed = useMemo(
     () => (hideHighlights ? markPassage(context, []) : marked ?? markPassage(context, evidences)),
     [hideHighlights, marked, context, evidences]
   );
-  const { blocks, count } = computed;
+  const { blocks: allBlocks, count } = computed;
+  const blocks = useMemo(() => {
+    if (!onlyFocus || !focusNumber) return allBlocks;
+    const n = String(focusNumber);
+    const own = new RegExp(`\\[${n}\\]|[_＿]{2,}\\s*\\(?${n}\\b|\\b${n}\\)?\\s*[_＿]{2,}`);
+    const hit = allBlocks.filter(block => block.kind === 'text' && own.test(block.segments.map(segment => segment.text).join('')));
+    return hit.length ? hit : allBlocks;
+  }, [allBlocks, onlyFocus, focusNumber]);
   const formatBlanks = part === 6;
-  return (
-    <div className={'psg cd-psg' + (count > 1 ? ' has-multi' : '')} lang="en">
-      {blocks.map((block, index) => block.kind === 'label'
+  const draw = (block: (typeof blocks)[number], index: number): ReactNode => block.kind === 'label'
         ? <p key={index} className="psg-label" lang="vi">{block.text}</p>
         : block.kind === 'table'
           ? <div key={index} className="psg-tw"><table className="psg-table">
@@ -336,7 +346,37 @@ export function EvidencePassage({ context, evidences, at, marked, hideHighlights
                   <mark className={'cd-ev' + (segment.order === at ? ' is-at' : '')} data-ev={segment.order}>{renderInlineText(segment.text, formatBlanks, focus)}</mark>
                   {segment.translation && <span className="cd-ev-vi" lang="vi">{segment.translation}</span>}
                 </Fragment>)}
-            </p>)}
+            </p>;
+  const multi = isMultiPassage(blocks);
+  return (
+    <div className={'psg cd-psg' + (count > 1 ? ' has-multi' : '') + (multi ? ' is-multi' : '')} lang="en">
+      {multi
+        ? (onlyPassage !== undefined ? framePassages(blocks, draw).slice(onlyPassage, onlyPassage + 1) : framePassages(blocks, draw))
+        : blocks.map(draw)}
     </div>
   );
+}
+
+export interface PassageGroup { label: string | null; num: string; title: string; orders: number[] }
+
+/**
+ * The passages of a double / triple set in the order `framePassages` draws them, with the evidence numbers
+ * (0-based `order`) each one holds, so a chip row can say which passage to read.
+ */
+export function passageGroups(blocks: readonly MarkedBlock[]): PassageGroup[] {
+  const groups: PassageGroup[] = [];
+  const open = (label: string | null) => {
+    const m = label?.match(/^Đoạn\s*(\d+)\s*[—–:-]?\s*(.*)$/i);
+    const num = m ? m[1] : String(groups.length + 1);
+    groups.push({ label, num, title: m ? (m[2] || `Đoạn ${m[1]}`) : (label ?? `Đoạn ${num}`), orders: [] });
+  };
+  for (const block of blocks) {
+    if (block.kind === 'label') { open(block.text); continue; }
+    if (!groups.length) open(null);
+    const group = groups[groups.length - 1];
+    const add = (order?: number) => { if (order !== undefined && !group.orders.includes(order)) group.orders.push(order); };
+    if (block.kind === 'text') block.segments.forEach(segment => { if (segment.kind !== 'text') add(segment.order); });
+    else { add(block.headerOrder); block.rows.forEach(row => add(row.order)); }
+  }
+  return groups;
 }
