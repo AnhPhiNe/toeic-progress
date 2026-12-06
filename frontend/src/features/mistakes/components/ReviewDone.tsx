@@ -7,7 +7,7 @@ import { nextTaskLabel, reviewDoneSummary, type ReviewDoneSummary } from '@/feat
 import './review-done.css';
 
 /** Read once when the finish screen opens: the sitting has just updated the schedule. */
-export function ReviewDoneData({ session, children }: { session: { words?: number; cards?: number; exclude?: TodayTaskKind }; children: (summary: ReviewDoneSummary) => ReactNode }) {
+export function ReviewDoneData({ session, children }: { session: { words?: number; cards?: number; exclude?: TodayTaskKind; twins?: boolean }; children: (summary: ReviewDoneSummary) => ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const summary = useMemo(() => reviewDoneSummary(readDataBundle(), getTodayDateString(), session), []);
   return <>{children(summary)}</>;
@@ -28,6 +28,7 @@ export function ReviewDoneStats({ summary }: { summary: ReviewDoneSummary }) {
         <div className="rdn-tile is-streak"><b>{summary.streak}</b><span>ngày liền</span></div>
         <div className="rdn-tile is-due"><b>{summary.tomorrowWords + summary.tomorrowCards}</b><span>{summary.tomorrowLabel}</span></div>
       </div>
+      {summary.trapLine && <p className="rdn-trap">{summary.trapLine}</p>}
       {summary.streakLine && <p className="rdn-line">{summary.streakLine}</p>}
     </>
   );

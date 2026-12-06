@@ -1,0 +1,11 @@
+/* "Câu tương tự" on a card (design/previews/trap-twins-2026-12-06 ⑤): light rows, one soft status pill each. */
+.tw-list { border-radius: 18px; background: #fff; box-shadow: 0 0 0 2px #f1efe9; padding: 10px 14px 4px; }
+.tw-cap { display: block; font-weight: 900; font-size: 12.5px; color: var(--rd-mut); padding-bottom: 6px; border-bottom: 1.5px solid #f1efe9; }
+.tw-list ul { list-style: none; margin: 0; padding: 0; }
+.tw-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.tw-list li + li { border-top: 1.5px solid #f1efe9; }
+.tw-s { flex: 1; min-width: 0; font-weight: 700; font-size: 13.5px; line-height: 1.4; color: var(--rd-ink); }
+.tw-s b { font-weight: 900; }
+.tw-st { flex: none; font-style: normal; font-weight: 900; font-size: 12px; border-radius: 99px; padding: 4px 10px; background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink); white-space: nowrap; }
+.tw-st.is-ok { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); }
+.tw-st.is-wait { background: var(--rd-soft); color: var(--rd-mut); }

@@ -1,0 +1,34 @@
+/* "Phiên 5 phút" (design/previews/trap-twins-2026-12-06). Built on the word review shell (.wr): a dialog on computers,
+   the whole screen on phones. Trap questions use the review option rows (.pr-opt); words keep the purple card. */
+.rd.ts { gap: 10px; }
+.rd.ts button { font-family: var(--rd-font); }
+.ts-count { margin-left: auto; font-weight: 900; font-size: 13.5px; color: var(--rd-mut); }
+.ts-bar { display: block; height: 8px; border-radius: 9px; background: #eceeea; overflow: hidden; flex: none; }
+.ts-bar i { display: block; height: 100%; background: var(--rd-violet-d); border-radius: 9px; transition: width .25s ease; }
+.ts-main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 2px 2px 6px; }
+.ts-q { border-radius: 20px; background: #fff; box-shadow: 0 0 0 2px #f1efe9; padding: 14px 16px; }
+.ts-q p { margin: 8px 0 0; font-weight: 800; font-size: 17px; line-height: 1.55; color: var(--rd-ink); }
+.ts-chip, .ts-wchip { display: inline-block; border-radius: 99px; padding: 3px 10px; background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink); font-weight: 900; font-size: 12px; }
+.ts-blank { display: inline-block; width: 3.2em; height: 1em; margin: 0 4px; border-bottom: 3px solid var(--rd-violet); vertical-align: -2px; }
+.ts-why { margin: 2px 0 0; border-radius: 16px; background: #fff8e6; padding: 12px 14px; font-weight: 800; font-size: 14px; line-height: 1.5; color: #3a2f12; }
+.ts-why b { color: #a06a00; }
+.ts-orig button { display: flex; width: 100%; align-items: center; justify-content: space-between; border: 0; background: none; padding: 8px 2px;
+  font-weight: 900; font-size: 14px; color: var(--rd-blue-d); cursor: pointer; text-align: left; }
+.ts-orig button:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; border-radius: 8px; }
+.ts-orig-body { border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px #f1efe9; padding: 10px 14px; display: grid; gap: 4px; }
+.ts-orig-body p { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.5; color: #4d5850; }
+.ts-orig-body b { font-weight: 900; color: var(--rd-ink); }
+.ts-note { margin: 4px 0 0; text-align: center; font-weight: 800; font-size: 12.5px; color: var(--rd-mut); }
+.ts-foot { flex: none; display: grid; gap: 10px; }
+.ts-foot .rd-btn { width: 100%; min-height: 54px; border-radius: 18px; font-size: 16.5px; }
+.ts-hint { margin: 0; text-align: center; font-weight: 800; font-size: 13px; color: var(--rd-mut); padding: 8px 0; }
+.ts-right { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 18px 8px; }
+.ts-soc { display: grid; place-items: center; width: 168px; height: 150px; border-radius: 26px; background: var(--rd-green-soft-bg); box-shadow: 0 5px 0 var(--rd-green-soft-lip); }
+.ts-right h3 { margin: 12px 0 0; font-weight: 900; font-size: 22px; letter-spacing: -.3px; }
+.ts-right p { margin: 0; font-weight: 700; font-size: 14.5px; color: var(--rd-mut); }
+.ts-word { border: 0; font-family: var(--rd-font); color: var(--rd-ink); cursor: pointer; }
+.ts-word.is-back { align-items: center; text-align: center; justify-content: center; }
+.ts-word .wr-word { color: var(--rd-violet-soft-ink); }
+.ts-word:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 3px; }
+@media (min-width: 768px) { .rd.wr.ts { width: min(560px, 100%); min-height: min(640px, 100%); } }
+@media (prefers-reduced-motion: reduce) { .ts-bar i { transition: none; } }

@@ -81,6 +81,24 @@ export interface WordInfo {
 }
 export interface WordReview { word: string; stage: number; next?: string; known?: boolean; reviews?: number; info?: WordInfo | null }
 
+/** One answer to a trap twin in "Phiên 5 phút". */
+export interface TwinAnswer { at: string; ok: boolean }
+/**
+ * A new question with the same Part 5/6 trap as its card (POST /api/v1/ai/twins), with its own schedule.
+ * `next` is the day it is due (YYYY-MM-DD); missing while it is held back behind the card's first twin.
+ */
+export interface TwinQuestion {
+  id: string;
+  sentence: string;
+  options: [string, string, string, string];
+  answer: 'A' | 'B' | 'C' | 'D';
+  why: string;
+  stage: number;
+  next?: string;
+  /** Oldest first, at most 12. */
+  history: TwinAnswer[];
+}
+
 // Sổ tay bẫy & lỗi sai
 export interface MistakeEntry {
   id: string;
@@ -117,7 +135,9 @@ export interface MistakeEntry {
   savedWords?: string[];
   /** Vocabulary loop: each word's review step, or known ("Biết rồi"). */
   wordReviews?: WordReview[];
-  trapTip?: string;        // Mẹo bẫy thi / Bí kíp 10s cần nhớ
+  /** "Câu tương tự": up to 2 questions with this card's trap, written in the background after saving (Part 5/6). */
+  twins?: TwinQuestion[];
+  trapTip?: string;       // Mẹo bẫy thi / Bí kíp 10s cần nhớ
   options?: string[];      // 4 phương án trắc nghiệm (vd: ['(A) are', '(B) be', '(C) were', '(D) will be'])
   category: ErrorCategory;
   tags: string[];          // ví dụ: ['inversion', 'synonym', 'double-passage']

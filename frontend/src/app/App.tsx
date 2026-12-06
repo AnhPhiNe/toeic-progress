@@ -12,6 +12,9 @@ import { generateUUID } from '@/shared/domain/uuid';
 import { RdSidebar } from '@/app/components/RdSidebar';
 import { TodayPage } from '@/features/today/components/TodayPage';
 import { dueWords, rateWord, withWordInfo, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
+import { answerTwin } from '@/features/twins/lib/twins';
+import { buildSessionQueue, type SessionItem } from '@/features/twins/lib/session';
+import { useTwinFiller } from '@/features/twins/hooks/useTwinFiller';
 import { emptyInfo, fetchWordInfo } from '@/features/mistakes/services/wordInfo';
 import { apiAvailable } from '@/shared/api/api';
 import { computeBadges } from '@/features/awards/lib/badges';
@@ -77,6 +80,7 @@ const PlansPage = lazyPage(() => import('@/features/plans/PlansPage').then(m => 
 const JourneyPage = lazyPage(() => import('@/features/journey/components/JourneyPage').then(m => ({ default: m.JourneyPage })));
 const PracticePage = lazyPage(() => import('@/features/pacing/components/PracticePage').then(m => ({ default: m.PracticePage })));
 const ReviewSession = lazyPage(() => import('@/features/mistakes/components/ReviewSession').then(m => ({ default: m.ReviewSession })));
+const TrapSession = lazyPage(() => import('@/features/twins/components/TrapSession').then(m => ({ default: m.TrapSession })));
 const WordReviewSession = lazyPage(() => import('@/features/mistakes/components/WordReviewSession').then(m => ({ default: m.WordReviewSession })));
 const ProfilePage = lazyPage(() => import('@/features/awards/components/ProfilePage').then(m => ({ default: m.ProfilePage })));
 const JourneyPhone = lazyPage(() => import('@/features/journey/components/JourneyPhone').then(m => ({ default: m.JourneyPhone })));
@@ -206,6 +210,7 @@ export const App: React.FC = () => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [reviewCards, setReviewCards] = useState<MistakeEntry[] | null>(null);
   const [wordReview, setWordReview] = useState<ReviewWord[] | null>(null);
+  const [trapSession, setTrapSession] = useState<SessionItem[] | null>(null);
   const [savedTest, setSavedTest] = useState<StudySession | null>(null);
   const closeSavedTest = useCallback(() => setSavedTest(null), []);
   // "Nhờ Sóc xem đề này" on the result screen opens that test in Hành trình with the advice block in view.
@@ -230,7 +235,7 @@ export const App: React.FC = () => {
   const leagueShell = { label: sidebarLabel(league.state), chip: leagueChip.text, chipShort: leagueChip.short, chipAria: leagueChip.aria };
   // The score form stays open across an owner change (another tab signed out or switched account) so
   // what was typed is not wiped silently: it keeps the owner it opened for and its save is refused with a notice.
-  useEffect(() => { setSavedTest(null); setReviewCards(null); setNotebookSourceFilter(null); setSessionMistakeRequest(null); setEditingPacing(null); setIsSettingsModalOpen(false); }, [activeOwner]);
+  useEffect(() => { setSavedTest(null); setReviewCards(null); setTrapSession(null); setNotebookSourceFilter(null); setSessionMistakeRequest(null); setEditingPacing(null); setIsSettingsModalOpen(false); }, [activeOwner]);
   // "Đã có tài khoản? Đăng nhập" on the public pages links to /?dang-nhap: open Cài đặt (sign-in) once. Runs after the reset above.
   useEffect(() => { if (OPEN_SIGN_IN) setIsSettingsModalOpen(true); }, []);
   const sessionLoggerSeen = useEverTrue(isSessionModalOpen);
@@ -447,6 +452,19 @@ export const App: React.FC = () => {
     } catch { return null; }
   };
 
+  // Phiên 5 phút: due trap twins and due words, fixed when it opens; each answer is saved on its card at once.
+  const openTrapSession = () => {
+    const queue = buildSessionQueue(loadMistakes(), getTodayDateString());
+    if (queue.length) setTrapSession(queue);
+  };
+  const handleAnswerTwin = (cardId: string, twinId: string, ok: boolean) => {
+    if (getActiveAccountId() !== activeOwner) throw new Error('Tài khoản đã thay đổi. Hãy mở lại phiên.');
+    const day = getTodayDateString();
+    setMistakes(updateMistakes(current => current.map(m => (m.id === cardId ? answerTwin(m, twinId, ok, day) : m))));
+  };
+  // Twins are written in the background for signed-in accounts while the account is connected.
+  useTwinFiller(signedIn && account.status === 'synced', mistakes);
+
   // Mở phiên ôn: các thẻ được chọn, hoặc mọi thẻ đến hạn (có thể giới hạn số câu cho một phiên ngắn). Danh sách được chốt lúc mở.
   const openReview = (mistakeIds?: string[], limit?: number) => {
     const ids = mistakeIds ? new Set(mistakeIds) : null;
@@ -551,7 +569,9 @@ export const App: React.FC = () => {
   const socCoat = socIdentity(bundle.profile).coat;
   const newBadges = useMemo(() => activeTab === 'awards' ? 0 : unseenTiers(computeTierBadges(badgeValues(bundle, today), loadBest(activeOwner ?? null), computeBadges(bundle, today)), activeOwner ?? null), [bundle, today, activeOwner, activeTab]);
   const startTodayTask = (task: TodayTask) => {
-    if (task.kind === 'REVIEW_WORDS') openWordReview();
+    if (task.kind === 'SESSION') openTrapSession();
+    else if (task.kind === 'FIRST_CAPTURE') openNewMistake();
+    else if (task.kind === 'REVIEW_WORDS') openWordReview();
     else if (task.kind === 'REVIEW_MISTAKES') {
       // The task's count is today's whole batch; cards already reviewed today come off it.
       const { left } = todayReviewPlan(loadMistakes(), today);
@@ -561,7 +581,7 @@ export const App: React.FC = () => {
     else if (task.kind === 'FULL_TEST') openSessionLogger();
   };
   // First-visit page tips wait while anything else holds the screen.
-  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
+  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || trapSession !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
   const guidePage = <GuidePage profile={profile} sessions={sessions} mistakes={mistakes} onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
   const updateProfile = (update: (current: UserProfile) => UserProfile) => {
     saveUserProfile(update(loadUserProfile()));
@@ -837,6 +857,11 @@ export const App: React.FC = () => {
         onGoToday={activeTab === 'dashboard' ? () => setWordReview(null) : undefined}
         onNeedInfo={apiAvailable ? handleNeedWordInfo : undefined}
         onDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
+
+      {trapSession && <TrapSession queue={trapSession} onAnswerTwin={handleAnswerTwin} onRateWord={handleRateWord} onClose={() => setTrapSession(null)}
+        onNextTask={task => { setTrapSession(null); startTodayTask(task); }}
+        onGoToday={activeTab === 'dashboard' ? () => setTrapSession(null) : undefined}
+        onWordsDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
 
       {reviewCards && (
         isPhone ? <ReviewModal cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake}

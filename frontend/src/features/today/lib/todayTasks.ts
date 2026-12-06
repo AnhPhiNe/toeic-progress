@@ -3,9 +3,14 @@ import type { DataBundle } from '@/shared/data/dataBundle';
 import { getDueMistakes, REVIEW_SESSION_CAP } from '@/features/mistakes/lib/spacedRepetition';
 import { rollingPartStats } from '@/shared/domain/learningAnalytics';
 import { PART_MAX_QUESTIONS } from '@/shared/domain/etsScoring';
-import { dueWords } from '@/features/mistakes/lib/vocabReview';
+import { sessionLine, sessionPlan } from '@/features/twins/lib/session';
+import { trapLabel } from '@/features/mistakes/lib/traps';
 
-export type TodayTaskKind = 'REVIEW_WORDS' | 'REVIEW_MISTAKES' | 'PART_TIMER' | 'FULL_TEST';
+/**
+ * SESSION is "Phiên 5 phút" (due trap twins + due words); FIRST_CAPTURE invites the first Part 5–6 capture while
+ * no card can have twins yet. REVIEW_WORDS stays for older callers: due words now live inside the session.
+ */
+export type TodayTaskKind = 'SESSION' | 'FIRST_CAPTURE' | 'REVIEW_WORDS' | 'REVIEW_MISTAKES' | 'PART_TIMER' | 'FULL_TEST';
 
 /**
  * One item of the Hôm nay card. Tasks only point the learner to a tool that already
@@ -23,6 +28,10 @@ export interface TodayTask {
   part?: 5 | 6 | 7;
   count?: number;
   done: boolean;
+  /** "Bẫy hay mắc: Từ loại" on the session card. */
+  chip?: string;
+  /** Main button text when it is not "Bắt đầu". */
+  cta?: string;
 }
 
 export interface TodayTaskOptions {
@@ -95,17 +104,20 @@ function reviewTask(bundle: DataBundle, today: string): TodayTask | null {
   });
 }
 
-/** Vocabulary loop (design/previews/vocab-loop ②): words marked "Chưa biết" that are due, about ten seconds each. */
-function wordTask(bundle: DataBundle, today: string): TodayTask | null {
-  const due = dueWords(bundle.mistakes, today);
-  if (!due.length) return null;
-  const overdue = due.filter(item => item.next < today).length;
-  return task('REVIEW_WORDS', today, {
-    title: `Ôn ${due.length} từ`,
-    reason: overdue ? `${overdue} từ sắp quên` : 'Đến hạn hôm nay',
-    minutes: Math.max(1, Math.ceil(due.length / 6)),
-    count: due.length,
-    done: false,
+/**
+ * "Phiên 5 phút" (design/previews/trap-twins-2026-12-06): due trap twins and due words in one short sitting, the
+ * first task whenever anything is due. Nothing due: a ticked "Hôm nay xong rồi". No card with a trap yet: the
+ * first capture instead.
+ */
+function sessionTask(bundle: DataBundle, today: string): TodayTask | null {
+  const plan = sessionPlan(bundle.mistakes, today);
+  if (plan.state === 'invite') return task('FIRST_CAPTURE', today, {
+    title: 'Chụp một câu sai Part 5–6', reason: 'Sóc soạn câu tương tự theo đúng bẫy bạn mắc', minutes: 2, done: false, cta: 'Chụp câu sai'
+  });
+  if (plan.state === 'done') return task('SESSION', today, { title: 'Phiên 5 phút hôm nay', reason: 'Hôm nay xong rồi', minutes: 5, done: true });
+  return task('SESSION', today, {
+    title: 'Phiên 5 phút hôm nay', reason: sessionLine(plan), minutes: 5, count: plan.twins + plan.words, done: false,
+    ...(plan.trap ? { chip: `Bẫy hay mắc: ${trapLabel(plan.trap)}` } : {})
   });
 }
 
@@ -149,8 +161,8 @@ function fullTestTask(bundle: DataBundle, today: string): TodayTask | null {
 }
 
 /**
- * Today's short list, in priority order: due mistakes, a timer for the weakest Reading Part,
- * due word cards, then a full test when the last one is over a week old. Done tasks stay in
+ * Today's short list, in priority order: Phiên 5 phút, due mistakes, the first-capture invite (while no card can
+ * have twins), a timer for the weakest Reading Part, then a full test when the last one is over a week old. Done tasks stay in
  * the list (ticked) so the learner sees what they finished; the hero is the first undone one.
  * An empty list means nothing is pending today.
  */
@@ -168,9 +180,13 @@ export function pickTodayTasks(bundle: DataBundle, today: string, opts: TodayTas
       done: false,
     })];
   }
+  const session = sessionTask(bundle, today);
+  // The first-capture invite waits behind due mistakes; the session itself leads whenever anything is due.
+  const invite = session?.kind === 'FIRST_CAPTURE';
   return [
-    wordTask(bundle, today),
+    invite ? null : session,
     reviewTask(bundle, today),
+    invite ? session : null,
     timerTask(bundle, today),
     fullTestTask(bundle, today),
   ].filter((item): item is TodayTask => item !== null && !(opts.off ?? []).includes(item.kind)).slice(0, MAX_TODAY_TASKS);

@@ -4,6 +4,7 @@ import { extraStudyDates } from '@/features/today/lib/habits';
 import { localDate, pickTodayTasks, type TodayTask, type TodayTaskKind } from '@/features/today/lib/todayTasks';
 import { addDays, dueCountOn } from './spacedRepetition';
 import { dueWords } from './vocabReview';
+import { dueTwins, topTrapToday } from '@/features/twins/lib/twins';
 
 export interface ReviewDoneSummary {
   words: number; cards: number;
@@ -15,6 +16,8 @@ export interface ReviewDoneSummary {
   /** "Mai mở lại là thành chuỗi X+1 ngày." */
   streakLine: string | null;
   next: TodayTask | null;
+  /** Phiên 5 phút: the top trap practised today, e.g. "Bẫy Từ loại: 3 lần đúng liền, đã gỡ xong". */
+  trapLine: string | null;
 }
 
 export function doneTitle(words: number, cards: number): string {
@@ -36,7 +39,7 @@ export function tomorrowLabel(words: number, cards: number): string {
  * tomorrow" counting words AND mistake cards, and names the next real task of today. The sitting's own count is
  * `session`; the other kind is what the learner already did today.
  */
-export function reviewDoneSummary(bundle: DataBundle, today: string, session: { words?: number; cards?: number; exclude?: TodayTaskKind }): ReviewDoneSummary {
+export function reviewDoneSummary(bundle: DataBundle, today: string, session: { words?: number; cards?: number; exclude?: TodayTaskKind; twins?: boolean }): ReviewDoneSummary {
   const mistakes = bundle.mistakes.filter(item => !item.deletedAt);
   const cardsToday = mistakes.filter(item => item.lastReviewedAt && localDate(item.lastReviewedAt) === today).length;
   const wordsToday = bundle.vocabLog.filter(item => !item.deletedAt && item.date === today).reduce((sum, item) => sum + item.count, 0);
@@ -46,13 +49,14 @@ export function reviewDoneSummary(bundle: DataBundle, today: string, session: { 
   const streak = deriveStreakWithExtras(bundle, today, [...extraStudyDates(bundle.profile, bundle.mistakes), today]).currentStreak;
   const tomorrow = addDays(today, 1);
   const tomorrowWords = dueWords(mistakes, tomorrow).length;
-  const tomorrowCards = dueCountOn(mistakes, tomorrow);
+  const tomorrowCards = dueCountOn(mistakes, tomorrow) + dueTwins(mistakes, tomorrow).length;
   const next = pickTodayTasks(bundle, today, { off: bundle.profile.suggestOff }).find(item => !item.done && item.kind !== session.exclude) ?? null;
   return {
     words, cards, title: doneTitle(words, cards), streak,
     tomorrowWords, tomorrowCards, tomorrowLabel: tomorrowLabel(tomorrowWords, tomorrowCards),
     streakLine: streak >= 1 ? `Mai mở lại là thành chuỗi ${streak + 1} ngày.` : null,
-    next
+    next,
+    trapLine: session.twins ? topTrapToday(mistakes, today) : null
   };
 }
 

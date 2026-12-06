@@ -46,6 +46,20 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
             <button type="button" className="tp-more" onClick={p.onPracticeMore}>Làm thêm</button>
           </div>
         </div>
+      ) : hero?.task && (hero.task.kind === 'SESSION' || hero.task.kind === 'FIRST_CAPTURE') ? (
+        // "Phiên 5 phút" (design/previews/trap-twins-2026-12-06): a white card with the screen's one pink button.
+        <div className="tp-next is-session" data-guide="today-next">
+          <Soc state="idle" size={54} gear={p.gear} />
+          <div className="tp-next__tx">
+            <b>{hero.task.title}</b>
+            <small>{hero.task.reason}</small>
+            {hero.task.chip && <span className="tp-trap">{hero.task.chip}</span>}
+          </div>
+          <button type="button" className="rd-btn rd-btn--pink tp-start" onClick={() => p.onStartTask(hero.task!)}>{hero.task.cta ?? 'Bắt đầu'}</button>
+          {restOpen === 0 && (
+            <button type="button" className="tp-skip" aria-label={`Bỏ qua "${hero.title}" hôm nay`} onClick={() => p.onSkipTask(hero.task!.id)}><X size={16} aria-hidden="true" /></button>
+          )}
+        </div>
       ) : (
         <div className="tp-next" data-guide="today-next">
           <div className="tp-next__tx">

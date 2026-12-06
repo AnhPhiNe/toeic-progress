@@ -10,3 +10,5 @@
 .rdn-acts .rd-btn { width: 100%; min-height: 54px; border-radius: 18px; font-size: 16.5px; }
 .rdn-link { border: 0; background: none; padding: 10px 12px; font: 900 14.5px var(--rd-font); color: var(--rd-blue-d); cursor: pointer; }
 .pr-bot.is-done { display: block; }
+/* Phiên 5 phút: one line on the top trap practised today (design/previews/trap-twins-2026-12-06 ⑥). */
+.rd .rdn-trap { align-self: stretch; margin: 12px 0 0; padding: 11px 14px; border-radius: 16px; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); font-weight: 900; font-size: 14.5px; text-align: center; }
