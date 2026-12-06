@@ -48,10 +48,10 @@
 .rv-why { display: block; font-weight: 700; font-size: 14px; line-height: 1.45; color: #46524a; padding-left: 41px; }
 .rv-why b { font-weight: 900; color: var(--rd-ink); }
 .rv-o.is-ok { box-shadow: 0 0 0 2px #a9deb2; background: var(--rd-green-l); }
-.rv-o.is-ok .rv-lt { background: var(--rd-green); color: #fff; }
+.rv-o.is-ok .rv-lt { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); }
 .rv-o.is-ok em { color: #1f7a34; }
 .rv-o.is-bad { box-shadow: 0 0 0 2px #ffc2d1; background: #ffeef2; }
-.rv-o.is-bad .rv-lt { background: var(--rd-pink); color: #fff; }
+.rv-o.is-bad .rv-lt { background: var(--rd-pink-btn); color: #fff; }
 .rv-o.is-bad em { color: var(--rd-pink-d); }
 .rv-o.is-dim { opacity: .68; }
 

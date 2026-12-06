@@ -4,7 +4,11 @@ import { PlansPage } from '@/features/plans/PlansPage';
 import { PlanContactHost } from '@/features/plans/PlanContact';
 import { onOpenPlans } from '@/features/plans/lib/plans';
 import { askConfirm, ConfirmHost } from '@/shared/components/ConfirmDialog';
-import { PREVIEW_TARGET, shownGoal } from '@/features/today/lib/goalSetup';
+import { PREVIEW_TARGET, hasChosenGoal, shownGoal } from '@/features/today/lib/goalSetup';
+import { logAppOpen, logMilestone } from '@/shared/analytics/milestones';
+import { hasSeenWelcome } from '@/features/today/lib/welcome';
+import { FirstVisit } from '@/features/entry/components/FirstVisit';
+import { firstVisitEnabled, isNewVisitor, takeDemoParam } from '@/features/entry/lib/entry';
 import { generateUUID } from '@/shared/domain/uuid';
 import { RdSidebar } from '@/app/components/RdSidebar';
 import { TodayPage } from '@/features/today/components/TodayPage';
@@ -92,6 +96,8 @@ import { chipLabel, sidebarLabel } from '@/features/league/lib/league';
 
 // Read once per page load (before StrictMode re-runs effects): /?dang-nhap asks to open Cài đặt on sign-in.
 const OPEN_SIGN_IN = typeof window !== 'undefined' && takeSignInParam();
+// /?xem-thu (linked from Giới thiệu) opens the first-visit page straight on the sample cards.
+const OPEN_DEMO = typeof window !== 'undefined' && takeDemoParam();
 
 export const App: React.FC = () => {
   // Khởi tạo lazy: đọc bộ nhớ một lần khi mount, không phải ở mỗi lần render
@@ -203,6 +209,19 @@ export const App: React.FC = () => {
   const [journeyOpen, setJourneyOpen] = useState<{ id: string; nonce: number; owner: string | null; advice?: boolean } | null>(null);
   useEffect(() => { if (activeTab !== 'history' && activeTab !== 'analytics') setJourneyOpen(null); }, [activeTab]);
   const activeOwner = getActiveAccountId();
+  // First visit of a brand-new guest: a page before the goal step (see features/entry). Never for anyone with data, a goal, or an account.
+  // Mốc đo: first open and returns once per app start; data milestones as soon as they are true (sent once per device).
+  useEffect(() => { logAppOpen(); }, []);
+  useEffect(() => {
+    if (hasChosenGoal(profile)) logMilestone('goal_set');
+    if (sessions.length > 0) logMilestone('test_logged');
+    if (mistakes.length > 0) logMilestone('first_card');
+    if (activeOwner) logMilestone('signed_in');
+  }, [profile, sessions.length, mistakes.length, activeOwner]);
+  const newVisitor = firstVisitEnabled() && isNewVisitor({ owner: activeOwner ?? null, hasTests: sessions.length > 0, chosenGoal: hasChosenGoal(profile), hasMistakes: mistakes.length > 0, hasWords: vocabLog.length > 0, welcomeSeen: hasSeenWelcome(activeOwner ?? null) });
+  const [entry, setEntry] = useState<'home' | 'demo' | null>(() => (activeTab === 'dashboard' && newVisitor ? (OPEN_DEMO ? 'demo' : 'home') : null));
+  const entryOn = entry !== null && activeTab === 'dashboard' && newVisitor;
+  useEffect(() => { if (entry !== null && !entryOn) setEntry(null); }, [entry, entryOn]);
   const league = useLeague({ enabled: signedIn, owner: activeOwner, synced: account.status === 'synced', pageOpen: activeTab === 'league', coat: socIdentity(profile).coat });
   const leagueChip = chipLabel(league.state);
   const leagueShell = { label: sidebarLabel(league.state), chip: leagueChip.text, chipShort: leagueChip.short, chipAria: leagueChip.aria };
@@ -596,7 +615,16 @@ export const App: React.FC = () => {
           onUseGuest={() => void account.signOut()}
         />
 
-        {phonePageTab ? (
+        {entryOn ? (
+          <FirstVisit
+            view={entry === 'demo' ? 'demo' : 'home'}
+            onDemo={() => setEntry('demo')}
+            onBack={() => setEntry('home')}
+            onGoal={() => setEntry(null)}
+            onCapture={() => { setEntry(null); openNewMistake(); }}
+            onSignIn={() => { if (account.available) void account.signInGoogle(); else { setEntry(null); setIsSettingsModalOpen(true); } }}
+          />
+        ) : phonePageTab ? (
           <div className="ph-page" key={activeTab === 'mistakes' || activeTab === 'resources' || activeTab === 'history' || activeTab === 'analytics' ? `${activeTab}:${activeOwner ?? 'guest'}` : activeTab}>
             {activeTab === 'dashboard' && (
               <TodayPhone
@@ -796,13 +824,19 @@ export const App: React.FC = () => {
         onSignIn={() => { setAISignInOpen(false); void account.signInGoogle(); }} />}
 
       {wordReview && <WordReviewSession words={wordReview} onRate={handleRateWord} onClose={() => setWordReview(null)}
+        onNextTask={task => { setWordReview(null); startTodayTask(task); }}
+        onGoToday={activeTab === 'dashboard' ? () => setWordReview(null) : undefined}
         onNeedInfo={apiAvailable ? handleNeedWordInfo : undefined}
         onDone={count => { setVocabLog(upsertVocabLog(today, count)); setProfile(recordDailyActivity(profile, today)); }} />}
 
       {reviewCards && (
         isPhone ? <ReviewModal cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake}
-          onReload={id => loadMistakes().find(m => m.id === id && canReview(m))} />
-          : <ReviewSession cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake} />
+          onReload={id => loadMistakes().find(m => m.id === id && canReview(m))}
+          onNextTask={task => { setReviewCards(null); startTodayTask(task); }}
+          onGoToday={activeTab === 'dashboard' ? () => setReviewCards(null) : undefined} />
+          : <ReviewSession cards={reviewCards} onClose={() => setReviewCards(null)} onGrade={handleGradeMistake}
+            onNextTask={task => { setReviewCards(null); startTodayTask(task); }}
+            onGoToday={activeTab === 'dashboard' ? () => setReviewCards(null) : undefined} />
       )}
 
       <SettingsModal

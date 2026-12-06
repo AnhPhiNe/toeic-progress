@@ -17,7 +17,7 @@
 .ta-go { display: block; width: 100%; margin-top: 12px; border: 0; border-radius: 99px; padding: 12px 0; text-align: center; font-weight: 900; font-size: 15.5px;
   color: #5a3d00; background: linear-gradient(90deg, #ffcf4a, #f5b400); box-shadow: 0 4px 0 #d99a00; }
 .ta-go:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #d99a00; }
-.ta-go.is-green { color: #fff; background: linear-gradient(90deg, #4cc062, #2f9e4a); box-shadow: 0 4px 0 #2a8a40; }
+.ta-go.is-green { color: var(--rd-green-soft-ink); background: var(--rd-green-soft-bg); box-shadow: 0 4px 0 var(--rd-green-soft-lip); }
 .ta-go:disabled { background: #eceee9; color: #a3aba5; box-shadow: 0 4px 0 #dcdfd9; cursor: default; }
 .ta-go.is-done { margin-bottom: 0; background: #e7f6ea; color: var(--rd-green-d); box-shadow: 0 4px 0 #cfeed5; }
 .ta-quota { margin: 8px 0 0; text-align: center; font-weight: 800; font-size: 12px; color: var(--rd-mut); }

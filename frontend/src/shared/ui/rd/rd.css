@@ -14,6 +14,14 @@
   --rd-blue: #1c8fe3;   --rd-blue-d: #136fb3;   --rd-blue-l: #e6f3fd;   /* Thành tích */
   --rd-fire: #e2701a;   --rd-fire-l: #fff1e3;
 
+  /* Buttons and badges that carry TEXT: primary = darker pink + white text,
+     everything else = soft (pale bg, dark same-hue text, soft lip). Base colours above stay for dots/bars/art. */
+  --rd-pink-btn: #d23a62; --rd-pink-btn-d: #a02848;
+  --rd-green-soft-bg: #e7f6ea;  --rd-green-soft-ink: #1f6b32;  --rd-green-soft-lip: #a6d9b0;
+  --rd-blue-soft-bg: #e6f3fd;   --rd-blue-soft-ink: #0f5a94;   --rd-blue-soft-lip: #a9d3f3;
+  --rd-violet-soft-bg: #f1ecff; --rd-violet-soft-ink: #5a3cb8; --rd-violet-soft-lip: #c9b9f5;
+  --rd-fire-soft-bg: #fff1e3;   --rd-fire-soft-ink: #9a4a0b;   --rd-fire-soft-lip: #f3c79c;
+
   --rd-font: 'Nunito', system-ui, -apple-system, sans-serif;
 }
 
@@ -25,18 +33,18 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border: 0; border-radius: 16px; padding: 12px 18px; cursor: pointer; user-select: none;
   font-family: var(--rd-font); font-weight: 900; font-size: 16px; line-height: 1.1;
-  background: var(--rd-btn, var(--rd-green)); color: #fff;
-  box-shadow: 0 5px 0 var(--rd-btn-d, var(--rd-green-d));
+  background: var(--rd-btn, var(--rd-green-soft-bg)); color: var(--rd-btn-ink, var(--rd-green-soft-ink));
+  box-shadow: 0 5px 0 var(--rd-btn-d, var(--rd-green-soft-lip));
   transition: transform .08s, box-shadow .08s, filter .15s;
 }
 .rd-btn:hover { filter: brightness(1.05); }
-.rd-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--rd-btn-d, var(--rd-green-d)); }
+.rd-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--rd-btn-d, var(--rd-green-soft-lip)); }
 .rd-btn:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 3px; }
-.rd-btn--white { --rd-btn: #fff; --rd-btn-d: var(--rd-line); color: var(--rd-ink); }
-.rd-btn--gold { --rd-btn: var(--rd-gold); --rd-btn-d: var(--rd-gold-d); color: var(--rd-ink); }
-.rd-btn--violet { --rd-btn: var(--rd-violet); --rd-btn-d: var(--rd-violet-d); }
-.rd-btn--pink { --rd-btn: var(--rd-pink); --rd-btn-d: var(--rd-pink-d); }
-.rd-btn--blue { --rd-btn: var(--rd-blue); --rd-btn-d: var(--rd-blue-d); }
+.rd-btn--white { --rd-btn-ink: var(--rd-ink); --rd-btn: #fff; --rd-btn-d: var(--rd-line); color: var(--rd-ink); }
+.rd-btn--gold { --rd-btn-ink: var(--rd-ink); --rd-btn: var(--rd-gold); --rd-btn-d: var(--rd-gold-d); color: var(--rd-ink); }
+.rd-btn--violet { --rd-btn: var(--rd-violet-soft-bg); --rd-btn-d: var(--rd-violet-soft-lip); --rd-btn-ink: var(--rd-violet-soft-ink); }
+.rd-btn--pink { --rd-btn: var(--rd-pink-btn); --rd-btn-d: var(--rd-pink-btn-d); --rd-btn-ink: #fff; }
+.rd-btn--blue { --rd-btn: var(--rd-blue-soft-bg); --rd-btn-d: var(--rd-blue-soft-lip); --rd-btn-ink: var(--rd-blue-soft-ink); }
 
 /* Soft card: white, no ink outline, faint lip. */
 .rd-card { background: #fff; border-radius: 22px; box-shadow: 0 4px 0 var(--rd-line); border: 2px solid var(--rd-line); }

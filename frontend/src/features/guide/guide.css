@@ -47,7 +47,7 @@
 .gd-task.is-open { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gd-c) 35%, #fff), 0 4px 0 color-mix(in srgb, var(--gd-c) 35%, #fff); }
 .gd-task-h { width: 100%; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 0; background: none; text-align: left; font-family: var(--rd-font); color: var(--rd-ink); cursor: pointer; }
 .gd-n { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 19px; background: var(--gd-c); box-shadow: 0 3px 0 rgba(0,0,0,.12); }
-.gd-n.is-done { background: var(--rd-green); }
+.gd-n.is-done { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); }
 .gd-task-t { flex: 1; min-width: 0; }
 .gd-task-t b { display: block; font-weight: 900; font-size: 16px; }
 .gd-task-t small { display: block; font-weight: 700; font-size: 13px; color: var(--rd-mut); }

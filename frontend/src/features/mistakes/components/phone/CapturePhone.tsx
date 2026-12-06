@@ -27,6 +27,7 @@ import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { AiCostLine } from '@/features/mistakes/components/AiCostLine';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import { PhoneSheet } from '@/app/components/phone';
+import { InAppBrowserSheet, useInAppBrowserSheet } from '@/shared/components/InAppBrowserSheet';
 import '@/features/mistakes/components/capture-rd.css';
 import './phone-notebook.css';
 
@@ -63,6 +64,7 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
   const [owner] = useState(getActiveAccountId);
   const controls = useRef<CapturePartControls | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [inApp, closeInApp] = useInAppBrowserSheet();
   const close = useCallback(() => { if (editingId) { setEditingId(null); return; } closeCapture(); onClose(); }, [editingId, onClose]);
   const ref = useModalA11y(true, close);
 
@@ -357,7 +359,9 @@ export function CapturePhone({ sessions, mistakes, sourceSuggestions, initialTes
         </PhoneSheet>
       )}
 
-      {tips && (
+      {inApp && <InAppBrowserSheet onClose={closeInApp} onStay={() => { closeInApp(); closeCapture(); onManual(); }} />}
+
+      {tips && !inApp && (
         <PhoneSheet title="Chụp sao cho Sóc đọc rõ" hideTitle onClose={() => { markTipsSeen(); setTips(false); }}>
           <div className="pc-tiphd"><Soc state="idle" size={54} /><div><b>Chụp sao cho Sóc đọc rõ</b><small>Chỉ hiện lần đầu · xem lại ở nút i</small></div></div>
           <ShotDoDont compact />

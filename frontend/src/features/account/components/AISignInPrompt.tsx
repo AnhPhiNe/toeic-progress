@@ -18,7 +18,7 @@ export function AISignInPrompt({ onSignIn, onClose }: { onSignIn: () => void; on
           Một lần đăng nhập Google, AI sẽ đọc ảnh kết quả và giải thích câu sai giúp bạn. Dữ liệu trên máy này vẫn được giữ.
         </p>
         <button type="button" onClick={onSignIn}
-          className="mt-5 block w-full cursor-pointer rounded-[18px] bg-[#46b35a] px-4 py-3.5 text-[15.5px] font-black text-white shadow-[0_5px_0_#2f8a42] transition hover:brightness-105 active:translate-y-0.5 active:shadow-[0_3px_0_#2f8a42]">
+          className="mt-5 block w-full cursor-pointer rounded-[18px] bg-[var(--rd-green-soft-bg)] px-4 py-3.5 text-[15.5px] font-black text-[var(--rd-green-soft-ink)] shadow-[0_5px_0_var(--rd-green-soft-lip)] transition hover:brightness-105 active:translate-y-0.5 active:shadow-[0_3px_0_var(--rd-green-soft-lip)]">
           Đăng nhập Google
         </button>
         <button type="button" onClick={onClose}

@@ -1,0 +1,12 @@
+/* Review finish screens (design/previews/ux-ai-2026-12-06 mockup C): two tiles, one warm line, one main button. */
+.rdn-tiles { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.rdn-tile { display: grid; gap: 2px; justify-items: center; padding: 14px 8px 12px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 2px #f1efe9; }
+.rdn-tile b { font-weight: 900; font-size: 30px; line-height: 1.1; }
+.rdn-tile span { font-weight: 800; font-size: 12.5px; line-height: 1.25; color: var(--rd-mut); text-align: center; }
+.rdn-tile.is-streak b { color: var(--rd-fire); }
+.rdn-tile.is-due b { color: var(--rd-violet-d); }
+.rd .rdn-line { align-self: stretch; margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--rd-gold-l); color: var(--rd-ink); font-weight: 800; font-size: 14.5px; text-align: center; }
+.rdn-acts { align-self: stretch; display: grid; gap: 4px; justify-items: stretch; }
+.rdn-acts .rd-btn { width: 100%; min-height: 54px; border-radius: 18px; font-size: 16.5px; }
+.rdn-link { border: 0; background: none; padding: 10px 12px; font: 900 14.5px var(--rd-font); color: var(--rd-blue-d); cursor: pointer; }
+.pr-bot.is-done { display: block; }

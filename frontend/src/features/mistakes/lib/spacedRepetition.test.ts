@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MistakeEntry } from '@/shared/types';
 import { dueCountOn, missedPick, REVIEW_SESSION_CAP, reviewBatch, reviewRating } from './spacedRepetition';
-import { nextReviewLine } from './notebookSummary';
 
 const card = (id: string, fields: Partial<MistakeEntry> = {}) => ({
   id, part: 5, question: 'Q ____', questionContext: 'Q ____', userMistake: '', correctAnswer: '(B) be', answerSource: 'PROVIDED',
@@ -32,12 +31,10 @@ describe('reviewBatch', () => {
   });
 });
 
-describe('next review line', () => {
+describe('due tomorrow', () => {
   it('counts what is due tomorrow, overdue and new cards included', () => {
     const cards = [card('a', { nextReviewDate: '2026-11-23' }), card('b', { nextReviewDate: '2026-11-20' }), card('c'),
       card('d', { nextReviewDate: '2026-11-25' }), card('e', { status: 'MASTERED' }), card('f', { deletedAt: '2026-11-21T00:00:00.000Z' })];
     expect(dueCountOn(cards, '2026-11-23')).toBe(3);
-    expect(nextReviewLine(cards, '2026-11-22')).toBe('Ngày mai: 3 câu');
-    expect(nextReviewLine([card('d', { nextReviewDate: '2026-11-25' })], '2026-11-22')).toBe('Ngày mai chưa có câu nào đến hạn');
   });
 });

@@ -31,9 +31,9 @@
 .ssb-info-t { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 12.5px; line-height: 1.45; color: #3c4a40; }
 .ssb-info-t b { font-weight: 900; color: #233028; }
 .ssb-info-acts { display: flex; align-items: center; gap: 10px; }
-.ssb-go { border: 0; border-radius: 12px; padding: 6px 13px; background: var(--rd-pink, #ff7a9c); color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer; box-shadow: 0 3px 0 #d64570; }
+.ssb-go { border: 0; border-radius: 12px; padding: 6px 13px; background: var(--rd-pink-btn); color: #fff; font-weight: 900; font-size: 12.5px; cursor: pointer; box-shadow: 0 3px 0 var(--rd-pink-btn-d); }
 .ssb-go:hover:not(:disabled) { filter: brightness(1.04); }
-.ssb-go:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #d64570; }
+.ssb-go:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--rd-pink-btn-d); }
 .ssb-go:disabled { opacity: .45; cursor: default; }
 
 .ssb-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 12px; background: #f5f6f5; padding: 6px 10px; font-weight: 700; font-size: 12px; color: #5c675f; }

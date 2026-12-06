@@ -10,9 +10,9 @@
 .cfm-btn:hover { filter: brightness(1.03); }
 .cfm-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-line, #e6e9e6); }
 .cfm-btn:focus-visible { outline: 3px solid var(--rd-blue, #1c8fe3); outline-offset: 3px; }
-.cfm-btn--ok { background: var(--rd-green, #46b35a); color: #fff; box-shadow: 0 4px 0 var(--rd-green-d, #2f8a42); }
-.cfm-btn--ok:active { box-shadow: 0 1px 0 var(--rd-green-d, #2f8a42); }
-.cfm-btn--danger { background: var(--rd-pink, #ff7a9c); color: #fff; box-shadow: 0 4px 0 var(--rd-pink-d, #d6416a); }
-.cfm-btn--danger:active { box-shadow: 0 1px 0 var(--rd-pink-d, #d6416a); }
+.cfm-btn--ok { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); box-shadow: 0 4px 0 var(--rd-green-soft-lip); }
+.cfm-btn--ok:active { box-shadow: 0 1px 0 var(--rd-green-soft-lip); }
+.cfm-btn--danger { background: var(--rd-pink-btn); color: #fff; box-shadow: 0 4px 0 var(--rd-pink-btn-d); }
+.cfm-btn--danger:active { box-shadow: 0 1px 0 var(--rd-pink-btn-d); }
 @media (min-width: 480px) { .cfm-actions { grid-template-columns: 1fr 1fr; } .cfm-actions .cfm-btn:first-child { order: 2; } }
 @media (prefers-reduced-motion: reduce) { .cfm-btn { transition: none; } }

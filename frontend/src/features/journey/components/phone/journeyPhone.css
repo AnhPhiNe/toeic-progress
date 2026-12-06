@@ -24,7 +24,7 @@
 .jp-sign::after { content: ''; display: block; width: 3px; height: 12px; background: #8a5527; margin: 0 auto; }
 .jp-sign::before { content: ''; position: absolute; left: 50%; top: -8px; bottom: -14px; width: var(--hit, 44px); transform: translateX(-50%); }
 .jp-sign.is-now b { background: #ffc83d; color: #5a3d00; box-shadow: 0 2px 0 #d99a00, 0 0 0 3px #fff; font-size: 14px; }
-.jp-sign.is-sel b { background: #1c8fe3; box-shadow: 0 2px 0 #12609c, 0 0 0 3px #fff; }
+.jp-sign.is-sel b { background: var(--rd-blue-soft-bg); color: var(--rd-blue-soft-ink); box-shadow: 0 2px 0 var(--rd-blue-soft-lip), 0 0 0 3px #fff; }
 .jp-sign.is-out b { background: #fff; color: #8a948c; box-shadow: 0 0 0 2px #cfd6d1; }
 .jp-sign.is-ghost { cursor: default; }
 .jp-sign.is-ghost b { background: rgba(255,255,255,.8); color: #8a7aa0; box-shadow: 0 0 0 2px #b9b2d8; font-size: 12.5px; }

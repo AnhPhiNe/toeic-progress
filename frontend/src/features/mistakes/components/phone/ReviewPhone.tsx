@@ -7,12 +7,11 @@ import { triggerHaptic } from '@/shared/lib/haptics';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { resolveQuizOptions } from '@/features/mistakes/lib/quizOptions';
 import { readQuestion } from '@/features/mistakes/lib/questionText';
-import { nextReviewLine } from '@/features/mistakes/lib/notebookSummary';
 import { missedPick, reviewRating, type ReviewAnswer, type ReviewRating } from '@/features/mistakes/lib/spacedRepetition';
 import { getUserChoice } from '@/features/mistakes/lib/userChoice';
 import { isNumberLabel } from '@/features/mistakes/lib/questionSnippet';
 import { groupLabel, groupNumbers, reviewFocus, splitFocus } from '@/features/mistakes/lib/passageFocus';
-import { getTodayDateString, loadMistakes } from '@/shared/data/storage';
+import { loadMistakes } from '@/shared/data/storage';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { PhoneSheet } from '@/app/components/phone';
 import { EvidencePassage, passageGroups } from '../CardParts';
@@ -20,9 +19,10 @@ import { isMultiPassage } from '../PassageText';
 import { cardEvidences, markPassage } from '@/features/mistakes/lib/cardDetail';
 import { parsePassage } from '@/features/mistakes/lib/passageText';
 import { categoryChip, PART_COLORS } from './partStyle';
+import { ReviewDoneActions, ReviewDoneData, ReviewDoneStats, type ReviewDoneNav } from '../ReviewDone';
 import './phone-notebook.css';
 
-interface Props {
+interface Props extends ReviewDoneNav {
   cards: MistakeEntry[];
   onClose: () => void;
   onGrade: (snapshot: MistakeEntry, answer: ReviewAnswer) => { before: MistakeEntry; after: MistakeEntry; undo?: () => void };
@@ -41,7 +41,7 @@ interface LastGrade {
  * Reviewing due mistakes on phones (design/previews/mock-phone-notebook.html): one question full screen, four big options,
  * Sóc's explanation, then "Vẫn chưa chắc" or "Hiểu rồi" with the grading of the computer ReviewSession.
  */
-export function ReviewPhone({ cards, onClose, onGrade }: Props) {
+export function ReviewPhone({ cards, onClose, onGrade, onNextTask, onGoToday }: Props) {
   const ref = useModalA11y(true, onClose);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -125,17 +125,24 @@ export function ReviewPhone({ cards, onClose, onGrade }: Props) {
   if (done) {
     return createPortal(
       <div ref={ref} className="rd pr" role="dialog" aria-modal="true" aria-label="Ôn xong" tabIndex={-1}>
-        <div className="pr-done">
-          <Soc state="cheerC" size={150} />
-          <h2>Xong {cards.length} câu!</h2>
-          <p>Hiểu rồi <b>{tally.got}</b> · Ôn lại ngày mai <b>{tally.again}</b>. Hôm nay đã tính vào chuỗi ngày.</p>
-          <p className="pr-next">{nextReviewLine(loadMistakes(), getTodayDateString())}</p>
-          {error && <p role="alert" className="pr-err">{error}</p>}
-        </div>
-        <div className="pr-bot">
-          {lastGrade && <button type="button" className="pr-btn pr-btn--white" onClick={undoLast}>Hoàn tác</button>}
-          <button type="button" className="pr-btn pr-btn--go" onClick={onClose}>Về Sổ tay</button>
-        </div>
+        <ReviewDoneData session={{ cards: cards.length, exclude: 'REVIEW_MISTAKES' }}>
+          {summary => (
+            <>
+              <div className="pr-done">
+                <Soc state="cheerC" size={150} />
+                <h2>{summary.title}</h2>
+                <p>{tally.got > 0 && <>Hiểu rồi <b>{tally.got}</b></>}{tally.got > 0 && tally.again > 0 && ' · '}{tally.again > 0 && <>Chưa chắc <b>{tally.again}</b></>}</p>
+                <ReviewDoneStats summary={summary} />
+                {error && <p role="alert" className="pr-err">{error}</p>}
+              </div>
+              <div className="pr-bot is-done">
+                <ReviewDoneActions summary={summary} nav={{ onNextTask, onGoToday }} backLabel="Về Sổ tay" onBack={onClose}>
+                  {lastGrade && <button type="button" className="rdn-link" onClick={undoLast}>Hoàn tác</button>}
+                </ReviewDoneActions>
+              </div>
+            </>
+          )}
+        </ReviewDoneData>
       </div>, document.body);
   }
 

@@ -90,7 +90,7 @@ for (const width of [1280, 375]) test(`review completion reports actual results 
   const done = page.getByRole('dialog', { name: 'Ôn xong', exact: true });
   await expect(done).toContainText('Xong 2 câu!');
   await expect(done).toContainText('Hiểu rồi 1');
-  await expect(done).toContainText('Ôn lại ngày mai 1');
+  await expect(done).toContainText('Chưa chắc 1');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath(`review-completion-${width}.png`), fullPage: true });
   await done.getByRole('button', { name: 'Về Sổ tay', exact: true }).click();

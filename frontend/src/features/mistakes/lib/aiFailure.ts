@@ -24,3 +24,10 @@ export function aiFailureKind(reason: unknown): AIFailureKind {
 
 /** "Thử lại" makes sense only when waiting or reconnecting can fix it. */
 export const canRetry = (kind: AIFailureKind) => kind === 'busy' || kind === 'network' || kind === 'server' || kind === 'other';
+
+/** The account's own monthly uses ran out (not the shared daily cap, not a short wait): the "hết lượt" screens apply. */
+export const isMonthQuota = (kind: AIFailureKind, message: string, retryAfter?: number) =>
+  kind === 'quota' && !retryAfter && /trong tháng/.test(message);
+
+export const isMonthQuotaError = (reason: unknown) =>
+  aiFailureKind(reason) === 'quota' && isMonthQuota('quota', reason instanceof Error ? reason.message : '', reason instanceof ApiRequestError ? reason.retryAfter : undefined);

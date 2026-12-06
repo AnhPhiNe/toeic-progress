@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { WordInfo } from '@/shared/types';
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
@@ -6,6 +6,7 @@ import { hasSeenTip, markTipSeen, tipsDisabled } from '@/features/guide/lib/guid
 import { Soc } from '@/shared/ui/soc/Soc';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import { nextIntervalDays, type ReviewWord } from '@/features/mistakes/lib/vocabReview';
+import { ReviewDoneActions, ReviewDoneData, ReviewDoneStats, type ReviewDoneNav } from './ReviewDone';
 import './word-review.css';
 
 /** Reads the word aloud with the browser's own English voice; nothing is sent anywhere. */
@@ -49,7 +50,7 @@ function MoreBlock({ info, word }: { info: WordInfo; word: string }) {
   );
 }
 
-export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }: {
+export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo, onNextTask, onGoToday }: ReviewDoneNav & {
   words: ReviewWord[]; onRate: (key: string, remembered: boolean) => void;
   /** Writes and stores the word's "Xem thêm" when it has none yet; null when it cannot (no account, no AI). */
   onNeedInfo?: (word: ReviewWord) => Promise<WordInfo | null>;
@@ -59,7 +60,6 @@ export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }
   const [queue, setQueue] = useState(words);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [remembered, setRemembered] = useState(0);
   const [forgotten, setForgotten] = useState<Set<string>>(new Set());
   const ref = useModalA11y(true, onClose);
   const phone = useMediaQuery(PHONE_QUERY);
@@ -86,8 +86,7 @@ export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }
   const answer = (ok: boolean) => {
     if (!current) return;
     onRate(current.key, ok);
-    if (ok) setRemembered(value => value + 1);
-    else if (!forgotten.has(current.key)) {
+    if (!ok && !forgotten.has(current.key)) {
       // A forgotten word comes back once at the end of this sitting.
       setForgotten(prev => new Set(prev).add(current.key));
       setQueue(prev => [...prev, { ...current, stage: 0 }]);
@@ -107,7 +106,6 @@ export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const summary = useMemo(() => ({ remembered, again: forgotten.size }), [remembered, forgotten]);
   const reported = useRef(false);
   useEffect(() => {
     if (done && !reported.current) { reported.current = true; onDone?.(total); }
@@ -129,9 +127,15 @@ export function WordReviewSession({ words, onRate, onDone, onClose, onNeedInfo }
         {done ? (
           <div className="wr-done">
             <Soc state="yay" size={130} />
-            <h3>Xong {total} từ!</h3>
-            <p>Nhớ {summary.remembered} lượt{summary.again ? ` · ${summary.again} từ đã được ôn lại ngay trong buổi` : ''}.</p>
-            <div className="wr-foot"><button type="button" className="rd-btn" onClick={onClose}>Xong</button></div>
+            <ReviewDoneData session={{ words: total, exclude: 'REVIEW_WORDS' }}>
+              {result => (
+                <>
+                  <h3>{result.title}</h3>
+                  <ReviewDoneStats summary={result} />
+                  <div className="wr-foot"><ReviewDoneActions summary={result} nav={{ onNextTask, onGoToday }} backLabel="Xong" onBack={onClose} /></div>
+                </>
+              )}
+            </ReviewDoneData>
           </div>
         ) : (
           <>

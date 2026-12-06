@@ -1,0 +1,10 @@
+.iab { padding: 4px 4px calc(10px + env(safe-area-inset-bottom)); }
+.iab-head { display: flex; align-items: center; gap: 12px; }
+.iab-head h2 { margin: 0; font-weight: 900; font-size: 20px; line-height: 1.25; color: var(--rd-ink); letter-spacing: -.2px; }
+.iab-why { margin: 10px 2px 0; font-weight: 700; font-size: 14px; line-height: 1.45; color: var(--rd-mut); }
+.iab-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.iab-steps li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px #f1efe9; font-weight: 800; font-size: 15px; color: var(--rd-ink); }
+.iab-steps em { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--rd-blue-l); color: var(--rd-blue-d); font-style: normal; font-weight: 900; font-size: 14px; }
+.iab-copy { width: 100%; height: 54px; margin-top: 16px; border-radius: 18px; font-size: 16.5px; }
+.iab-note { margin: 8px 0 0; text-align: center; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
+.iab-stay { display: block; margin: 8px auto 0; border: 0; background: none; padding: 10px 12px; font: 900 14.5px var(--rd-font); color: var(--rd-blue-d); cursor: pointer; }

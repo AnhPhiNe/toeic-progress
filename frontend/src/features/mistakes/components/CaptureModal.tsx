@@ -27,6 +27,7 @@ import { readingView, useElapsedSeconds } from '@/features/mistakes/lib/readingS
 import { ReviewList } from '@/features/mistakes/components/CaptureReview';
 import { TestSelect } from '@/features/mistakes/components/TestSelect';
 import { AiCostLine } from '@/features/mistakes/components/AiCostLine';
+import { InAppBrowserSheet, useInAppBrowserSheet } from '@/shared/components/InAppBrowserSheet';
 import './capture-rd.css';
 import '@/features/mistakes/components/wrong-detail/capture-calm.css';
 
@@ -57,6 +58,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const [clarity, setClarity] = useState<Record<string, ClarityResult | null>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pastedTextPrompt, setPastedTextPrompt] = useState('');
+  const [inApp, closeInApp] = useInAppBrowserSheet();
   const measured = useRef(new Set<string>());
   const alive = useRef(true);
   const [owner] = useState(getActiveAccountId);
@@ -404,6 +406,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
             }}
           />
         )}
+        {inApp && <InAppBrowserSheet onClose={closeInApp} onStay={() => { closeInApp(); closeCapture(); onManual(); }} />}
       </div>
     </div>
   );

@@ -46,7 +46,7 @@
 .rd-side__it.is-soon:hover { background: none; }
 .rd-side__it.is-soon:hover .rd-side__ic { transform: none; }
 .rd-side__ic { width: var(--sd-ic); height: var(--sd-ic); border-radius: calc(var(--sd-ic) * .325); padding: calc(var(--sd-ic) * .2); flex: none; transition: transform .15s; }
-.rd-side__it em { margin-left: auto; font-style: normal; font-weight: 900; font-size: 12px; background: var(--rd-pink); color: #fff; border-radius: 99px; padding: 1px 8px; }
+.rd-side__it em { margin-left: auto; font-style: normal; font-weight: 900; font-size: 12px; background: var(--rd-pink-btn); color: #fff; border-radius: 99px; padding: 1px 8px; }
 
 .rd-side__cta { margin: clamp(8px, calc(8px + var(--sd-k) * .04), 16px) 4px 0; width: calc(100% - 8px); padding: clamp(8px, calc(8px + var(--sd-k) * .025), 13px); }
 

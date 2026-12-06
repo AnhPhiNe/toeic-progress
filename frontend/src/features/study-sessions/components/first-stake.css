@@ -22,8 +22,8 @@
 .fsk.is-card .fsk-kick { color: #636e67; }
 .fsk.is-card h3 { color: #2f9e4a; }
 .fsk.is-card p { color: #636e67; }
-.fsk.is-card .fsk-go { background: linear-gradient(180deg, #4cc062, #2f9e4a); color: #fff; box-shadow: 0 5px 0 #2a8a40; }
-.fsk.is-card .fsk-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a8a40; }
+.fsk.is-card .fsk-go { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); box-shadow: 0 5px 0 var(--rd-green-soft-lip); }
+.fsk.is-card .fsk-go:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--rd-green-soft-lip); }
 
 /* Desktop: sits on the coloured left panel. */
 .fsk.is-panel { color: #fff; }
