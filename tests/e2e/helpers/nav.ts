@@ -25,8 +25,10 @@ export async function openRecordSheet(page: Page, kind: RecordKind) {
 
 /** Opens the score logger (full test) from wherever the app is. */
 export async function openScoreLogger(page: Page) {
-  if (await isPhoneLayout(page)) { await openRecordSheet(page, 'score'); return; }
-  await page.getByRole('button', { name: 'Ghi điểm', exact: true }).first().click();
+  if (await isPhoneLayout(page)) await openRecordSheet(page, 'score');
+  else await page.getByRole('button', { name: 'Ghi điểm', exact: true }).first().click();
+  // The score form loads on demand: callers read the form right after this, so wait until it is on screen.
+  await page.getByRole('dialog', { name: /^(Ghi điểm|Sửa kết quả)$/ }).or(page.locator('[role="dialog"].pl-dialog')).first().waitFor();
 }
 
 /** Loads a page by its route and waits for the app shell. Routes: / (Hôm nay), /lich-su (Hành trình), /luyen-toc-do (Luyện tập), /so-tay, /thanh-tich, /quy-doi, /tu-vung, /ke-hoach. */

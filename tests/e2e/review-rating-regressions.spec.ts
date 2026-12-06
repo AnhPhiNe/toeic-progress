@@ -15,7 +15,9 @@ async function openReview(page: Page) {
   });
   await page.reload();
   await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
-  return page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
+  const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
+  await expect(review).toBeVisible(); // the review loads on demand
+  return review;
 }
 
 // Two self-check buttons after a right pick: "Vẫn chưa chắc" is AGAIN, "Hiểu rồi" GOOD. A wrong quiz option always

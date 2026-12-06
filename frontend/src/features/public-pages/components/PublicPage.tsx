@@ -10,17 +10,8 @@ import { AuthorPage } from './AuthorPage';
 import { MeadowStrip } from './PublicScenes';
 import './public.css';
 
-export type PublicPageKind = 'about' | 'privacy' | 'terms' | 'convert' | 'author';
-
-export function publicPageFromPath(path: string): PublicPageKind | null {
-  const normalized = path.replace(/\/+$/, '') || '/';
-  if (normalized === '/gioi-thieu') return 'about';
-  if (normalized === '/chinh-sach-quyen-rieng-tu') return 'privacy';
-  if (normalized === '/dieu-khoan') return 'terms';
-  if (normalized === '/quy-doi-diem') return 'convert';
-  if (normalized === '/tac-gia') return 'author';
-  return null;
-}
+import type { PublicPageKind } from './publicRoute';
+export { publicPageFromPath, type PublicPageKind } from './publicRoute';
 
 const PUBLIC_SHELL: PhoneShellValue = {
   soc: { progress: levelProgress(0), worn: [] },

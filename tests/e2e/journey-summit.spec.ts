@@ -108,6 +108,6 @@ test('Tiến bộ without trap cards explains what to do', async ({ page }) => {
   });
   await page.reload();
   await page.getByRole('tab', { name: 'Tiến bộ' }).click();
-  await expect(page.getByText(/chụp câu sai Part 5–6 để Sóc biết bạn hay mắc bẫy nào/)).toBeVisible();
+  await expect(page.getByText(/chụp câu sai Part 5–6, Sóc sẽ biết bạn hay mắc bẫy nào/)).toBeVisible();
   await expect(page.getByText('Chưa có câu sai Part 5–6 nào được Sóc giải thích.', { exact: false })).toBeVisible();
 });

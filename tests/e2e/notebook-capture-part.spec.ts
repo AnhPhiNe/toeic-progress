@@ -115,6 +115,8 @@ test('desktop Sổ tay supports zero-click Ctrl+V image entry and text-paste red
   await mockWrongDetailAI(page);
   await seedTests(page, [{ id: 's1', name: TEST, wrong: WRONG }]);
   await page.goto('/so-tay');
+  // Sổ tay loads on demand; a real paste comes after the page is on screen.
+  await expect(page.getByRole('heading', { name: 'Sổ tay', level: 1 })).toBeVisible();
 
   // 1. Pasting an image anywhere on Desktop Sổ tay opens CaptureModal with the image already staged.
   await page.evaluate(() => {

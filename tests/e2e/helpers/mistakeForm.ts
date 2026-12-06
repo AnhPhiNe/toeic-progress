@@ -35,6 +35,8 @@ export const noteModal = (page: Page) => page.locator('[role="dialog"][aria-labe
 export async function openManualForm(page: Page) {
   if (await isPhoneLayout(page)) {
     const direct = page.getByRole('button', { name: /Tự gõ một câu$/i }).first();
+    // Let the lazily loaded page settle before deciding which way in it offers.
+    await page.waitForLoadState('networkidle').catch(() => undefined);
     if (await direct.isVisible()) {
       await direct.click();
     } else {
@@ -44,6 +46,9 @@ export async function openManualForm(page: Page) {
     }
   } else {
     const direct = page.getByRole('button', { name: /Tự gõ một câu$/i }).first();
+    // The Sổ tay page loads on demand: wait for either entry point instead of testing the first paint.
+    const menu = page.getByRole('button', { name: 'Thêm thao tác', exact: true });
+    await direct.or(menu).first().waitFor();
     if (await direct.isVisible()) {
       await direct.click();
     } else {
