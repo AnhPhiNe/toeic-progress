@@ -27,6 +27,7 @@ export function firstStepsDone(input: {
   const cards = input.mistakes.filter(m => !m.deletedAt);
   if (cards.length) done.add('capture');
   if (cards.some(m => (m.reviewCount ?? 0) > 0 || (m.wordReviews ?? []).some(w => (w.reviews ?? 0) > 0))) done.add('review');
-  if (input.journeyVisited) done.add('progress');
+  // Seeing progress needs something to see: a visit with no scored test yet does not count.
+  if (input.journeyVisited && done.has('score')) done.add('progress');
   return done;
 }

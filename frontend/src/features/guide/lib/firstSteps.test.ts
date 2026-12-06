@@ -18,6 +18,10 @@ describe('firstStepsDone', () => {
     expect([...done].sort()).toEqual(['capture', 'goal', 'progress', 'review', 'score']);
   });
 
+  it('does not tick "progress" for a visit before any scored test', () => {
+    expect([...firstStepsDone({ ...base, journeyVisited: true })]).toEqual([]);
+  });
+
   it('ignores deleted tests and cards, and practice sessions as a logged test', () => {
     const done = firstStepsDone({ ...base, sessions: [{ sessionType: 'FULL_TEST', totalScore: 700, deletedAt: 'x' }, { sessionType: 'PART_PRACTICE', totalScore: 5 }],
       mistakes: [{ deletedAt: 'x', reviewCount: 3 }] });

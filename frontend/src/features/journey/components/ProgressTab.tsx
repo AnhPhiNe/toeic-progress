@@ -46,7 +46,7 @@ export function ProgressTab({ sessions, mistakes, today, phone, onReviewCards, o
   const worryCards = head.worry ? head.worry.cards.filter(c => c.sessionId === tests[tests.length - 1]?.id) : [];
 
   let line: React.ReactNode;
-  if (!tests.length) line = <>Sau mỗi đề, chụp câu sai Part 5–6 để Sóc biết bạn hay mắc <b>bẫy</b> nào và theo dõi bẫy nào đã đỡ.</>;
+  if (!tests.length) line = <>Ghi điểm một đề rồi chụp câu sai Part 5–6, Sóc sẽ biết bạn hay mắc <b>bẫy</b> nào và theo dõi bẫy nào đã đỡ.</>;
   else if (tests.length < 2) line = <>Mới có 1 đề có câu sai Part 5–6. Thêm 1 đề nữa để Sóc so xem bẫy nào <b>đỡ hơn</b>.</>;
   else {
     const streak = head.worry ? risingStreak(head.worry.counts) : 0;
