@@ -289,3 +289,13 @@ def test_largest_twins_fit_a_full_card_without_counting_as_extra():
 def test_malformed_twins_are_rejected(twins):
     with pytest.raises(ValidationError):
         sync({**CARD, "twins": twins})
+
+
+def test_twins_effort_setting_raises_the_output_cap():
+    from types import SimpleNamespace
+
+    from app.services import twins as twins_mod
+    low = twins_mod._payload(SimpleNamespace(settings=SimpleNamespace(openai_model="m", openai_twins_effort="low")), "i", {}, "n", {}, 1600)
+    medium = twins_mod._payload(SimpleNamespace(settings=SimpleNamespace(openai_model="m", openai_twins_effort="medium")), "i", {}, "n", {}, 1600)
+    assert (low["reasoning"]["effort"], low["max_output_tokens"]) == ("low", 1600)
+    assert (medium["reasoning"]["effort"], medium["max_output_tokens"]) == ("medium", 4000)

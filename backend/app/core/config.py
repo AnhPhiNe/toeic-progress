@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr = Field(default=SecretStr(""), repr=False)
     openai_model: str = "gpt-6.1-terra"
     openai_reasoning_effort: Literal["low", "medium", "high"] = "medium"
+    # Similar questions ("câu sinh đôi"): same model as Part 5–6 explanations. Luna needs medium to write keys it can stand behind.
+    openai_twins_effort: Literal["low", "medium", "high"] = "low"
     openai_ocr_model: str = "gpt-6-luna"
     openai_ocr_effort: Literal["low", "medium", "high"] = "low"
     openai_paper_ocr_model: str = "gpt-6.1-terra"
