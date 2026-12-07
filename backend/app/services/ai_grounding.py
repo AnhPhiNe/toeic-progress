@@ -12,21 +12,34 @@ def pasted_source(value: str) -> str:
     return unescape(value).replace("**", "").replace("\ufeff", "")
 
 
+_QUOTES = str.maketrans({"“": '"', "”": '"', "„": '"', "″": '"',
+                         "‘": "'", "’": "'", "‚": "'", "′": "'"})
+
+
+def _loose(text: str) -> str:
+    """Copy noise the model may tidy without changing the wording: spacing around punctuation, quote style,
+    blank length ("_____" vs "______"). Words, numbers and punctuation themselves must still match."""
+    text = " ".join(text.translate(_QUOTES).split())
+    text = re.sub(r"\s+([.,;:!?)\]])", r"\1", text)
+    text = re.sub(r"([(\[])\s+", r"\1", text)
+    return re.sub(r"_{2,}", "___", text)
+
+
 def ground_pasted_draft(source: dict, draft: MistakeDraft, *, image_source: bool, persistent_images: bool) -> MistakeDraft:
     """Check extracted source spans after the single LLM call, without guessing their positions."""
-    fields = [" ".join(pasted_source(source.get(name, "")).split()) for name in ("rawText", "context")]
+    fields = [_loose(pasted_source(source.get(name, ""))) for name in ("rawText", "context")]
     question = " ".join((draft.question or "").split())
     picture = source["part"] == 1 and image_source
     if picture:
         if question != "Part 1 · Mô tả tranh":
             raise ValueError("AI changed the Part 1 source label")
-    elif not question or not any(question in field for field in fields):
+    elif not question or not any(_loose(question) in field for field in fields):
         raise ValueError("AI question is not a verbatim source span")
     expected = 3 if source["part"] == 2 else 4
     if len(draft.options) != expected or not all(option.startswith(f"({label}) ") for label, option in zip("ABCD"[:expected], draft.options, strict=True)):
         raise ValueError("AI omitted or relabeled source options")
     for option in draft.options:
-        content = " ".join(option[4:].split())
+        content = _loose(option[4:])
         if not content or not re.search(r"(?<!\w)" + re.escape(content) + r"(?!\w)", fields[0]):
             raise ValueError("AI option is not a verbatim pasted span")
         label = option[1]
@@ -35,7 +48,7 @@ def ground_pasted_draft(source: dict, draft: MistakeDraft, *, image_source: bool
             raise ValueError("AI changed a source option label")
     if not image_source and draft.context:
         for paragraph in re.split(r"\n\s*\n", draft.context.strip()):
-            if not any(" ".join(paragraph.split()) in field for field in fields):
+            if not any(_loose(paragraph) in field for field in fields):
                 raise ValueError("AI context is not a verbatim source span")
     # Reuse the established key/answer contract with the verified extraction.
     canonical = {"question": question, "context": draft.context or ""}
@@ -221,7 +234,9 @@ def ground_draft(text: str, draft: MistakeDraft, *, allow_ai_answer: bool = Fals
             return draft
     if draft.question == "":
         draft.correctAnswer, draft.answerSource = "", "MISSING"
-        draft.missingInformation = list(dict.fromkeys(draft.missingInformation))[:8]
+        draft.missingInformation = list(dict.fromkeys([
+            *draft.missingInformation, "Chưa thấy câu hỏi hoặc đoạn văn cần dùng. Dán thêm đoạn văn và câu hỏi rồi thử lại."
+        ]))[:8]
         return draft
     if source_options is None and has_multiple_questions(text):
         draft.correctAnswer, draft.answerSource = "", "MISSING"

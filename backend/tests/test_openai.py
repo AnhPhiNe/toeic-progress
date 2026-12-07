@@ -464,3 +464,24 @@ def test_part7_and_part1_explanations_route_to_part7_model_while_part5_stays_on_
     )
     body = json.loads(calls[0].content)
     assert body["model"] == "gpt-6.1-terra" and body["reasoning"] == {"effort": "medium"}
+
+
+def test_quotes_in_a_pinned_question_or_option_are_safe_literals_and_come_back_unchanged():
+    # OpenAI strict outputs refuse '"' inside schema literals (live 400 invalid_json_schema, 2026-12-08):
+    # Part 7 vocab questions and quoted options failed outright before this.
+    question = 'The word "cover" in paragraph 1, line 2, is closest in meaning to'
+    options = ["(A) hide", '(B) "pay for"', "(C) report", "(D) include"]
+    safe_question, safe_b = question.replace('"', "\u201d"), options[1].replace('"', "\u201d")
+    draft = {**DRAFT, "part": 7, "question": safe_question, "context": "", "options": options,
+             "correctAnswer": safe_b, "ownAnswer": safe_b, "answerSource": "AI_PROPOSED", "userChoice": "D",
+             "optionNotes": [{"label": label, "pos": "", "meaning": "Phương án " + label} for label in "ABCD"]}
+    response = completed(output=[{"type": "message", "role": "assistant", "status": "completed",
+                                 "content": [{"type": "output_text", "text": json.dumps(draft)}]}])
+    source = json.dumps({"question": question, "options": options, "part": 7, "context": "To all staff: the company will cover travel."})
+    result, calls = run_provider(lambda _request: httpx.Response(200, json=response), text=source,
+                                generate_kwargs={"source_options": options, "source_answer": "", "pin_question": True})
+    assert not isinstance(result, HTTPException), result
+    properties = json.loads(calls[0].content)["text"]["format"]["schema"]["properties"]
+    literals = [*properties["question"]["enum"], *properties["correctAnswer"]["enum"]]
+    assert all('"' not in value for value in literals)
+    assert result.question == question and result.correctAnswer == options[1]

@@ -283,6 +283,16 @@ class OpenAIProvider:
             else OpenAIDraftOutput
         )
         schema = output_model.ai_schema()
+        restore: dict[str, str] = {}
+
+        def literal(text: str) -> str:
+            """Schema enums pin source text, but strict outputs refuse '"', newlines and tabs in literals.
+            Pin a safe copy (whitespace folded, '"' -> '”') and map the model's pick back to the source text."""
+            folded = " ".join(text.split())
+            safe = folded.replace('"', "”")
+            restore[safe] = folded
+            return safe
+
         if source_options is not None or freeform:
             if isinstance(source, dict) and isinstance(source.get("part"), int) and not isinstance(source["part"], bool) and 1 <= source["part"] <= 7:
                 schema["properties"]["part"] = {"type": "integer", "enum": [source["part"]]}
@@ -293,7 +303,7 @@ class OpenAIProvider:
             # Empty remains available when the question lacks decisive context.
             # Strict output string literals cannot contain newlines/tabs. Fold
             # formatting whitespace; grounding restores the original source option.
-            schema["properties"]["correctAnswer"]["enum"] = ["", *(" ".join(option.split()) for option in source_options)]
+            schema["properties"]["correctAnswer"]["enum"] = ["", *(literal(option) for option in source_options)]
             schema["properties"]["ownAnswer"]["enum"] = schema["properties"]["correctAnswer"]["enum"]
         if images:
             if source.get("part") not in (1, 6, 7) or (source.get("part") == 1 and len(images) != 1):
@@ -301,10 +311,10 @@ class OpenAIProvider:
             if not freeform and (source_options is None or len(source_options) != 4 or not isinstance(source.get("question"), str) or not source["question"].strip()):
                 raise HTTPException(422, "Dán câu hỏi và đủ A–D; ảnh chỉ cung cấp ngữ cảnh.")
             if not freeform:
-                schema["properties"]["question"]["enum"] = [" ".join(source["question"].split())]
+                schema["properties"]["question"]["enum"] = [literal(source["question"])]
         if pin_question and not freeform and isinstance(source.get("question"), str) and source["question"].strip():
             # The question was already read exactly (from a screenshot); the explanation must not retype it.
-            schema["properties"]["question"]["enum"] = [" ".join(source["question"].split())]
+            schema["properties"]["question"]["enum"] = [literal(source["question"])]
             # The passage was already read from the screenshot: retain its full
             # text rather than asking the model to summarize or retype it.
             schema["properties"]["context"]["enum"] = [""]
@@ -339,6 +349,10 @@ class OpenAIProvider:
                                               cost=explanation_cost(source.get("part"), bool(images)))
             phase = "schema"
             output = output_model.model_validate_json(text_output)
+            for name in ("question", "correctAnswer", "ownAnswer"):
+                value = getattr(output, name, None)
+                if isinstance(value, str) and value in restore:
+                    setattr(output, name, restore[value])
             if isinstance(output, OpenAIPasteOutput) and output.inputIssue:
                 message = {
                     "MULTIPLE_QUESTIONS": "Nội dung có nhiều câu hỏi. Giữ lại một câu cần ghi lỗi rồi phân tích lại.",

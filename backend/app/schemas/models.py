@@ -476,7 +476,10 @@ class SyncRequest(BaseModel):
 class MistakeInput(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     max_analysis_length: ClassVar[int] = 8000
-    check_context_for_multiple_questions: ClassVar[bool] = True
+    # Only the question field must hold one question. The learner gives this question's options and the answer must be one
+    # of them, so a Part 6/7 passage with numbered blanks or its own (A)/(B) lists is context, not a second question
+    # (final AI audit 2026-12-08: such passages were refused before reaching the model).
+    check_context_for_multiple_questions: ClassVar[bool] = False
     question: str = Field(default="", max_length=4000)
     options: list[Annotated[str, Field(min_length=1, max_length=1000)]] = Field(default_factory=list, max_length=4)
     rawText: str | None = Field(default=None, min_length=1, max_length=8000)
@@ -785,9 +788,10 @@ class DraftCore(BaseModel):
     @classmethod
     def compose_question_context(cls, value):
         if isinstance(value, dict) and isinstance(value.get("question"), str) and isinstance(value.get("context"), str):
-            value = {**value, "questionContext": "\n\n".join(
-                field.strip() for field in (value["question"], value["context"]) if field.strip()
-            )}
+            composed = "\n\n".join(field.strip() for field in (value["question"], value["context"]) if field.strip())
+            # The model may leave both empty when the input has no question to explain (e.g. a Part 6 sentence
+            # insertion without its passage). Grounding then answers "thiếu thông tin" instead of a format error.
+            value = {**value, "questionContext": composed or "Chưa tách được câu hỏi"}
         return value
 
     @classmethod
