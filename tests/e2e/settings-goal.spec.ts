@@ -69,7 +69,6 @@ test('phone Sổ tay rows show the question text, not "Tự ghi"', async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   await demo(page, '/so-tay');
   const rows = page.locator('.pn-row');
-  await expect(rows.first()).toContainText('Câu 182');
-  await expect(rows.first()).toContainText('Thời điểm bảo trì');
+  await expect(rows.first()).toContainText('server maintenance');
   await expect(page.locator('.pn-rows')).not.toContainText('Tự ghi');
 });

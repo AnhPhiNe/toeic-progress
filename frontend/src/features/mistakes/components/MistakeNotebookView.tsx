@@ -52,7 +52,7 @@ interface MistakeNotebookViewProps {
   /** Opens the notebook already filtered to one Part (from a treasure chest in Hành trình điểm). */
   initialPart?: number;
   /** Opens the note form for a test, or with `detailSessionId` the detail flow for that test's draft cards. */
-  createRequest?: { sourceName?: string; sessionId?: string; detailSessionId?: string };
+  createRequest?: { sourceName?: string; sessionId?: string; detailSessionId?: string; manual?: boolean };
   dueCount: number;
   /** Selected cards (or all due), at most `limit` of them. */
   onStartReview: (ids?: string[], limit?: number) => void;
@@ -84,7 +84,7 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
   const [page, setPage] = useState(1);
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
-  const [entry, setEntry] = useState<MistakeEntry | null | undefined>(createRequest && !createRequest.detailSessionId ? null : undefined);
+  const [entry, setEntry] = useState<MistakeEntry | null | undefined>(createRequest && !createRequest.detailSessionId && !createRequest.manual ? null : undefined);
   // The test whose wrong questions are being worked through (Gỡ câu sai); its cards are read live from `mistakes`.
   const [detailSessionId, setDetailSessionId] = useState<string | null>(createRequest?.detailSessionId ?? null);
   const [quickDetailId, setQuickDetailId] = useState<string | null>(createRequest?.detailSessionId ?? null);
@@ -95,7 +95,8 @@ export function MistakeNotebookView({ mistakes, sessions = [], initialSourceName
   const [detailId, setDetailId] = useState<string | null>(null);
   const [nbTab, setNbTab] = useState<'mistakes' | 'words'>('mistakes');
   const [flashcardOpen, setFlashcardOpen] = useState(false);
-  const [manualOpen, setManualOpen] = useState(false);
+  // "Tự gõ một câu" chosen in the capture opened from Hôm nay.
+  const [manualOpen, setManualOpen] = useState(Boolean(createRequest?.manual));
   const [manualInitialRaw, setManualInitialRaw] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const dragDepth = useRef(0);

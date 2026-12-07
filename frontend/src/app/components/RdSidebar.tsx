@@ -104,7 +104,7 @@ export function RdSidebar({ activeTab, setActiveTab, dueMistakesCount, streak, n
             <span className="rd-side__ic" style={{ background: '#9aa39d', boxShadow: '0 3px 0 #7b857f' }} aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill={W} /><path d="M3.5 21 C3.5 15.5 8 14 12 14 S20.5 15.5 20.5 21Z" fill={W} /></svg>
             </span>
-            <span className="rd-side__lbl rd-side__set is-sync"><span>Tài khoản &amp; cài đặt</span>{syncLabel && <small aria-live="polite" className={`is-${syncTone}`}>{syncLabel}</small>}</span>
+            <span className="rd-side__lbl rd-side__set is-sync"><span>Cài đặt</span>{syncLabel && <small aria-live="polite" className={`is-${syncTone}`}>{syncLabel}</small>}</span>
             {syncLabel && <i className={`rd-side__dot is-${syncTone}${syncPulse ? ' is-pulse' : ''}`} title={syncLabel} aria-hidden="true" />}
           </button>
         )}

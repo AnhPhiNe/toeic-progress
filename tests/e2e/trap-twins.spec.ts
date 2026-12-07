@@ -157,5 +157,7 @@ test('nothing due: the Today card is calm; no trap card yet: it invites a captur
   const card = page.locator('[data-guide="today-next"]');
   await expect(card).toContainText('Chụp một câu sai Part 5–6');
   await card.getByRole('button', { name: 'Chụp câu sai', exact: true }).click();
-  await expect(page).toHaveURL(/so-tay/);
+  // The capture opens over Hôm nay (design/previews/group-d-2026-12-07 D2).
+  await expect(page.getByRole('dialog', { name: 'Chụp câu sai' })).toBeVisible();
+  await expect(page).not.toHaveURL(/so-tay/);
 });

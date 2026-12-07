@@ -156,7 +156,8 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const full = state.images.length >= MAX_CAPTURE_IMAGES;
   // A Part 7 group needs its question photos; passage photos alone cannot be sent.
   const sendReady = state.part === 7 ? state.images.some(image => image.zone === 'questions') : state.images.length > 0;
-  const sendHint = !testName ? 'Chọn đề để gửi' : !state.images.length ? (state.part === 7 ? 'Thêm ảnh câu hỏi để gửi' : 'Thêm ảnh để gửi') : !sendReady ? 'Cần ảnh câu hỏi để gửi' : '';
+  // No images yet: the faded button says it already (design/previews/group-d-2026-12-07 D3).
+  const sendHint = !testName ? 'Chọn đề để gửi' : !state.images.length ? '' : !sendReady ? 'Cần ảnh câu hỏi để gửi' : '';
   const step = state.phase === 'input' ? 1 : state.phase === 'reading' ? 2 : 3;
   const readingSeconds = useElapsedSeconds(state.phase === 'reading');
   const reading = readingView({ seconds: readingSeconds, images: state.images.length, items: state.items.length, solving: state.solving, requestsDone: state.requestsDone });
@@ -216,6 +217,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
   const onlyFailures = state.items.length === 0 && state.activeJobs === 0 && failureGroups.length > 0;
   const retryAll = async (ids: string[]) => { for (const id of ids) await retryFailure(id); };
 
+  const [tipAgain, setTipAgain] = useState(false);
   const hintText = useMemo(() => {
     const hasLoggedInPart = plan.logged && plan.questions.some(number => partOfQuestion(number) === state.part);
     const count = captureQuestions(plan, state.part, groupRange).length;
@@ -231,7 +233,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
           <h2 id="cap-title">{step === 3 ? state.items.length ? (state.items.some(item => isRightAnswer(item.draft)) ? `Soát ${state.items.length} câu đã đọc` : `Soát ${state.items.length} câu sai`) : 'Chụp câu sai' : 'Chụp câu sai'}</h2>
           <button type="button" className="cap-x" aria-label="Đóng" onClick={close}>×</button>
         </div>
-        <CaptureTip active={step === 1} />
+        <CaptureTip active={step === 1} again={tipAgain} onAgainDone={() => setTipAgain(false)} />
         <div className="cap-prog" role="progressbar" aria-label="Các bước" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
           {[1, 2, 3].map(index => <i key={index} className={index <= step ? 'on' : ''} />)}
         </div>
@@ -294,6 +296,7 @@ export function CaptureModal({ sessions, mistakes, sourceSuggestions, initialTes
           <div className="cap-foot">
             <MoreMenu items={[
               { key: 'manual', icon: <span>✎</span>, title: 'Tự gõ một câu', sub: 'Gõ câu hỏi và đáp án thay vì chụp', run: () => onManual() },
+              { key: 'tips', icon: <span>💡</span>, title: 'Chụp sao cho Sóc đọc rõ', sub: '3 mẹo, 20 giây', run: () => setTipAgain(true) },
               ...(sendReady && Boolean(testName) && nextGroup === null ? [{ key: 'continue', icon: <span>›</span>, title: 'Gửi & chụp tiếp', sub: 'Gửi mẻ này, Sóc đọc nền, chụp trang khác', run: sendAndContinue }] : [])
             ]} />
             <div className="cap-foot-acts">

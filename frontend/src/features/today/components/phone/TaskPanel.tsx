@@ -106,7 +106,7 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
                 <li key={item.key} className={item.done ? 'is-done' : undefined}>
                   <button type="button" className="tp-row" disabled={item.done} onClick={() => item.task && p.onStartTask(item.task)}>
                     <i className={'tp-box' + (item.done ? ' is-on' : ' is-play')}>{item.done ? <Check size={15} strokeWidth={3.4} aria-hidden="true" /> : <Play size={11} fill="currentColor" aria-hidden="true" />}</i>
-                    <span className="tp-row__t">{item.title}{!item.done && <small>Sóc gợi ý</small>}</span>
+                    <span className="tp-row__t">{item.title}{!item.done && item.task?.reason && <small>{item.task.reason}</small>}</span>
                     {!item.done && item.task && <em>{item.task.minutes} phút</em>}
                   </button>
                   {item.task && !item.done && (

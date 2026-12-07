@@ -16,19 +16,19 @@ const demo = (page: Page) => page.getByRole('region', { name: 'Sóc chữa thử
 test.describe('phone', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('a new guest sees the page: headline, one example, two buttons, no login wall', async ({ page }) => {
+  test('a new guest sees the page: promise, three steps, one example, two buttons, no login wall', async ({ page }) => {
     await newGuest(page);
-    await expect(home(page).getByRole('heading', { level: 1 })).toContainText(/Chụp câu sai,\s*Sóc chỉ vì sao sai/);
-    await expect(home(page).getByText('Cho bạn tự luyện đề TOEIC bằng sách hay web nào cũng được.')).toBeVisible();
+    await expect(home(page).getByRole('heading', { level: 1 })).toContainText(/Lên điểm TOEIC\s*từ chính câu bạn sai/);
+    await expect(home(page).getByText('Tự luyện đề ở sách hay web nào cũng được.', { exact: false })).toBeVisible();
+    for (const step of ['Đặt mục tiêu', 'Ghi điểm, chụp câu sai', 'Ôn đúng lúc, thấy điểm lên']) await expect(home(page).getByRole('listitem').filter({ hasText: step })).toBeVisible();
     await expect(home(page).getByText('The manager ______ the report before the meeting.')).toBeVisible();
     await expect(home(page).getByText('(B) reviewing')).toBeVisible();
     await expect(home(page).getByText('(C) reviewed')).toBeVisible();
     await expect(home(page).getByRole('button', { name: 'Xem Sóc chữa thử một đề' })).toBeInViewport();
-    await expect(home(page).getByRole('button', { name: 'Đặt mục tiêu của mình' })).toBeInViewport();
-    await expect(home(page).getByText('Xem thử không cần đăng nhập')).toBeVisible();
-    // The desktop-only wordmark and steps stay out of the phone page.
+    await expect(home(page).getByRole('button', { name: 'Bắt đầu · đặt mục tiêu' })).toBeInViewport();
+    await expect(home(page).getByText('Không cần đăng nhập')).toBeVisible();
+    // The desktop-only wordmark stays out of the phone page.
     await expect(home(page).getByText('toeic progress')).toBeHidden();
-    await expect(home(page).getByText('Ôn lại đúng lúc')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 
@@ -54,9 +54,9 @@ test.describe('phone', () => {
     await expect(page.getByText('Sóc chữa thử')).toHaveCount(0);
   });
 
-  test('"Đặt mục tiêu của mình" continues into the goal step', async ({ page }) => {
+  test('"Bắt đầu · đặt mục tiêu" continues into the goal step', async ({ page }) => {
     await newGuest(page);
-    await home(page).getByRole('button', { name: 'Đặt mục tiêu của mình' }).click();
+    await home(page).getByRole('button', { name: 'Bắt đầu · đặt mục tiêu' }).click();
     await expect(home(page)).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/Mình là Sóc|muốn lên/);
     // A reload after the goal step began does not bring the first-visit page back.
@@ -95,7 +95,7 @@ test.describe('desktop', () => {
     await expect(h.getByRole('button', { name: 'Đăng nhập' })).toBeVisible();
     await expect(h.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(h.getByText('(C) reviewed')).toBeVisible();
-    for (const step of ['Chụp trang kết quả', 'Sóc chỉ vì sao sai', 'Ôn lại đúng lúc']) await expect(h.getByRole('listitem').filter({ hasText: step })).toBeVisible();
+    for (const step of ['Đặt mục tiêu', 'Ghi điểm, chụp câu sai', 'Ôn đúng lúc, thấy điểm lên']) await expect(h.getByRole('listitem').filter({ hasText: step })).toBeVisible();
     const copy = await h.getByRole('heading', { level: 1 }).boundingBox();
     const card = await h.getByText('(C) reviewed').boundingBox();
     expect(copy && card && copy.x + copy.width < card.x).toBe(true);
@@ -106,7 +106,7 @@ test.describe('desktop', () => {
     await home(page).getByRole('button', { name: 'Xem Sóc chữa thử một đề' }).click();
     await expect(demo(page).getByRole('article')).toHaveCount(3);
     await demo(page).getByRole('button', { name: 'Quay lại' }).click();
-    await home(page).getByRole('button', { name: 'Đặt mục tiêu của mình' }).click();
+    await home(page).getByRole('button', { name: 'Bắt đầu · đặt mục tiêu' }).click();
     await expect(home(page)).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Chọn mục tiêu' })).toBeVisible();
   });

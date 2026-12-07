@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { Soc } from '@/shared/ui/soc/Soc';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { openFeedback } from '@/shared/feedback/feedback';
 import type { MistakeEntry, NavTabId, StudySession, UserProfile } from '@/shared/types';
 import { PAGE_TIP_IDS, readSeenTips, resetTips } from './lib/guideTips';
@@ -29,6 +30,9 @@ const FAQ: Array<[string, string]> = [
 
 /** "Cách dùng app" v2 (approved mockup design/previews/guide-v2): five first tasks, ticked from real use, and a short FAQ. */
 export function GuidePage({ profile, sessions, mistakes, onBack, onOpenSessionLogger, onNavigate }: Props) {
+  // The word button reads "+ Ôn từ này" on phones and "Chưa biết" on computers (CardParts).
+  const phone = useMediaQuery('(max-width: 767px)');
+  const addWord = phone ? '+ Ôn từ này' : 'Chưa biết';
   const owner = getActiveAccountId();
   const [seen, setSeen] = useState(() => readSeenTips(owner).filter(id => PAGE_TIP_IDS.includes(id)).length);
   const done = firstStepsDone({ profile, sessions, mistakes, journeyVisited: journeyVisited(owner) });
@@ -46,8 +50,8 @@ export function GuidePage({ profile, sessions, mistakes, onBack, onOpenSessionLo
       steps: [<>Chữa đề xong, mở <b>Sổ tay</b> → <span className="gd-kbd">📷 Chụp câu sai</span>.</>, <>Chọn Part, rồi <b>dán hoặc kéo ảnh</b> vào. Part 6–7: chụp <b>đoạn văn</b> và <b>câu hỏi</b> thành từng ảnh riêng.</>, <>Bấm <b>Gửi Sóc đọc</b>, đợi khoảng 15–30 giây, soát lại rồi <b>Lưu</b>.</>],
       extra: <><ShotDoDont /><p className="gd-key"><span aria-hidden="true">🔑</span><span>Phần AI cần <b>đăng nhập Google</b> (miễn phí, có lượt mỗi tháng). Chưa đăng nhập thì vẫn nhập tay câu sai được.</span></p></>,
       go: 'Mở Sổ tay', run: () => onNavigate('mistakes') },
-    { id: 'review', color: 'var(--rd-violet)', title: 'Ôn mỗi ngày ở Hôm nay', sub: 'Câu sai đến hạn và từ bạn bấm “Chưa biết”',
-      steps: [<>Trong thẻ câu sai, bấm <b>Chưa biết</b> ở từ mới để đưa vào ôn.</>, <>Mỗi ngày mở <b>Hôm nay</b>, làm <b>Việc tiếp theo</b> Sóc gợi ý.</>, <>Ôn từ: nghĩ nghĩa, lật thẻ, chọn <b>Nhớ</b> hoặc <b>Quên</b>. Bấm <b>Xem thêm</b> để xem từ đồng nghĩa đề hay dùng.</>],
+    { id: 'review', color: 'var(--rd-violet)', title: 'Ôn mỗi ngày ở Hôm nay', sub: `Câu sai đến hạn và từ bạn bấm “${addWord}”`,
+      steps: [<>Trong thẻ câu sai, bấm <b>{addWord}</b> ở từ mới để đưa vào ôn.</>, <>Mỗi ngày mở <b>Hôm nay</b>, làm <b>Việc tiếp theo</b> Sóc gợi ý.</>, <>Ôn từ: nghĩ nghĩa, lật thẻ, chọn <b>Nhớ</b> hoặc <b>Quên</b>. Bấm <b>Xem thêm</b> để xem từ đồng nghĩa đề hay dùng.</>],
       go: 'Về Hôm nay', run: () => onNavigate('dashboard') },
     { id: 'progress', color: '#e0a400', title: 'Xem mình tiến bộ ra sao', sub: 'Đồi xanh điểm từng đề, bẫy nào đã đỡ ở tab Tiến bộ',
       steps: [<>Mở <b>Hành trình điểm</b>: mỗi đồng xu trên biểu đồ là một đề, càng cao điểm càng cao.</>, <>Chạm <b>đồng xu</b> để xem điểm Nghe, Đọc và mở lại đề.</>, <>Tab <b>Tiến bộ</b> cho biết bẫy Part 5–6 nào đã đỡ, bẫy nào cần ôn thêm.</>],

@@ -115,7 +115,7 @@ export function PhoneBakeryChoose(p: Props) {
           <button type="button" className="rd-btn bk-fire pp-fire" onClick={light}><FlameIcon /> Bật lò · {p.minutes} phút</button>
           <div className="pp-mins" role="group" aria-label="Số phút">
             <button type="button" aria-label="Bớt một phút" onClick={() => p.onMinutes(-1)} disabled={!p.canMinus}>−</button>
-            <span className="bk-sr">{p.minutes} phút</span>
+            <b aria-hidden="true">{p.minutes}p</b><span className="bk-sr">{p.minutes} phút</span>
             <button type="button" aria-label="Thêm một phút" onClick={() => p.onMinutes(1)}>+</button>
           </div>
         </div>

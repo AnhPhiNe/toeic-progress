@@ -97,6 +97,20 @@
 .ssb-live.is-off { color: #8a5f00; }
 .ssb-live.is-off::before { background: #ffc83d; }
 .ssb-help { margin-left: auto; color: #136fb3 !important; font-weight: 800; }
+/* The switch as a card (design/previews/group-d-2026-12-07 D3): pale yellow off, green on; the whole row toggles. */
+.ssb-card { display: flex; align-items: center; gap: 8px; border-radius: 16px; background: #fff8e8; box-shadow: inset 0 0 0 2px #f6dfa6; padding: 4px 10px 4px 4px; font-family: var(--rd-font, inherit); }
+.ssb-card.is-on { background: #eaf7ed; box-shadow: inset 0 0 0 2px #9fd6aa; }
+.ssb-card .ssb-switch { flex: 1; min-width: 0; gap: 12px; padding: 6px 8px; min-height: 52px; text-align: left; border-radius: 12px; }
+.ssb-card .ssb-sw { width: 46px; height: 27px; }
+.ssb-card .ssb-sw::after { width: 21px; height: 21px; }
+.ssb-card .ssb-switch.is-on .ssb-sw::after { left: 22px; }
+.ssb-card-tx { min-width: 0; display: flex; flex-direction: column; }
+.ssb-card-tx > b { font-weight: 900; font-size: 14.5px; color: var(--rd-ink, #2f3a33); }
+.ssb-card-tx small { font-weight: 800; font-size: 12px; color: #6b746e; }
+.ssb-card.is-on .ssb-card-tx small { color: #2f7a3e; }
+.ssb-card-q { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #eadfc2; background: #fff; font-weight: 900; font-size: 14px; color: #a07a00; cursor: pointer; }
+.ssb-card-q.is-scan { width: auto; border-radius: 12px; padding: 0 10px; border-color: #bfe3c6; color: #2f7a3e; font-size: 12.5px; }
+.ssb-card-q:focus-visible { outline: 3px solid #1c8fe3; outline-offset: 2px; }
 .ssb-info-h { display: block; font-weight: 900; font-size: 15.5px; }
 .ssb-info-p { font-weight: 700; font-size: 13px; color: #6f7a73; margin: 2px 0 8px; }
 .ssb-steps { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }

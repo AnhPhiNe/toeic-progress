@@ -24,7 +24,11 @@ export function fromShownCount(shown: number, mode: InputMode): number {
 }
 
 /** A finished full test that carries both raw counts, ready to fill the converter. */
-export interface ConvertTest { id: string; name: string; date: string; dateLabel: string; listening: number; reading: number }
+export interface ConvertTest {
+  id: string; name: string; date: string; dateLabel: string; listening: number; reading: number;
+  /** The test's real TOEIC total when it was logged with one; the raw counts only estimate it. */
+  actual: number | null;
+}
 
 const validCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= MAX_COUNT;
 
@@ -42,7 +46,8 @@ export function convertTests(sessions: readonly StudySession[] | undefined): Con
       const diff = new Date(b.date).getTime() - new Date(a.date).getTime();
       return diff !== 0 ? diff : (b.createdAt || '').localeCompare(a.createdAt || '');
     })
-    .map(s => ({ id: s.id, name: s.testName, date: s.date, dateLabel: shortDate(s.date), listening: s.rawListening as number, reading: s.rawReading as number }));
+    .map(s => ({ id: s.id, name: s.testName, date: s.date, dateLabel: shortDate(s.date), listening: s.rawListening as number, reading: s.rawReading as number,
+      actual: typeof s.totalScore === 'number' && s.totalScore >= 10 && s.totalScore <= 990 ? s.totalScore : null }));
 }
 
 const pad4 = (n: number) => String(Math.max(0, Math.min(9999, Math.round(n)))).padStart(4, '0');

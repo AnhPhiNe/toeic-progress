@@ -184,21 +184,24 @@ export function ScreenshotSuggestBar({ enabled, disabled = false, addVerb = 'và
   // design/previews/capture-flow-v4 D1–D3: one switch instead of three buttons. Paste (Ctrl+V) and "pick a file"
   // live in the drop zone itself; the folder watcher is the one extra and only where the browser supports it.
   const watching = watcher.status === 'watching';
+  // design/previews/group-d-2026-12-07 D3: the switch is a whole tappable row with its own explanation; "?" opens the guide.
+  const shortcut = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘+Shift+4' : 'Win+Shift+S';
+  const needsPermission = watcher.status === 'needs-permission';
   const toggleRow = quick && watcher.status !== 'unsupported' && (
-    <div className="ssb-row ssb-toggle-row">
+    <div className={'ssb-card' + (watching ? ' is-on' : '')}>
       <button type="button" role="switch" aria-checked={watching} className={'ssb-switch' + (watching ? ' is-on' : '')} disabled={disabled}
-        onClick={() => { if (watching) void watcher.unlinkDirectory(); else if (watcher.status === 'needs-permission') void watcher.reauthorize(); else setExplainerOpen(true); }}>
+        onClick={() => { if (watching) void watcher.unlinkDirectory(); else if (needsPermission) void watcher.reauthorize(); else setExplainerOpen(true); }}>
         <span className="ssb-sw" aria-hidden="true" />
-        <span>⚡ Tự lấy ảnh chụp màn hình</span>
+        <span className="ssb-card-tx">
+          <b>⚡ {watching ? 'Đang tự lấy ảnh chụp màn hình' : 'Tự lấy ảnh chụp màn hình'}</b>
+          <small>{watching ? <>Chụp bằng {shortcut}, ảnh trong <b>{watcher.dirName || 'Screenshots'}</b> tự vào khung</>
+            : needsPermission ? `Bấm để bật lại (${watcher.dirName || 'Screenshots'})`
+              : `Bật lên, chụp bằng ${shortcut} là ảnh tự vào đây`}</small>
+        </span>
       </button>
       {watching
-        ? <span className="ssb-live" role="status">Đang tự lấy ảnh từ <b>{watcher.dirName || 'Screenshots'}</b></span>
-        : watcher.status === 'needs-permission'
-          ? <span className="ssb-live is-off">Bấm để bật lại ({watcher.dirName || 'Screenshots'})</span>
-          : null}
-      {watching
-        ? <button type="button" className="ssb-lnk" disabled={disabled || watcher.busy} onClick={() => void watcher.scanNow()}>Quét lại</button>
-        : <button type="button" className="ssb-lnk ssb-help" onClick={() => setExplainerOpen(value => !value)}>Cách dùng?</button>}
+        ? <button type="button" className="ssb-card-q is-scan" disabled={disabled || watcher.busy} onClick={() => void watcher.scanNow()}>Quét lại</button>
+        : <button type="button" className="ssb-card-q" aria-label="Cách dùng tự lấy ảnh" aria-expanded={explainerOpen} onClick={() => setExplainerOpen(value => !value)}>?</button>}
     </div>
   );
   return (

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { MAX_TARGET, MIN_TARGET, TARGET_PRESETS, dmyLabel, monthsFromToday, parseTargetInput, stairsSummary } from '../lib/goalSetup';
+import { MAX_TARGET, MIN_TARGET, TARGET_PRESETS, dmyLabel, monthsFromToday, parseTargetInput } from '../lib/goalSetup';
+import { parseSectionScore } from '../lib/firstScore';
+import { ScoreFields } from './welcome/FirstScore';
 
 const DATE_CHIPS = [1, 2, 3] as const;
 
@@ -10,9 +12,8 @@ interface Props {
   today: string;
   onPick: (target: number) => void;
   onExamDate: (date: string) => void;
-  onLog: () => void;
-  /** Present once a goal exists: folds the card back into the page header. */
-  onDone?: () => void;
+  /** "Lên đường": with the latest score when both sections were typed, otherwise null (the first task is a capture). */
+  onFinish: (score: { listening: number; reading: number } | null) => void;
   /** First visit: Sóc is greeting, so the heading introduces her. */
   greeting?: boolean;
 }
@@ -20,8 +21,16 @@ interface Props {
 const isPreset = (value: number | null) => TARGET_PRESETS.some(preset => preset === value);
 const SAVE_DELAY_MS = 450;
 
-/** Goal-setting card of the new-user Hôm nay page (S1): target chips, optional exam date, first-test button. */
-export function GoalCard({ target, examDate, today, onPick, onExamDate, onLog, onDone, greeting }: Props) {
+/**
+ * Goal-setting card of the new-user Hôm nay page (design/previews/newcomer-2026-12-07 desktop ②): target chips with
+ * "Số khác", the latest score (optional), the exam date (optional) and one "Lên đường tới N" button.
+ */
+export function GoalCard({ target, examDate, today, onPick, onExamDate, onFinish, greeting }: Props) {
+  const [listening, setListening] = useState('');
+  const [reading, setReading] = useState('');
+  const l = parseSectionScore(listening), r = parseSectionScore(reading);
+  const scoreEmpty = listening === '' && reading === '';
+  const scoreReady = l !== null && r !== null;
   const [draft, setDraft] = useState(() => (target !== null && !isPreset(target) ? String(target) : ''));
   const [touched, setTouched] = useState(false);
   const typed = parseTargetInput(draft);
@@ -54,7 +63,6 @@ export function GoalCard({ target, examDate, today, onPick, onExamDate, onLog, o
   const customDate = examDate !== '' && !DATE_CHIPS.some(n => monthsFromToday(today, n) === examDate);
   const typingOn = draft !== '' || (target !== null && !isPreset(target));
   const invalid = draft !== '' && typed === null && (touched || draft.length >= 3);
-  const summary = target !== null ? stairsSummary(target) : null;
 
   return (
     <section className="td-gc" aria-label="Chọn mục tiêu">
@@ -84,6 +92,10 @@ export function GoalCard({ target, examDate, today, onPick, onExamDate, onLog, o
       </div>
       {invalid && <p className="td-gc-err" role="status">Nhập số từ {MIN_TARGET} đến {MAX_TARGET}, tròn 5 (ví dụ 725).</p>}
 
+      <span className="td-gc-lab">Điểm đề gần nhất <small className="td-gc-hint">không bắt buộc</small></span>
+      <ScoreFields listening={listening} reading={reading} onListening={setListening} onReading={setReading} />
+      <p className="td-gc-note">{scoreEmpty || scoreReady ? 'Chưa làm đề nào? Để trống — việc đầu sẽ là chụp 1 câu sai.' : 'Nhập cả Nghe và Đọc (5–495, tròn 5), hoặc để trống cả hai.'}</p>
+
       <span className="td-gc-lab" id="td-gc-exam">Ngày thi <small className="td-gc-hint">không bắt buộc</small></span>
       <div className="td-gc-chips td-gc-dates" role="group" aria-labelledby="td-gc-exam">
         <button type="button" className={'td-gc-chip' + (examDate === '' ? ' is-on' : '')} aria-pressed={examDate === ''} onClick={() => onExamDate('')}>Chưa có ngày</button>
@@ -98,9 +110,10 @@ export function GoalCard({ target, examDate, today, onPick, onExamDate, onLog, o
       </div>
 
       <div className="td-gc-go">
-        <button type="button" className="rd-btn" onClick={onLog}>+ Ghi điểm đề đầu tiên</button>
-        {summary && <span className="td-gap">{summary.blocks} bậc · mỗi bậc {summary.step}</span>}
-        {onDone && <button type="button" className="td-gc-done" onClick={onDone}>Xong</button>}
+        <button type="button" className="rd-btn" disabled={target === null || !(scoreEmpty || scoreReady)}
+          onClick={() => onFinish(scoreReady ? { listening: l, reading: r } : null)}>
+          {target === null ? 'Chọn mục tiêu trước' : `Lên đường tới ${target}`}
+        </button>
       </div>
     </section>
   );

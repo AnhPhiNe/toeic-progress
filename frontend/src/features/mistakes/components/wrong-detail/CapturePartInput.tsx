@@ -182,7 +182,7 @@ export function CapturePartInput({
             emptyText={activeZone === 'questions' ? 'Thả ảnh vào đây hoặc dán Ctrl+V' : 'Chưa có ảnh'} />
         </div>
       ) : (
-        <CalmZone {...zoneProps} zone="questions" title="Ảnh đã chụp" active items={images}
+        <CalmZone {...zoneProps} zone="questions" title={images.length ? 'Ảnh đã chụp' : ''} active items={images}
           onPreview={(zone, index) => setPreview({ zone, index })} onEmptyTap={() => openFor('questions')}
           emptyText={phone ? 'Chụp cả trang có câu sai, nhiều trang cũng được' : 'Thả ảnh các trang có câu sai vào đây, hoặc dán Ctrl+V'} />
       )}

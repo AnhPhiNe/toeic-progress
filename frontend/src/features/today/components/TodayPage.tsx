@@ -3,7 +3,9 @@ import { NewcomerChip } from '@/features/guide/NewcomerChip';
 import { PageTip } from '@/features/guide/PageTip';
 import { useModalA11y } from '@/shared/hooks/useModalA11y';
 import type { DataBundle } from '@/shared/data/dataBundle';
-import type { SuggestedTask, UserProfile } from '@/shared/types';
+import type { StudySession, SuggestedTask, UserProfile } from '@/shared/types';
+import { getActiveAccountId } from '@/shared/data/dataBundle';
+import { firstScoreSession, isCoatPending, markCoatOffered, markCoatPending } from '../lib/firstScore';
 import { suggestionsToday, toggleSuggestion, withoutRepeatedTimers } from '../lib/suggestedTasks';
 import { STAIR_COUNT, estimateMilestones } from '@/shared/domain/milestones';
 import { doneDates, streakWeek, weeklyGoal } from '@/shared/domain/streakWeek';
@@ -21,7 +23,7 @@ import { DropNote, RoadScene, RoadSign } from './RoadScene';
 import { TodayCard } from './TodayCard';
 import { Confetti, GreetSoc, SocBubble } from './welcome/Welcome';
 import { useWelcome } from './welcome/useWelcome';
-import { CoatCard } from './welcome/CoatStep';
+import { CoatReward } from './welcome/FirstScore';
 import { GoalPopover } from './goal/GoalEditor';
 import { useGoalEdit } from './goal/useGoalEdit';
 import { celebratedKey } from '../lib/goalEdit';
@@ -46,9 +48,11 @@ interface Props {
   onOpenJourney?: () => void;
   /** Opens "Cách dùng app" (the newcomer chip). */
   onOpenGuide?: () => void;
+  /** First visit: the latest score typed in the goal card, saved as a Full Test. */
+  onSaveSession?: (session: StudySession) => void;
 }
 
-export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onUpdateProfile, onOpenTest, onOpenJourney, onOpenGuide }: Props) {
+export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onUpdateProfile, onOpenTest, onOpenJourney, onOpenGuide, onSaveSession }: Props) {
   const { profile, sessions, mistakes } = bundle;
   const target = profile.targetScore;
   const [skipped, skipTask] = useSkippedToday(today);
@@ -73,9 +77,18 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
   const welcome = useWelcome({ hasTests: climbing !== null, chosen });
   const goalEdit = useGoalEdit({ profile, sessions, today, onUpdateProfile });
   const canEdit = mode !== 'choose' && !welcome.greeting;
-  // First visit: after the goal, one compact step to pick Sóc's coat and name (skippable), then the confetti.
-  const [coatStep, setCoatStep] = useState(false);
-  const finishGoal = () => { setCoatStep(false); setEditingGoal(false); welcome.confirm(); };
+  // First visit (design/previews/newcomer-2026-12-07): the goal card also takes the latest score; Sóc's coat waits as
+  // a reward for the first thing saved.
+  const owner = getActiveAccountId();
+  const [coatOffer, setCoatOffer] = useState(() => isCoatPending(owner));
+  const finishGoal = (score: { listening: number; reading: number } | null) => {
+    if (score) onSaveSession?.(firstScoreSession({ ...score, when: 'week', today }));
+    setEditingGoal(false); welcome.confirm();
+    if (welcome.fresh) { markCoatPending(owner); setCoatOffer(true); }
+  };
+  const hasData = sessions.some(s => !s.deletedAt) || mistakes.some(m => !m.deletedAt);
+  const showCoat = coatOffer && hasData && mode !== 'choose';
+  const closeCoat = () => { markCoatOffered(owner); setCoatOffer(false); };
   const firstTask = tasks.find(item => !item.done) ?? null;
   const stairDots = Array.from({ length: STAIR_COUNT }, (_, i) => i);
 
@@ -122,17 +135,15 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
         hidden={welcome.greeting}
       />
 
-      {mode === 'choose' && coatStep && <CoatCard profile={profile} onUpdateProfile={onUpdateProfile} onDone={finishGoal} />}
-      {mode === 'choose' && !coatStep && (
+      {mode === 'choose' && (
         <GoalCard
           target={chosen ? target : null}
           examDate={profile.examDate}
           today={today}
           onPick={value => onUpdateProfile(p => profileWithGoal(p, value))}
           onExamDate={date => onUpdateProfile(p => ({ ...p, examDate: date }))}
-          onLog={onOpenSessionLogger}
           greeting={welcome.greeting}
-          onDone={chosen ? () => (welcome.fresh ? setCoatStep(true) : finishGoal()) : undefined}
+          onFinish={finishGoal}
         />
       )}
 
@@ -166,7 +177,14 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
               ? <button type="button" onClick={e => goalEdit.open(e.currentTarget)}>{examIn === 0 ? 'Thi hôm nay!' : `Thi sau ${examIn} ngày`}</button>
               : <button type="button" onClick={e => goalEdit.open(e.currentTarget)}>📅 Đặt ngày thi</button>}
         </div>}
-        {climbing ? <TodayCard
+        {showCoat && <CoatReward className="td-coat-reward" profile={profile} onUpdateProfile={onUpdateProfile} onDone={closeCoat} />}
+        {mode === 'choose' && !hasData ? (
+          <section className="td-next-soon" aria-label="Việc đầu tiên">
+            <small>SAU BƯỚC NÀY</small>
+            <h2>Việc đầu tiên hiện ở đây</h2>
+            <p>Có điểm → Sóc đặt bạn lên đúng bậc.<br />Chưa có → chụp 1 câu sai, 2 phút.</p>
+          </section>
+        ) : climbing ? <TodayCard
           gear={gear}
           rest={rest}
           onWake={wake}
@@ -180,12 +198,12 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
           onToggleSuggestion={id => onUpdateProfile(p => toggleSuggestion(p, id, today))}
           onSkipTask={skipTask}
           onPracticeMore={onPracticeMore}
-        /> : <FirstDayPanel task={firstTask} firstStep={estimate.values[0]} week={week} onStartTask={onStartTask} hideCta={mode === 'choose'} />}
+        /> : <FirstDayPanel task={firstTask} onStartTask={onStartTask} week={week} />}
         {mode !== 'choose' && <WeekCard bundle={bundle} today={today} dots={false} />}
       </aside>
 
       {welcome.greeting && <GreetSoc size={190} className="td-greet" />}
-      {welcome.leapBubble && mode === 'ready' && <SocBubble tail="down" className="td-leap">Ghi <b>đề đầu tiên</b> là mình leo bậc 1!</SocBubble>}
+      {welcome.leapBubble && mode === 'ready' && <SocBubble tail="down" className="td-leap">Bắt đầu bằng <b>1 câu sai</b> nhé, mình chỉ vì sao sai!</SocBubble>}
       {welcome.confetti && <Confetti className="td-wl-conf" />}
       {goalEdit.said && <SocBubble tail="down" className="td-said">{goalEdit.said}</SocBubble>}
       {mode !== 'choose' && goalEdit.pastTip && (

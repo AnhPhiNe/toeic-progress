@@ -29,17 +29,18 @@ export function ShotDoDont({ compact }: { compact?: boolean }) {
 }
 
 /** Once, the first time "Chụp câu sai" opens on its drop step (design/previews/guide-v2): how to shoot for Sóc. */
-export function CaptureTip({ active }: { active: boolean }) {
+/** `again`: reopened from "Cách khác → Chụp sao cho Sóc đọc rõ" (design/previews/group-d-2026-12-07 D3). */
+export function CaptureTip({ active, again = false, onAgainDone }: { active: boolean; again?: boolean; onAgainDone?: () => void }) {
   const owner = getActiveAccountId();
   const due = () => active && !tipsDisabled() && !hasSeenTip(owner, 'capture');
   const [show, setShow] = useState(due);
   useEffect(() => { if (due()) setShow(true); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!show || !active) return null;
-  const done = () => { markTipSeen(owner, 'capture'); setShow(false); };
+  if (!(show || again) || !active) return null;
+  const done = () => { markTipSeen(owner, 'capture'); setShow(false); onAgainDone?.(); };
   return (
     <div className="ct-dim">
       <div className="ct" role="dialog" aria-label="Mẹo để Sóc đọc đúng">
-        <div className="ct-h"><Soc state="think" size={56} /><div><b>Mẹo để Sóc đọc đúng</b><small>Chỉ hiện lần đầu, xem lại ở Cách dùng app</small></div></div>
+        <div className="ct-h"><Soc state="think" size={56} /><div><b>Mẹo để Sóc đọc đúng</b><small>{again ? '3 mẹo nhỏ, đọc trong 20 giây' : 'Chỉ hiện lần đầu, xem lại ở Cách khác'}</small></div></div>
         <ShotDoDont compact />
         <div className="ct-f"><span>🔑 Cần đăng nhập Google để Sóc đọc ảnh</span><button type="button" className="rd-btn rd-btn--pink" onClick={done} autoFocus>Hiểu rồi</button></div>
       </div>

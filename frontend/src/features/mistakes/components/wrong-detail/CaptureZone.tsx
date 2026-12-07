@@ -48,14 +48,14 @@ export function CaptureZone(props: CaptureZoneProps) {
       onClick={() => onActivate(zone)}
       onDragOver={event => { if (!disabled) { event.preventDefault(); event.stopPropagation(); } }}
       onDrop={event => { event.preventDefault(); event.stopPropagation(); onActivate(zone); onAdd([...event.dataTransfer.files], zone); }}>
-      <div className="cz-h">
+      {(phone || title || total > 0 || headRight) && <div className="cz-h">
         {!phone && num && <em>{num}</em>}
         {!phone && <b>{title}</b>}
         {phone && total > 0 && <b>{total} ảnh</b>}
         {!phone && total > 0 && <span className="cz-cnt">{total} ảnh{hidden > 0 && <i>+{hidden} ảnh</i>}</span>}
         {phone && hidden > 0 && <span className="cz-cnt"><i>+{hidden} ảnh</i></span>}
         {headRight && <span className="cz-hr">{headRight}</span>}
-      </div>
+      </div>}
       {total === 0
         ? <div className={'cz-empty' + (phone ? ' is-tap' : '')} role={phone && onEmptyTap ? 'button' : undefined} tabIndex={phone && onEmptyTap ? 0 : undefined}
             aria-label={phone && onEmptyTap ? 'Chụp hoặc chọn ảnh' : undefined}

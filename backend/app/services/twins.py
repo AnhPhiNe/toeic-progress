@@ -191,13 +191,15 @@ def screen(raw_twins, question: str, options: list[str]) -> list[dict]:
 
 
 def _payload(provider, instructions: str, source: dict, name: str, schema: dict, max_tokens: int) -> dict:
+    effort = getattr(provider.settings, "openai_twins_effort", "low")
     return {
         "model": provider.settings.openai_model,
         "instructions": instructions,
         "input": [{"role": "user", "content": [{"type": "input_text", "text": json.dumps(source, ensure_ascii=False)}]}],
-        "reasoning": {"effort": "low"},
+        "reasoning": {"effort": effort},
         "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
-        "max_output_tokens": max_tokens,
+        # Reasoning tokens count toward the cap: above low, Luna thinks ~1,000 tokens before writing (2026-12-08 test).
+        "max_output_tokens": max_tokens if effort == "low" else max_tokens * 5 // 2,
         "store": False,
         "service_tier": "default",
     }

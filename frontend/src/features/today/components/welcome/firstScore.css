@@ -1,0 +1,53 @@
+/* First visit after the goal: "đã có điểm đề gần nhất?", the two-score form and the coat reward (design/previews/newcomer-2026-12-07). */
+.fs-ask { gap: 9px; padding-top: 18px; }
+.fs-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; border: 0; border-radius: 18px; background: #fff; padding: 10px 14px;
+  box-shadow: 0 0 0 2px #e6e9e6, 0 3px 0 #e6e9e6; font-family: var(--rd-font); color: var(--rd-ink); cursor: pointer; }
+.fs-opt:first-child { box-shadow: 0 0 0 2px var(--rd-green), 0 3px 0 var(--rd-green-d); background: #f4fbf5; }
+.fs-opt i { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-style: normal; font-size: 20px; background: #fff3cf; }
+.fs-opt i.is-pink { background: #ffe6ed; }
+.fs-opt b { display: block; font-weight: 900; font-size: 16px; }
+.fs-opt small { display: block; font-weight: 800; font-size: 12.5px; color: var(--rd-mut); }
+.fs-opt em { margin-left: auto; font-style: normal; font-weight: 900; font-size: 22px; color: #b9b4aa; }
+.fs-opt:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
+.fs-ask .tp-ft.is-links, .fs-form .tp-ft.is-links { justify-content: center; }
+
+.fs-form { padding-top: 16px; }
+.fs-form .tp-gh small { font-weight: 800; color: var(--rd-mut); font-size: 12.5px; margin-left: 4px; }
+.fs-when-h { margin: 12px 0 8px !important; }
+.fs-fields { display: flex; gap: 8px; align-items: stretch; }
+.fs-f { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; border-radius: 16px; padding: 7px 10px; box-shadow: 0 0 0 2px #e6e9e6; }
+.fs-f small { font-size: 12px; font-weight: 900; }
+.fs-f.is-l small { color: var(--rd-blue-d); } .fs-f.is-r small { color: var(--rd-violet); }
+.rd .fs-f input { width: 100%; border: 0; background: none; padding: 0; font: 900 26px var(--rd-font); color: var(--rd-ink); }
+.fs-f input:focus { outline: none; }
+.fs-f:focus-within { box-shadow: 0 0 0 2px var(--rd-blue); }
+.fs-f.is-bad { box-shadow: 0 0 0 2px var(--rd-pink); }
+.fs-f.is-t b { font-size: 26px; font-weight: 900; color: #9aa39d; }
+.fs-f.is-t small { color: var(--rd-mut); }
+.fs-f.is-t.is-on { background: var(--rd-green-l); box-shadow: 0 0 0 2px var(--rd-green); }
+.fs-f.is-t.is-on b, .fs-f.is-t.is-on small { color: var(--rd-green-d); }
+.fs-eq { align-self: center; font-weight: 900; font-size: 22px; color: var(--rd-green); }
+.fs-when { display: flex; gap: 8px; }
+.fs-when button { flex: 1; min-height: 44px; border: 0; border-radius: 14px; background: #fff; font: 900 14px var(--rd-font); color: var(--rd-ink); box-shadow: 0 0 0 2px #e6e9e6; cursor: pointer; }
+.fs-when button.is-on { background: #fff7d6; box-shadow: 0 0 0 2px #f2c84b; color: #7a5200; }
+.tp-go--wide:disabled { opacity: .55; box-shadow: none; }
+
+/* Coat reward: a card above the task panel (phone) or at the top of the side column (computer). */
+.fs-coat { background: #fff; border-radius: 22px; padding: 14px 14px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.fs-coat-h { display: block; font-size: 17px; font-weight: 900; }
+.fs-coat p { margin: 3px 0 4px; font-weight: 800; color: var(--rd-mut); font-size: 13.5px; }
+.fs-coat .scp { margin: 4px 0 10px; }
+.fs-coat-go { display: flex; gap: 8px; }
+.fs-coat-go .rd-btn { flex: 1; min-height: 46px; }
+.fs-coat-go .rd-btn--white { flex: none; padding: 0 16px; }
+.tp-coat-reward { position: absolute; z-index: 20; left: 12px; right: 12px; }
+.td-coat-reward { margin-bottom: 12px; }
+/* Desktop goal card: the two scores under the goal, the green "Lên đường" button. */
+.td-gc .fs-fields { max-width: 420px; }
+.rd .td-gc .fs-f input, .rd .td-gc .fs-f.is-t b { font-size: 22px; }
+.td-gc-note { margin: 6px 0 0; font-size: 12.5px; font-weight: 800; color: var(--rd-mut); }
+/* Computer, before the goal: one quiet card instead of the task, rewards and streak. */
+.td-next-soon { border-radius: 24px; padding: 20px 22px; background: rgba(255, 253, 248, .92); border: 2px dashed #d9d2c4; }
+.td-next-soon small { font-size: 12px; font-weight: 900; color: var(--rd-green-d); letter-spacing: .04em; }
+.td-next-soon h2 { font-size: 20px; font-weight: 900; margin: 6px 0 8px; }
+.td-next-soon p { margin: 0; font-weight: 800; color: var(--rd-mut); font-size: 14px; line-height: 1.5; }

@@ -55,7 +55,7 @@ export interface NotebookPhoneProps {
   initialSourceNames?: string[];
   initialPart?: number;
   /** Opens the note form for a test (or, with detailSessionId, the detail flow); also set by the + Ghi "Chụp câu sai" tile with an empty request. */
-  createRequest?: { sourceName?: string; sessionId?: string; detailSessionId?: string };
+  createRequest?: { sourceName?: string; sessionId?: string; detailSessionId?: string; manual?: boolean };
   dueCount: number;
   /** Selected cards (or all due), at most `limit` of them. */
   onStartReview: (ids?: string[], limit?: number) => void;
@@ -86,8 +86,9 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
   const [testKey, setTestKey] = useState<string | null>(initialSourceNames?.length ? 'SCOPE' : null);
   const [shown, setShown] = useState(STEP);
   const [detailId, setDetailId] = useState<string | null>(null);
-  const [captureOpen, setCaptureOpen] = useState(Boolean(createRequest && !createRequest.detailSessionId));
-  const [manualOpen, setManualOpen] = useState(false);
+  const [captureOpen, setCaptureOpen] = useState(Boolean(createRequest && !createRequest.detailSessionId && !createRequest.manual));
+  // "Tự gõ một câu" chosen in the capture opened from Hôm nay.
+  const [manualOpen, setManualOpen] = useState(Boolean(createRequest?.manual));
   const [entry, setEntry] = useState<MistakeEntry | null | undefined>(undefined);
   const [editorVersion, setEditorVersion] = useState(0);
   const [detailSessionId, setDetailSessionId] = useState<string | null>(createRequest?.detailSessionId ?? null);

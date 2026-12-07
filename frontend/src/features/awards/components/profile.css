@@ -34,9 +34,10 @@
 .pf-coat.is-on { background: #e7f6ea; color: #2f8a42; font-weight: 900; }
 .pf-coat.is-on i { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--rd-green); }
 .pf-gear { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.pf-gt { display: flex; align-items: center; gap: 8px; border: 0; border-radius: 16px; background: #f6f7f3; padding: 8px 10px; min-height: 66px; text-align: left; cursor: pointer; }
+/* Picture on top, name below: four tiles a row are too narrow for a name beside the picture. */
+.pf-gt { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; border-radius: 16px; background: #f6f7f3; padding: 8px 4px; min-height: 66px; text-align: center; cursor: pointer; }
 .pf-gt__art { width: 46px; height: 46px; flex: none; overflow: hidden; display: grid; place-items: center; }
-.pf-gt__l { min-width: 0; display: flex; flex-direction: column; }
+.pf-gt__l { min-width: 0; display: flex; flex-direction: column; align-items: center; }
 .pf-gt__l b { font-weight: 900; font-size: 14px; }
 .pf-gt__l small { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; font-size: 12.5px; color: var(--pf-mut); }
 .pf-gt.is-on { background: #fff; box-shadow: inset 0 0 0 2.5px var(--rd-green); }

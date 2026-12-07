@@ -15,7 +15,7 @@ import { PartTimingModal } from '../PartTimingModal';
 import type { AppliedResultScore, ResultScoreStore } from '../ResultScoreReview';
 import type { WrongNumberDraft } from '../../lib/wrongNumberDraft';
 import { WheelPicker } from './WheelPicker';
-import { chipNames, clamp, countFromScaled, dayLabel, percent, previousDay, previousScored, recentTestNames, scaledFromCount } from './phoneLogLib';
+import { chipNames, clamp, countFromScaled, dayLabel, lastPracticeCorrect, percent, previousDay, previousScored, recentTestNames, scaledFromCount } from './phoneLogLib';
 import './phoneLog.css';
 
 export type PhoneStep = 'pick' | 'manual' | 'wrong';
@@ -177,7 +177,7 @@ export function PhoneLogger(props: PhoneLoggerProps) {
             {([1, 2, 3, 4, 5, 6, 7] as const).map(part => (
               <button key={part} type="button" aria-pressed={row.part === part} aria-label={`Part ${part}`}
                 className={'pl-part' + (row.part === part ? ' is-on' : '')}
-                onClick={() => props.setPracticeRows([{ part, correct: 0, total: partMax(part) }])}>
+                onClick={() => props.setPracticeRows([{ part, correct: lastPracticeCorrect(props.sessions.filter(x => x.id !== props.editingId), part, partMax(part)), total: partMax(part) }])}>
                 <span>{part}<small>{part <= 4 ? 'nghe' : 'đọc'}</small></span>
               </button>
             ))}

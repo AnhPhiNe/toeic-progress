@@ -75,8 +75,15 @@ import { SocCoatContext } from '@/shared/ui/soc/Soc';
 import { socIdentity } from '@/shared/ui/soc/socIdentity';
 import { useLeague } from '@/features/league/hooks/useLeague';
 import { chipLabel, sidebarLabel } from '@/features/league/lib/league';
+// Last, so the capture dialog's styles keep their place after Sổ tay's (D2 opens it on Hôm nay).
+import { TodayCapture } from '@/features/today/components/TodayCapture';
+import { FullTestIntro } from '@/features/today/components/FullTestIntro';
 
 // Pages and dialogs the first screen does not need load on demand (and are fetched quietly once it is idle).
+// Sổ tay and the score form first: "Chụp câu sai" and "Ghi" open them from anywhere (final audit C1).
+const NotebookPhone = lazyPage(() => import('@/features/mistakes/components/NotebookPhone').then(m => ({ default: m.NotebookPhone })));
+const MistakeNotebookView = lazyPage(() => import('@/features/mistakes/components/MistakeNotebookView').then(m => ({ default: m.MistakeNotebookView })));
+const SessionLoggerModal = lazyPage(() => import('@/features/study-sessions/components/SessionLoggerModal').then(m => ({ default: mountClosed(m.SessionLoggerModal) })));
 const PlansPage = lazyPage(() => import('@/features/plans/PlansPage').then(m => ({ default: m.PlansPage })));
 const JourneyPage = lazyPage(() => import('@/features/journey/components/JourneyPage').then(m => ({ default: m.JourneyPage })));
 const PracticePage = lazyPage(() => import('@/features/pacing/components/PracticePage').then(m => ({ default: m.PracticePage })));
@@ -86,11 +93,8 @@ const WordReviewSession = lazyPage(() => import('@/features/mistakes/components/
 const ProfilePage = lazyPage(() => import('@/features/awards/components/ProfilePage').then(m => ({ default: m.ProfilePage })));
 const JourneyPhone = lazyPage(() => import('@/features/journey/components/JourneyPhone').then(m => ({ default: m.JourneyPhone })));
 const PracticePhone = lazyPage(() => import('@/features/pacing/components/PracticePhone').then(m => ({ default: m.PracticePhone })));
-const NotebookPhone = lazyPage(() => import('@/features/mistakes/components/NotebookPhone').then(m => ({ default: m.NotebookPhone })));
 const ConvertPhone = lazyPage(() => import('@/features/resources/components/ConvertPhone').then(m => ({ default: m.ConvertPhone })));
-const MistakeNotebookView = lazyPage(() => import('@/features/mistakes/components/MistakeNotebookView').then(m => ({ default: m.MistakeNotebookView })));
 const ConvertPage = lazyPage(() => import('@/features/resources/components/ConvertPage').then(m => ({ default: m.ConvertPage })));
-const SessionLoggerModal = lazyPage(() => import('@/features/study-sessions/components/SessionLoggerModal').then(m => ({ default: mountClosed(m.SessionLoggerModal) })));
 const SessionResultScreen = lazyPage(() => import('@/features/study-sessions/components/SessionResultScreen').then(m => ({ default: m.SessionResultScreen })));
 const SettingsModal = lazyPage(() => import('@/features/account/components/SettingsModal').then(m => ({ default: mountClosed(m.SettingsModal) })));
 const TransferChoiceDialog = lazyPage(() => import('@/features/account/components/TransferChoiceDialog').then(m => ({ default: m.TransferChoiceDialog })));
@@ -179,7 +183,12 @@ export const App: React.FC = () => {
   // "Xem gói" on the out-of-uses screen inside a capture opens Gói & lượt Sóc.
   useEffect(() => onOpenPlans(() => setActiveTab('plans')), [setActiveTab]);
   const [notebookSourceFilter, setNotebookSourceFilter] = useState<{ owner: string | null; names?: string[]; part?: number } | null>(null);
-  const [sessionMistakeRequest, setSessionMistakeRequest] = useState<{ id: string; owner: string | null; sourceName?: string; sessionId?: string; detailSessionId?: string } | null>(null);
+  const [sessionMistakeRequest, setSessionMistakeRequest] = useState<{ id: string; owner: string | null; sourceName?: string; sessionId?: string; detailSessionId?: string; manual?: boolean } | null>(null);
+  // "Chụp một câu sai" from Hôm nay opens over Hôm nay (design/previews/group-d-2026-12-07 D2).
+  const [todayCaptureOpen, setTodayCaptureOpen] = useState(false);
+  // "Làm 1 đề full" explains first, the score form comes after (design/previews/group-d-2026-12-07 D1).
+  const [fullTestIntro, setFullTestIntro] = useState(false);
+  useEffect(() => { if (activeTab !== 'dashboard') setTodayCaptureOpen(false); }, [activeTab]);
   useEffect(() => { if (activeTab !== 'mistakes') { setNotebookSourceFilter(null); setSessionMistakeRequest(null); } }, [activeTab]);
 
   // Mẻ tự do (the old Pomodoro, the old /phong-thi link) is no longer offered: those links open Part 5.
@@ -571,7 +580,7 @@ export const App: React.FC = () => {
   const newBadges = useMemo(() => activeTab === 'awards' ? 0 : unseenTiers(computeTierBadges(badgeValues(bundle, today), loadBest(activeOwner ?? null), computeBadges(bundle, today)), activeOwner ?? null), [bundle, today, activeOwner, activeTab]);
   const startTodayTask = (task: TodayTask) => {
     if (task.kind === 'SESSION') openTrapSession();
-    else if (task.kind === 'FIRST_CAPTURE') openNewMistake();
+    else if (task.kind === 'FIRST_CAPTURE') setTodayCaptureOpen(true);
     else if (task.kind === 'REVIEW_WORDS') openWordReview();
     else if (task.kind === 'REVIEW_MISTAKES') {
       // The task's count is today's whole batch; cards already reviewed today come off it.
@@ -579,10 +588,10 @@ export const App: React.FC = () => {
       openReview(undefined, left > 0 ? left : MISTAKE_BATCH_CAP);
     }
     else if (task.kind === 'PART_TIMER' && task.part) navigateToPacing(`PART_${task.part}` as ReadingPartType);
-    else if (task.kind === 'FULL_TEST') openSessionLogger();
+    else if (task.kind === 'FULL_TEST') setFullTestIntro(true);
   };
   // First-visit page tips wait while anything else holds the screen.
-  const tipsHeld = isSessionModalOpen || savedTest !== null || reviewCards !== null || wordReview !== null || trapSession !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
+  const tipsHeld = isSessionModalOpen || todayCaptureOpen || fullTestIntro || savedTest !== null || reviewCards !== null || wordReview !== null || trapSession !== null || practiceFocus || isSettingsModalOpen || editingPacing !== null || aiSignInOpen || Boolean(account.pendingTransfer);
   const guidePage = <GuidePage profile={profile} sessions={sessions} mistakes={mistakes} onBack={goBack} onOpenSessionLogger={() => openSessionLogger()} onNavigate={setActiveTab} />;
   const updateProfile = (update: (current: UserProfile) => UserProfile) => {
     saveUserProfile(update(loadUserProfile()));
@@ -631,6 +640,12 @@ export const App: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         
         <AiQueueToast />
+        {activeTab === 'dashboard' && <TodayCapture open={todayCaptureOpen} phone={isPhone} sessions={sessions} mistakes={mistakes}
+          onOpenChange={setTodayCaptureOpen} onAddBatch={handleAddMistakes} onUpdate={handleUpdateMistake}
+          onManual={() => { setNotebookSourceFilter(null); setSessionMistakeRequest({ id: generateUUID(), owner: getActiveAccountId(), manual: true }); setActiveTab('mistakes'); }}
+          onOpenNotebook={() => { setNotebookSourceFilter(null); setActiveTab('mistakes'); }} />}
+        {fullTestIntro && <FullTestIntro phone={isPhone} sessions={sessions} today={today}
+          onClose={() => setFullTestIntro(false)} onLog={() => { setFullTestIntro(false); openSessionLogger({ sessionType: 'FULL_TEST' }); }} />}
         <ConnectionBanner
           accountActive={Boolean(getActiveAccountId() || account.hasAccountSession)}
           status={account.status}
@@ -669,6 +684,7 @@ export const App: React.FC = () => {
                 dueMistakesCount={dueMistakesCount}
                 soc={soc}
                 onNavigate={setActiveTab}
+                onSaveSession={session => handleSaveSession(session)}
               />
             )}
             {(activeTab === 'history' || activeTab === 'analytics') && (
@@ -744,6 +760,7 @@ export const App: React.FC = () => {
             onOpenTest={openTestDetail}
             onOpenJourney={() => setActiveTab('history')}
             onOpenGuide={() => setActiveTab('guide')}
+            onSaveSession={session => handleSaveSession(session)}
           />
         ) : showGuide ? guidePage : showPlans ? <PlansPage onBack={goBack} /> : showConvert ? (
           <ConvertPage key={activeOwner ?? 'guest'} sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} />
@@ -835,6 +852,7 @@ export const App: React.FC = () => {
         key={sessionModalOwner.current ?? 'guest'}
         isOpen={isSessionModalOpen}
         onClose={closeSessionLogger}
+        onCapture={() => { if (activeTab === 'dashboard') setTodayCaptureOpen(true); else openNewMistake(); }}
         onSaveSession={handleSaveSession}
         sessions={sessions}
         prefill={sessionPrefill}
