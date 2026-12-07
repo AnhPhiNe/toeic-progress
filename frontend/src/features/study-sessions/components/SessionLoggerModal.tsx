@@ -1015,19 +1015,12 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
             </div>
             <ContainerScrollCue containerRef={formBodyRef} resetKey={`${sessionType}-${wrongEntry}`} />
           </div>
-          <div className="rdl-foot shrink-0 space-y-2 bg-white">
+          {(scoreError || duplicateNotice || !awaitingRead) && <div className="rdl-foot shrink-0 space-y-2 bg-white">
           {/* Submit Button */}
           {scoreError && <p role="alert" className="rdl-err text-xs text-rose-600 dark:text-rose-400">{scoreError}</p>}
           {duplicateNotice}
           <div className="flex flex-wrap items-center justify-end gap-2 max-md:flex-nowrap">
-            {/* Điện thoại: đã có nút X ở đầu form, nên bỏ "Hủy" để hai nút lưu đủ rộng */}
-            <button
-              type="button"
-              onClick={closeWithDraft}
-              className="rdl-cancel max-md:hidden mr-auto min-h-10 px-3 py-2 cursor-pointer"
-            >
-              Hủy
-            </button>
+            {/* No "Hủy": the × at the top closes (design/previews/group-d-2026-12-07 D4). */}
             {!awaitingRead && !wrongEntry && !duplicate && onAddMistakeForSession && (sessionType === 'FULL_TEST' || practiceRows.some(r => r.part >= 5)) && (
               <button
                 type="submit"
@@ -1047,7 +1040,7 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
               <span>{duplicate ? 'Vẫn lưu' : isEditing ? 'Lưu thay đổi' : wrongEntry ? 'Lưu điểm' : 'Lưu kết quả'}</span>
             </button>}
           </div>
-          </div>
+          </div>}
 
         </form>
 

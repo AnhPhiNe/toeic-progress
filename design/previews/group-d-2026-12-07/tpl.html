@@ -1,0 +1,247 @@
+<!doctype html><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2f3a33;--mut:#6b746e;--line:#e9e7e1;--g:#348442;--gd:#245c2e;--gl:#e9f6ec;--p:#d23a62;--pd:#a52449;--pl:#fff0f4;--b:#1879c0;--o:#e08a00;--v:#7c4fe0}
+body{font-family:Nunito,system-ui,sans-serif;background:#ece8e1;color:var(--ink);padding:24px;width:1340px}
+.page{display:none}.page.on{display:block}
+h1.t{font-size:24px;font-weight:900;margin-bottom:4px}
+p.lead{font-weight:800;color:var(--mut);margin-bottom:18px;font-size:14px}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:900;margin-right:6px}
+.new{display:inline-block;background:var(--gl);color:var(--gd);border-radius:7px;padding:0 6px;font-size:12px;font-weight:900;margin-right:4px}
+.cap{margin-top:12px;font-weight:800;font-size:13.5px;line-height:1.5}
+.cap li{list-style:none;margin-bottom:4px}.cap b{font-weight:900}
+.cap .was{color:var(--mut)}
+/* ---------- desktop ---------- */
+.drow{display:flex;gap:20px;align-items:flex-start}
+.dfig{width:628px;flex:none}
+.dfig figcaption{font-weight:900;font-size:17px;margin-bottom:10px}
+.dfig figcaption small{font-weight:800;color:var(--mut);font-size:13px;margin-left:4px}
+.stage{position:relative;width:628px;height:600px;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.13)}
+.stage .bg{position:absolute;inset:0;background:url(ref/d-home.png) -330px 0/1280px 800px;filter:blur(1.5px)}
+.stage .dim{position:absolute;inset:0;background:rgba(40,46,42,.42)}
+.modal{position:absolute;left:50%;transform:translateX(-50%);background:#fff;border-radius:26px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-weight:800}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 0}
+.mh b{font-size:22px;font-weight:900}
+.x{width:34px;height:34px;border-radius:50%;background:#f2f1ee;display:grid;place-items:center;font-weight:900;color:#6b746e}
+.soc{background:url(ref/p-fulltest.png) -132px -96px/390px 844px;flex:none}
+/* D1 */
+.ft{top:70px;width:520px;padding-bottom:20px}
+.ft-hero{display:flex;gap:16px;align-items:center;margin:14px 22px 0;background:#fff7e3;border-radius:20px;padding:14px 16px}
+.ft-hero .soc{width:120px;height:122px;border-radius:16px;background-color:#ffe9ef}
+.ft-hero p{font-size:15px;line-height:1.5}
+.ft-hero p b{font-weight:900}
+.ft-steps{display:flex;gap:8px;margin:14px 22px 0}
+.ft-steps div{flex:1;background:#f7f6f2;border-radius:16px;padding:10px 10px 9px;font-size:13px;line-height:1.35}
+.ft-steps i{display:grid;place-items:center;width:26px;height:26px;border-radius:9px;font-style:normal;font-weight:900;color:#fff;font-size:13px;margin-bottom:5px}
+.ft-last{margin:12px 22px 0;font-size:13px;color:var(--mut)}
+.ft-last b{color:var(--ink);font-weight:900}
+.go{margin:16px 22px 0;display:flex;gap:10px}
+.btn{height:52px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:16px;padding:0 20px}
+.btn.g{flex:1;background:var(--g);color:#fff;box-shadow:0 4px 0 var(--gd)}
+.btn.w{background:#fff;color:var(--ink);box-shadow:0 3px 0 #e2ded5;border:2px solid #ece9e2}
+.btn.pk{flex:1;background:var(--p);color:#fff;box-shadow:0 4px 0 var(--pd)}
+.btn.pk.off{background:#f2b6c6;box-shadow:0 4px 0 #e3a0b2}
+/* D3 */
+.cm{top:26px;width:560px;padding-bottom:18px}
+.bar{display:flex;gap:6px;margin:12px 22px 0}.bar i{flex:1;height:5px;border-radius:9px;background:#f1e6ea}.bar i:first-child{background:#f07a98}
+.de{margin:14px 22px 0;background:#f7f6f2;border-radius:14px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+.de small{display:block;font-size:11.5px;color:var(--mut)}.de b{font-weight:900;font-size:15px}.de em{font-style:normal;color:var(--p);font-weight:900;font-size:14px}
+.pt{margin:12px 22px 0}
+.pt h4{font-size:15px;font-weight:900}
+.chips{display:flex;gap:6px;align-items:center;margin-top:7px;font-size:11px;font-weight:900;color:var(--mut)}
+.chips span{border-radius:10px;padding:4px 9px;background:#f2f1ee;color:#555;font-size:12.5px}
+.chips span.on{background:var(--pl);color:var(--p);box-shadow:inset 0 0 0 2px #f07a98}
+.chips span.n{background:#f1edfd;color:var(--v)}
+.chips .sep{width:1px;height:18px;background:#ddd;padding:0}
+.pt p{font-size:12.5px;color:#a07a00;margin-top:7px}
+.drop{margin:12px 22px 0;border:2.5px dashed #f2a3b8;background:var(--pl);border-radius:20px;padding:18px;text-align:center}
+.drop .soc{width:64px;height:66px;margin:0 auto;background-size:208px 450px;background-position:-70px -51px}
+.drop b{display:block;font-weight:900;font-size:15.5px;margin-top:6px}
+.drop small{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
+.drop .pick{display:inline-block;margin-top:10px;background:#fff;border-radius:13px;padding:8px 16px;font-weight:900;box-shadow:0 3px 0 #ecd6dd}
+.foot{display:flex;align-items:center;gap:12px;margin:16px 22px 0}
+.other{font-weight:900;font-size:15px;position:relative}
+.menu{width:100%;margin-top:4px;background:#fff;border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.2);padding:6px}
+.menu div{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px}
+.menu div:nth-child(2){background:#f7f6f2}
+.menu i{font-style:normal;font-size:16px;width:22px}
+.menu b{display:block;font-weight:900;font-size:14px}.menu small{display:block;font-size:12px;color:var(--mut);line-height:1.35}
+.tog{margin-left:auto;flex:none;width:36px;height:21px;border-radius:99px;background:#cfd6d1;position:relative;margin-top:2px}
+.tog:after{content:'';position:absolute;left:3px;top:3px;width:15px;height:15px;border-radius:50%;background:#fff}
+.shot{margin:12px 22px 0;display:flex;align-items:center;gap:12px;background:#fff8e8;border:2px solid #f6dfa6;border-radius:16px;padding:9px 12px}
+.shot .tg{flex:none;width:46px;height:27px;border-radius:99px;background:#cfd6d1;position:relative;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.shot .tg:after{content:'';position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.shot.on{background:#eaf7ed;border-color:#9fd6aa}
+.shot.on .tg{background:var(--g)}.shot.on .tg:after{left:22px}
+.shot b{display:block;font-weight:900;font-size:14.5px}.shot small{display:block;font-size:12px;color:var(--mut);font-weight:800}
+.shot.on small{color:var(--gd)}
+.shot .q{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #eadfc2;display:grid;place-items:center;font-weight:900;font-size:13px;color:#a07a00}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;background:var(--ink);color:#fff;border-radius:16px;padding:11px 16px;font-weight:900;font-size:14px;display:flex;gap:14px;align-items:center;white-space:nowrap}
+.toast u{color:#9fe0ad;text-decoration:none}
+.before{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+.before img{width:200px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.before p{font-size:12.5px;font-weight:800;color:var(--mut);line-height:1.45}
+.small{display:flex;gap:20px;margin-top:22px;align-items:flex-start}
+.box{flex:1;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 3px 0 #e2ded5}
+.box h3{font-size:16px;font-weight:900;margin-bottom:6px}
+.box p{font-size:13.5px;font-weight:800;line-height:1.5}
+.box s{color:#b0473f}
+/* ---------- phone ---------- */
+.prow{display:flex;gap:26px;align-items:flex-start}
+.pfig{width:390px;flex:none}
+.pfig figcaption{font-weight:900;font-size:17px;margin-bottom:10px}
+.pfig figcaption small{font-weight:800;color:var(--mut);font-size:13px;margin-left:4px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.13);background:#fbfaf6}
+.ph .bg{position:absolute;inset:0;background:url(ref/p-home.png) 0 0/390px 844px}
+.ph .dim{position:absolute;inset:0;background:rgba(40,46,42,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px 24px;font-weight:800}
+.grab{width:44px;height:5px;border-radius:9px;background:#ddd8cf;margin:0 auto 12px}
+.sheet h2{font-size:21px;font-weight:900}
+.sheet .sub{font-size:13px;color:var(--mut);margin-top:2px}
+.sheet .ft-hero{margin:12px 0 0;padding:12px}
+.sheet .ft-hero .soc{width:92px;height:94px;background-size:299px 647px;background-position:-101px -74px}
+.sheet .ft-hero p{font-size:14px}
+.sheet .ft-steps{margin:10px 0 0}
+.sheet .ft-steps div{font-size:12px;padding:8px}
+.sheet .ft-last{margin:10px 0 0}
+.sheet .go{margin:14px 0 0;flex-direction:column}
+.sheet .btn{height:54px;flex:none}
+.done-row{position:absolute;left:14px;right:14px;top:592px;height:58px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 6px;font-weight:900}
+.done-row i{width:26px;height:26px;border-radius:8px;background:var(--g);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.done-row b{flex:1;color:#a3aba5;text-decoration:line-through;font-size:15px}
+.done-row em{font-style:normal;color:#a3aba5;font-size:13px}
+.sheet .later{text-align:center;font-weight:900;color:var(--mut);margin-top:12px;font-size:14.5px}
+.ptoast{position:absolute;left:14px;right:14px;bottom:96px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-weight:900;font-size:14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.ptoast u{color:#9fe0ad;text-decoration:none}
+.tick{position:absolute;left:16px;right:16px;bottom:113px}
+/* phone review */
+.rv{position:absolute;inset:0;background:#fbf8f3;padding:16px 16px 0;font-weight:800}
+.rv-top{display:flex;align-items:center;gap:10px}
+.rv-top .x{background:#fff;box-shadow:0 2px 0 #e7e2d9;border-radius:14px;width:42px;height:42px}
+.rv-top .pb{flex:1;height:8px;border-radius:9px;background:#f0e4e8}
+.rv-top .pb i{display:block;width:33%;height:100%;border-radius:9px;background:#f07a98}
+.rv-top em{font-style:normal;color:var(--p);font-weight:900;font-size:14px}
+.rv .chipz{display:flex;gap:6px;margin-top:14px}
+.rv .chipz span{background:var(--p);color:#fff;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:900}
+.rv .chipz span.t{background:#efeafd;color:var(--v)}
+.psg{margin-top:10px;background:#fff;border-radius:16px;padding:11px 13px;font-size:13px;line-height:1.5;box-shadow:0 2px 0 #eee8de;max-height:236px;overflow:hidden;position:relative}
+.psg h5{font-size:12px;font-weight:900;color:var(--mut);margin-bottom:4px}
+.psg:after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(transparent,#fff)}
+.rv h3{font-size:16.5px;font-weight:900;margin-top:12px;line-height:1.35}
+.opt{display:flex;gap:10px;align-items:center;background:#fff;border-radius:15px;padding:10px 12px;margin-top:7px;box-shadow:0 2px 0 #eee8de;font-size:14px;font-weight:900}
+.opt i{font-style:normal;width:26px;height:26px;border-radius:8px;background:#f2f1ee;display:grid;place-items:center;font-size:13px;color:#666}
+</style>
+
+<section class="page" id="desk">
+  <h1 class="t">Nhóm D · Máy tính</h1>
+  <p class="lead">Mỗi việc của Sóc mở đúng thứ cần làm, đóng xong vẫn ở Hôm nay.</p>
+  <div class="drow">
+    <figure class="dfig">
+      <figcaption><span class="tag">D1</span>Bấm "Làm 1 đề full"<small>trước khi ghi điểm</small></figcaption>
+      <div class="stage"><div class="bg"></div><div class="dim"></div>
+        <div class="modal ft">
+          <div class="mh"><b>Làm 1 đề full · 120 phút</b><span class="x">✕</span></div>
+          <div class="ft-hero"><div class="soc"></div>
+            <p>Làm đề ở <b>sách hay web bạn quen</b>, 2 tiếng liền như thi thật. Xong thì chụp trang kết quả, <b>Sóc ghi điểm và các câu sai</b>.</p></div>
+          <div class="ft-steps">
+            <div><i style="background:#f0a020">1</i><b>Làm đề</b><br>Nghe 45′ + Đọc 75′</div>
+            <div><i style="background:var(--p)">2</i><b>Chụp kết quả</b><br>trang điểm, đáp án</div>
+            <div><i style="background:var(--g)">3</i><b>Sóc ghi lại</b><br>điểm + câu sai</div>
+          </div>
+          <p class="ft-last">Đề gần nhất: <b>ETS 2024 Test 04 · 960</b> · 85 ngày trước</p>
+          <div class="go"><span class="btn g">Mình làm xong rồi · Ghi điểm</span><span class="btn w">Để sau</span></div>
+        </div>
+      </div>
+      <ul class="cap">
+        <li><span class="new">MỚI</span>Một tấm giải thích trước, <b>không bật ngay khung điểm</b> khi chưa làm đề.</li>
+        <li><span class="new">MỚI</span>"Mình làm xong rồi" mở Ghi điểm như cũ. "Để sau" chỉ đóng lại, việc vẫn còn.</li>
+      </ul>
+      <div class="before"><img src="ref/d-fulltest.png"><p><b>Trước:</b> bấm việc là ra ngay khung "Chụp trang kết quả", trong khi chưa làm đề. Có cả "Hủy" lẫn ✕.</p></div>
+    </figure>
+
+    <figure class="dfig">
+      <figcaption><span class="tag">D2</span><span class="tag">D3</span>Bấm "Chụp một câu sai"<small>gọn hơn, mở ngay trên Hôm nay</small></figcaption>
+      <div class="stage"><div class="bg"></div><div class="dim"></div>
+        <div class="modal cm">
+          <div class="mh"><b>Chụp câu sai</b><span class="x">✕</span></div>
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="de"><div><small>Đề</small><b>ETS 2024 Test 04</b></div><em>Đổi ▾</em></div>
+          <div class="pt"><h4>Part 5 · Điền câu</h4>
+            <div class="chips">ĐỌC <span class="on">P5</span><span>P6</span><span>P7</span><span class="sep"></span>NGHE <span class="n">P1</span><span class="n">P2</span><span class="n">P3</span><span class="n">P4</span></div>
+          </div>
+          <div class="drop"><div class="soc"></div><b>Thả ảnh trang có câu sai vào đây</b><small>hoặc dán Ctrl+V · Sóc tìm trong cả 30 câu Part 5</small><span class="pick">Chọn ảnh từ máy</span></div>
+          <div class="shot"><span class="tg"></span><span><b>⚡ Tự lấy ảnh chụp màn hình</b><small>Bật lên, chụp bằng Win+Shift+S là ảnh tự vào đây</small></span><span class="q">?</span></div>
+          <div class="foot">
+            <span class="other">Cách khác ▾</span>
+            <span class="btn pk off" style="margin-left:auto;flex:none">Gửi Sóc đọc</span>
+          </div>
+        </div>
+      </div>
+      <ul class="cap">
+        <li><span class="new">D2</span>Mở <b>ngay trên Hôm nay</b> (nền là Hôm nay, không chuyển sang Sổ tay). Lưu xong hiện "✓ Đã lưu vào Sổ tay · Xem" (như màn điện thoại ②).</li>
+        <li><span class="new">D3</span>Công tắc <b>"Tự lấy ảnh chụp màn hình" giữ ngay trên màn</b>, to và dễ bấm: cả dòng là nút, có lời giải thích, "?" mở cách dùng. Mẹo chụp và tự gõ nằm trong <b>Cách khác</b>. Bỏ tiêu đề "Ảnh đã chụp" khi chưa có ảnh và dòng "Thêm ảnh để gửi" (nút mờ đã nói rồi).</li>
+      </ul>
+      <div class="before"><img src="ref/d-capture.png"><p><b>Trước:</b> chuyển sang Sổ tay rồi mới mở; khung có công tắc, "Cách dùng?", dòng vàng, "Thêm ảnh để gửi" cùng lúc.</p></div>
+    </figure>
+  </div>
+  <div class="small">
+    <div class="box"><h3><span class="tag">D3</span>Khi bật, và "Cách khác"</h3><div class="shot on" style="margin:0 0 8px"><span class="tg"></span><span><b>⚡ Đang tự lấy ảnh</b><small>Chụp bằng Win+Shift+S, ảnh tự vào khung</small></span><span class="q">?</span></div><div class="menu">
+                <div><i>✏️</i><span><b>Tự gõ một câu</b><small>Gõ câu hỏi và đáp án thay vì chụp</small></span></div>
+                
+                <div><i>💡</i><span><b>Chụp sao cho Sóc đọc rõ</b><small>3 mẹo, 20 giây</small></span></div>
+              </div></div>
+    <div class="box"><h3><span class="tag">D4</span>Ghi điểm trên máy tính</h3><p>Bỏ nút <s>Hủy</s> ở chân khung, đã có ✕ ở góc (điện thoại vốn không có Hủy).</p></div>
+    <div class="box"><h3><span class="tag">D5</span>Dữ liệu mẫu</h3><p>Thẻ Part 7 mẫu (câu 196, câu 182) có thêm <b>đoạn văn</b>, để người xem thử ôn được thật (xem màn điện thoại ③).</p></div>
+  </div>
+</section>
+
+<section class="page" id="phone">
+  <h1 class="t">Nhóm D · Điện thoại</h1>
+  <p class="lead">Cùng ý như máy tính: giải thích trước khi đòi điểm, đóng xong vẫn ở Hôm nay.</p>
+  <div class="prow">
+    <figure class="pfig">
+      <figcaption>① Làm 1 đề full<small>tấm dưới</small></figcaption>
+      <div class="ph"><div class="bg"></div><div class="dim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <h2>Làm 1 đề full · 120 phút</h2><p class="sub">Đã 85 ngày chưa làm đề</p>
+          <div class="ft-hero"><div class="soc"></div><p>Làm đề ở <b>sách hay web bạn quen</b>. Xong thì chụp trang kết quả, <b>Sóc ghi điểm và câu sai</b>.</p></div>
+          <div class="ft-steps">
+            <div><i style="background:#f0a020">1</i><b>Làm đề</b><br>120 phút</div>
+            <div><i style="background:var(--p)">2</i><b>Chụp</b><br>trang kết quả</div>
+            <div><i style="background:var(--g)">3</i><b>Sóc ghi</b><br>điểm + câu sai</div>
+          </div>
+          <p class="ft-last">Đề gần nhất: <b>ETS 2024 Test 04 · 960</b></p>
+          <div class="go"><span class="btn g">Mình làm xong rồi · Ghi điểm</span></div>
+          <p class="later">Để sau</p>
+        </div>
+      </div>
+      <ul class="cap"><li>Bấm "Mình làm xong rồi" mới mở màn <b>Ghi điểm đề</b> như hiện nay.</li></ul>
+    </figure>
+
+    <figure class="pfig">
+      <figcaption>② Chụp xong, về Hôm nay<small>D2</small></figcaption>
+      <div class="ph"><div class="bg"></div>
+        <div class="done-row"><i>✓</i><b>Chụp một câu sai Part 5–6</b><em>xong</em></div>
+        <div class="ptoast"><span>✓ Đã lưu 1 câu vào Sổ tay</span><u>Xem ›</u></div>
+      </div>
+      <ul class="cap"><li><span class="new">MỚI</span>Đóng hay lưu khung chụp là <b>quay về Hôm nay</b>, việc được đánh dấu. Muốn xem câu vừa lưu thì bấm "Xem".</li>
+      <li class="was">Trước: đóng khung xong bị để lại ở Sổ tay.</li></ul>
+    </figure>
+
+    <figure class="pfig">
+      <figcaption>③ Ôn thẻ Part 7 mẫu<small>D5</small></figcaption>
+      <div class="ph"><div class="rv">
+        <div class="rv-top"><span class="x">✕</span><span class="pb"><i></i></span><em>1/3</em></div>
+        <div class="chipz"><span>Part 7</span><span class="t">Thời gian</span></div>
+        <div class="psg"><h5>Đoạn 1 · Thông báo tuyển dụng</h5>
+          Brightline Logistics is hiring warehouse coordinators for its Dalton facility. Applicants must submit a résumé and a reference letter by October 15. Original diplomas and transcripts will be checked at the interview. Selected candidates will be contacted by October 22 and are expected to begin work on November 3...</div>
+        <h3>Câu 196: According to the notice, what must applicants submit by October 15?</h3>
+        <div class="opt"><i>A</i>Original diplomas and transcripts</div>
+        <div class="opt"><i>B</i>A résumé and a reference letter</div>
+        <div class="opt"><i>C</i>A recent health certificate</div>
+        <div class="opt"><i>D</i>A copy of a previous contract</div>
+      </div></div>
+      <ul class="cap"><li><span class="new">MỚI</span>Thẻ mẫu có <b>đoạn văn</b> và câu hỏi tiếng Anh như đề thật. Trước: chỉ có câu hỏi dịch tiếng Việt, không có đoạn văn, không trả lời được.</li></ul>
+    </figure>
+  </div>
+</section>

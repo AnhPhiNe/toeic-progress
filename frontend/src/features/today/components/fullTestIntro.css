@@ -1,0 +1,31 @@
+/* "Làm 1 đề full" intro (design/previews/group-d-2026-12-07 D1). */
+.fti-dim { position: fixed; inset: 0; z-index: 60; background: rgba(40, 46, 42, .45); display: grid; place-items: center; padding: 20px; font-family: var(--rd-font); }
+.fti-mod { width: min(520px, 100%); background: #fff; border-radius: 26px; padding: 20px 22px 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); color: var(--rd-ink); outline: none; }
+.fti-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fti-head h2 { font-size: 22px; font-weight: 900; margin: 0; }
+.fti-x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #f2f1ee; color: var(--rd-mut); font-size: 22px; font-weight: 900; cursor: pointer; line-height: 1; }
+.fti-x:focus-visible, .fti-later:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
+.fti { font-weight: 800; }
+.fti-hero { display: flex; align-items: center; gap: 14px; margin-top: 14px; background: #fff7e3; border-radius: 20px; padding: 12px 14px; }
+.fti-soc { flex: none; border-radius: 16px; background: #ffe9ef; display: grid; place-items: center; padding: 6px 8px 0; overflow: hidden; }
+.fti-hero p { margin: 0; font-size: 15px; line-height: 1.5; }
+.fti-hero b { font-weight: 900; }
+.fti-steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; gap: 8px; }
+.fti-steps li { flex: 1; min-width: 0; background: #f7f6f2; border-radius: 16px; padding: 10px; font-size: 13px; line-height: 1.35; }
+.fti-steps i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; font-style: normal; font-weight: 900; color: #fff; font-size: 13px; margin-bottom: 5px; }
+.fti-steps i.is-o { background: #f0a020; } .fti-steps i.is-p { background: var(--rd-pink-btn); } .fti-steps i.is-g { background: var(--rd-green-btn); }
+.fti-steps b { display: block; font-weight: 900; }
+.fti-steps small { display: block; font-weight: 800; font-size: 12.5px; color: var(--rd-mut); }
+.fti-last { margin: 12px 0 0; font-size: 13px; color: var(--rd-mut); }
+.fti-last b { color: var(--rd-ink); font-weight: 900; }
+.fti-go { display: flex; gap: 10px; margin-top: 16px; }
+.fti-go .fti-main { flex: 1; min-height: 52px; font-size: 16px; }
+.fti-go .rd-btn--white { min-height: 52px; padding: 0 20px; }
+/* Phone sheet: one button, "Để sau" as a quiet link under it. */
+.ph-sheet .fti { padding: 0 2px 6px; }
+.ph-sheet .fti-hero { margin-top: 10px; }
+.ph-sheet .fti-hero p { font-size: 14px; }
+.ph-sheet .fti-steps li { font-size: 12px; padding: 8px; }
+.ph-sheet .fti-go { flex-direction: column; gap: 6px; }
+.ph-sheet .fti-go .fti-main { min-height: 54px; }
+.fti-later { border: 0; background: none; min-height: 44px; font: 900 14.5px var(--rd-font); color: var(--rd-mut); cursor: pointer; }

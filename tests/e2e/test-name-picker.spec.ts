@@ -111,7 +111,7 @@ test('adding a source from notes creates no score, and total/part forms reuse on
   await expect(canonicalPartName).toHaveCount(1);
   await canonicalPartName.click();
   await expect(partSource).toHaveValue('ETS 2025 Test 03');
-  await modal.getByRole('button', { name: 'Hủy', exact: true }).click();
+  await modal.getByRole('button', { name: 'Đóng form ghi nhận buổi học' }).click();
   const data = await page.evaluate(() => JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!));
   expect(data.sessions).toHaveLength(1); expect(data.sessions[0]).toMatchObject({ testName: 'ETS 2025 Test 03', totalScore: 750 });
   expect(data.mistakes).toHaveLength(1); expect(data.mistakes[0].sourceTestName).toBe('ETS 2025 Test 03');

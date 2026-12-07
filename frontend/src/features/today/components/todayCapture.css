@@ -1,0 +1,13 @@
+/* Notes under the capture opened from Hôm nay (design/previews/group-d-2026-12-07 D2); same look as Sổ tay's notes. */
+.tc-toasts { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 45; display: flex; flex-direction: column; gap: 8px; pointer-events: none; font-family: var(--rd-font); }
+.tc-toasts.is-desk { left: 50%; right: auto; transform: translateX(-50%); width: min(480px, calc(100vw - 32px)); bottom: 24px; }
+.tc-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; border-radius: 18px; background: #2f3a33; color: #fff; padding: 8px 8px 8px 14px; font-weight: 800; font-size: 13.5px; box-shadow: 0 8px 20px rgba(0, 0, 0, .25); }
+.tc-toast p { flex: 1; min-width: 0; margin: 0; }
+.tc-toast button { min-height: 40px; border: 0; border-radius: 12px; padding: 0 12px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 900; font-size: 13px; cursor: pointer; }
+.tc-toast .tc-toast__x { padding: 0; width: 40px; font-size: 18px; }
+.tc-toast.is-soc { background: #fff; color: var(--rd-ink); box-shadow: 0 8px 22px rgba(200, 80, 120, .25); }
+.tc-toast.is-soc button { background: var(--rd-pink-btn); color: #fff; }
+.tc-toast.is-soc .tc-toast__x { background: #f3f1ec; color: #5e6962; }
+.tc-saved p { font-weight: 900; font-size: 14px; }
+.tc-toast.tc-saved button { background: none; color: #9fe0ad; font-size: 14px; }
+.tc-toast.tc-saved button:hover { text-decoration: underline; }
