@@ -92,7 +92,7 @@
 .jr-trend { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: #f3faf4; border-radius: 14px; padding: 8px 10px; font-weight: 800; font-size: 12.5px; color: #4d5850; }
 .jr-trend svg { position: static; width: 96px; height: 30px; flex: none; }
 .jr-pn-btns { display: flex; gap: 8px; margin-top: 12px; }
-.jr-btn { flex: 1; border: 0; text-align: center; white-space: nowrap; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 13.5px; box-shadow: 0 4px 0 var(--rd-green-soft-lip); cursor: pointer; }
+.jr-btn { flex: 1; border: 0; text-align: center; white-space: nowrap; background: var(--rd-green-btn); color: #fff; border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 13.5px; box-shadow: 0 4px 0 var(--rd-green-btn-d); cursor: pointer; }
 .jr-btn.is-w { background: #fff; color: var(--rd-green-d); box-shadow: 0 0 0 2px #d9e7dc, 0 4px 0 #d9e7dc; }
 .jr-btn:active { transform: translateY(2px); box-shadow: none; }
 .jr-btn:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }

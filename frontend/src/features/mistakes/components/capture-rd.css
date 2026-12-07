@@ -25,8 +25,8 @@
 .cap-foot .rd-btn { padding: 13px 24px; }
 .cap-foot .rd-btn:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
 .cap-sm { padding: 9px 14px; font-size: 14px; border-radius: 13px; }
-.rd-btn.cap-sm { box-shadow: 0 4px 0 var(--rd-btn-d, var(--rd-green-soft-lip)); }
-.rd-btn.cap-sm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-btn-d, var(--rd-green-soft-lip)); }
+.rd-btn.cap-sm { box-shadow: 0 4px 0 var(--rd-btn-d, var(--rd-green-btn-d)); }
+.rd-btn.cap-sm:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--rd-btn-d, var(--rd-green-btn-d)); }
 .cap-dim .rd-btn:disabled { opacity: .45; cursor: default; filter: none; transform: none; }
 
 .cap-link { border: 0; background: none; padding: 4px 0; font-weight: 900; font-size: 14.5px; color: var(--rd-pink-d); cursor: pointer; }

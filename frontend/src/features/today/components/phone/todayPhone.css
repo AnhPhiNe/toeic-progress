@@ -51,7 +51,7 @@ button.tp-cup { cursor: pointer; }
   font-weight: 900; font-size: 15px; padding: 0 15px; white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .15); cursor: pointer; }
 .tp-go:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
 .tp-go:disabled { opacity: .55; cursor: default; }
-.tp-go--wide { width: 100%; margin-top: 12px; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); box-shadow: 0 5px 0 var(--rd-green-soft-lip); font-size: 16px; min-height: 50px; }
+.tp-go--wide { width: 100%; margin-top: 12px; background: var(--rd-green-btn); color: #fff; box-shadow: 0 5px 0 var(--rd-green-btn-d); font-size: 16px; min-height: 50px; }
 .tp-skip { position: absolute; right: -4px; top: -10px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #fff; color: #636e67; display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
 .tp-skip::before { content: ''; position: absolute; inset: -8px; }
 .tp-donebox { display: flex; align-items: center; gap: 12px; background: #eef9ef; border-radius: 20px; padding: 10px 12px 10px 14px; flex: none; }
@@ -114,7 +114,7 @@ button.tp-cup { cursor: pointer; }
 .tp-inp { display: flex; gap: 8px; margin-top: 12px; }
 .tp-inp input { flex: 1; min-width: 0; min-height: 48px; border: 0; border-radius: 14px; box-shadow: inset 0 0 0 2px #e3e6e3; padding: 0 14px; font: 800 16px var(--rd-font); color: var(--rd-ink); background: #fff; }
 .tp-inp input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--rd-blue); }
-.tp-addbtn { min-height: 48px; border: 0; border-radius: 14px; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); font: 900 15px var(--rd-font); padding: 0 18px; box-shadow: 0 4px 0 var(--rd-green-soft-lip); }
+.tp-addbtn { min-height: 48px; border: 0; border-radius: 14px; background: var(--rd-green-btn); color: #fff; font: 900 15px var(--rd-font); padding: 0 18px; box-shadow: 0 4px 0 var(--rd-green-btn-d); }
 .tp-addbtn:disabled { opacity: .5; box-shadow: none; }
 .tp-sw { position: relative; display: flex; align-items: center; min-height: 52px; padding: 4px 2px; font-weight: 900; font-size: 14.5px; }
 .tp-sw span { flex: 1; }

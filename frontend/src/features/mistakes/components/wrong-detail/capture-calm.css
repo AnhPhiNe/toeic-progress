@@ -1,5 +1,5 @@
 /* capture-calm (design/previews/capture-v3): the calmer Cần chụp. Loaded after capture-v2.css, so it wins ties. */
-.wd.cv .rd-btn--green { --rd-btn: var(--rd-green-soft-bg); --rd-btn-d: var(--rd-green-soft-lip); --rd-btn-ink: var(--rd-green-soft-ink); }
+.wd.cv .rd-btn--green { --rd-btn: var(--rd-green-btn); --rd-btn-d: var(--rd-green-btn-d); --rd-btn-ink: #fff; }
 .wd.cv .rd-btn:disabled { opacity: .5; }
 
 /* list: wrong-number chips lead */

@@ -173,7 +173,7 @@
 .pr-bot { display: flex; gap: 10px; padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, #fbfaf7 30%); }
 .pr-btn { flex: 1; min-height: 54px; border: 0; border-radius: 99px; font-weight: 900; font-size: 16px; cursor: pointer; }
 .pr-btn--white { background: #fff; color: #d3456b; box-shadow: 0 4px 0 #e8e3dc; }
-.pr-btn--go { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); box-shadow: 0 5px 0 var(--rd-green-soft-lip); }
+.pr-btn--go { background: var(--rd-green-btn); color: #fff; box-shadow: 0 5px 0 var(--rd-green-btn-d); }
 .pr-btn:active { transform: translateY(3px); }
 .pr-main > .pr-btn { flex: none; }
 .pr-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 24px; }
@@ -340,8 +340,8 @@
 .pc-rev .cap-row-acts { flex-direction: column; gap: 0; margin: -10px -8px 0 0; }
 .pc-rev .cap-del { width: 44px; height: 44px; }
 /* Saving is green, the next step is pink. */
-.pc-send.is-save { background: var(--rd-green-soft-bg); box-shadow: 0 5px 0 var(--rd-green-soft-lip);color: var(--rd-green-soft-ink);}
-.pc-send.is-save:active:not(:disabled) { box-shadow: 0 2px 0 var(--rd-green-soft-lip); }
+.pc-send.is-save { background: var(--rd-green-btn); box-shadow: 0 5px 0 var(--rd-green-btn-d);color: #fff;}
+.pc-send.is-save:active:not(:disabled) { box-shadow: 0 2px 0 var(--rd-green-btn-d); }
 .pc-send.is-save:disabled { background: #4a544d; color: #aab3ad; box-shadow: none; }
 .pc-all.pc-manual { min-height: 44px; color: #136fb3; font-size: 14px; }
 

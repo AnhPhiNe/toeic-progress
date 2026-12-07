@@ -85,7 +85,7 @@ function StreakPopover({ anchor, streak, longestStreak, studiedDates, today, onC
               <li key={day.iso} aria-label={`${day.label}: ${done ? 'đã học' : isToday ? 'hôm nay, chưa học' : 'chưa học'}`}
                 className={'flex flex-col items-center gap-1.5 text-[11px] font-bold ' + (done ? 'text-[#2f3a33]' : isToday ? 'text-[#e2701a]' : 'text-[#b3bab4]')}>
                 <span className={'flex h-[30px] w-[30px] items-center justify-center rounded-full ' + (done
-                  ? 'bg-[var(--rd-fire-soft-bg)] text-[var(--rd-fire-soft-ink)] shadow-[0_2px_0_var(--rd-fire-soft-lip)]'
+                  ? 'bg-[var(--rd-fire-btn)] text-[#fff] shadow-[0_2px_0_var(--rd-fire-btn-d)]'
                   : isToday ? 'border-2 border-dashed border-[#e2701a]' : 'bg-[#f6f8f6]')}>
                   {done && (isToday ? <Flame size={16} strokeWidth={2.6} aria-hidden="true" /> : <Check size={16} strokeWidth={3} aria-hidden="true" />)}
                 </span>

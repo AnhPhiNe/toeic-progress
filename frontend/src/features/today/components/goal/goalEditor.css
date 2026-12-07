@@ -41,9 +41,9 @@
 .ge-ch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 .ge-clr { width: 32px; height: 32px; border-radius: 10px; border: 0; background: #f3f4f2; font-weight: 900; font-size: 13px; color: #9aa39d; cursor: pointer; flex: none; }
 
-.ge-cta { display: block; width: 100%; margin-top: 16px; min-height: 52px; border: 0; border-radius: 16px; background: var(--rd-green-soft-bg); box-shadow: 0 5px 0 var(--rd-green-soft-lip); color: var(--rd-green-soft-ink); font-weight: 900; font-size: 17px; cursor: pointer; }
+.ge-cta { display: block; width: 100%; margin-top: 16px; min-height: 52px; border: 0; border-radius: 16px; background: var(--rd-green-btn); box-shadow: 0 5px 0 var(--rd-green-btn-d); color: #fff; font-weight: 900; font-size: 17px; cursor: pointer; }
 .ge-cta.is-gold { background: #ffc83d; box-shadow: 0 5px 0 #e0a400; color: #6b4a00; }
-.ge-cta:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--rd-green-soft-lip); }
+.ge-cta:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--rd-green-btn-d); }
 .ge-cta.is-gold:active { box-shadow: 0 3px 0 #e0a400; }
 
 .ge button:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
