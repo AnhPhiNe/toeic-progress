@@ -84,14 +84,25 @@ export function drawWeekImage(canvas: HTMLCanvasElement, text: WeekImageText, da
   roundRect(ctx, pad, cardY + 10, inner, cardH, 44); ctx.fill();
   ctx.fillStyle = '#ffffff';
   roundRect(ctx, pad, cardY, inner, cardH, 44); ctx.fill();
-  ctx.fillStyle = '#d23a62';
-  ctx.font = `900 210px ${FONT}`;
-  ctx.fillText(text.big, pad + 46, cardY + 238);
+  // The streak's orange flame (StreakCake's path, 54×60) before the number, like the app's streak card.
+  const flameX = pad + 40, flameS = 2.4;
+  ctx.save();
+  ctx.translate(flameX, cardY + 78);
+  ctx.scale(flameS, flameS);
+  ctx.fillStyle = '#ff9600';
+  ctx.fill(new Path2D('M27 2 C33 14 47 20 47 36 C47 50 38 58 27 58 C16 58 7 50 7 37 C7 27 13 21 17 15 C18 23 22 26 24 26 C22 17 23 9 27 2Z'));
+  ctx.fillStyle = '#ffd23f';
+  ctx.fill(new Path2D('M27 30 C31 36 36 39 36 46 C36 52 32 56 27 56 C22 56 18 52 18 46 C18 41 21 38 23 35 C24 39 26 40 27 40 C26 36 26 33 27 30Z'));
+  ctx.restore();
+  const numX = flameX + 54 * flameS + 14;
+  ctx.fillStyle = '#e07a00';
+  ctx.font = `900 190px ${FONT}`;
+  ctx.fillText(text.big, numX, cardY + 232);
   const bigW = ctx.measureText(text.big).width;
   ctx.fillStyle = INK;
-  ctx.font = `900 62px ${FONT}`;
-  ctx.fillText(text.bigLabel[0], pad + 46 + bigW + 40, cardY + 176);
-  ctx.fillText(text.bigLabel[1], pad + 46 + bigW + 40, cardY + 244);
+  fitFont(ctx, text.bigLabel[0], 900, 56, inner - (numX - pad) - bigW - 60);
+  ctx.fillText(text.bigLabel[0], numX + bigW + 32, cardY + 170);
+  ctx.fillText(text.bigLabel[1], numX + bigW + 32, cardY + 236);
 
   // Stat rows and the seven days, as one block centred between the big card and the footer.
   const rowsH = text.rows.length ? text.rows.length * 124 - 20 : 0;
@@ -120,9 +131,14 @@ export function drawWeekImage(canvas: HTMLCanvasElement, text: WeekImageText, da
   ctx.textAlign = 'center';
   days.forEach((on, i) => {
     const cx = pad + dot / 2 + i * (dot + gap);
-    ctx.fillStyle = on ? '#46b35a' : '#f3dcc0';
+    // Studied days look like the streak card's: orange with a white tick and a darker lip.
+    if (on) { ctx.fillStyle = '#e07a00'; ctx.beginPath(); ctx.arc(cx, cy + 7, dot / 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = on ? '#ff9600' : '#f3dcc0';
     ctx.beginPath(); ctx.arc(cx, cy, dot / 2, 0, Math.PI * 2); ctx.fill();
-    if (on) { ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.arc(cx - 16, cy - 18, 16, 0, Math.PI * 2); ctx.fill(); }
+    if (on) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 11; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - 22, cy + 2); ctx.lineTo(cx - 6, cy + 18); ctx.lineTo(cx + 24, cy - 16); ctx.stroke();
+    }
     ctx.fillStyle = '#6b6158';
     ctx.font = `800 34px ${FONT}`;
     ctx.fillText(WEEK_LABELS[i], cx, cy + dot / 2 + 46);

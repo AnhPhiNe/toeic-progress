@@ -53,12 +53,14 @@
 .nd-week { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2px #f1efe9, 0 5px 0 #ece8e0; color: var(--rd-ink); font-family: var(--rd-font); }
 .nd-week__h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .nd-week__h b { font-weight: 800; font-size: 15.5px; }
-.nd-week__h span { font-weight: 900; font-size: 14px; color: var(--rd-green-d); }
+.nd-week__h span { font-weight: 900; font-size: 14px; color: #b85b15; }
 .nd-week__go { width: 100%; min-height: 44px; font-size: 15px; }
 .nd-dots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .nd-dots li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 800; font-size: 11px; color: var(--rd-mut); }
-.nd-dots i { width: 30px; height: 30px; border-radius: 50%; background: #ecebe6; }
-.nd-dots .is-on i { background: var(--rd-green); }
+.nd-dots i { width: 30px; height: 30px; border-radius: 50%; background: #ecebe6; display: grid; place-items: center; font-style: normal; }
+/* Studied days look like the streak card's day circles: orange, white tick, darker lip. */
+.nd-dots .is-on i { background: #ff9600; box-shadow: 0 2px 0 #e07a00; }
+.nd-dots .is-on i::after { content: '✓'; color: #fff; font-weight: 900; font-size: 15px; line-height: 1; }
 .tp-panel .nd-week { margin-top: 12px; flex: none; padding: 10px 14px 12px; gap: 8px; }
 .tp-panel .nd-dots i { width: 24px; height: 24px; }
 .tp-panel .nd-week__go { min-height: 40px; }
