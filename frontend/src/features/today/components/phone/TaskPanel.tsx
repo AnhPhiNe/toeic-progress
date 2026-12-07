@@ -1,7 +1,7 @@
 import { forwardRef, type ReactNode } from 'react';
-import { Check, ChevronDown, ChevronUp, Flame, Play, Shield, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Play, X } from 'lucide-react';
 import { Soc } from '@/shared/ui/soc/Soc';
-import type { PhoneItem, PhoneItems } from '../../lib/phoneToday';
+import type { PhoneItems } from '../../lib/phoneToday';
 import type { TodayTask } from '../../lib/todayTasks';
 import type { SuggestedTask } from '@/shared/types';
 import { suggestionFrom, suggestionLabel } from '../../lib/suggestedTasks';
@@ -11,9 +11,6 @@ export interface HeroFallback { kicker: string; title: string; button: string; o
 interface Props {
   items: PhoneItems;
   fallback: HeroFallback;
-  streak: number;
-  weekDone: number;
-  weekGoal: number;
   expanded: boolean;
   gear?: readonly string[];
   onToggleExpanded: () => void;
@@ -22,20 +19,18 @@ interface Props {
   onStartSuggestion: (task: SuggestedTask) => void;
   onToggleSuggestion: (id: string) => void;
   onPracticeMore: () => void;
-  onOpenStreak: () => void;
-  /** Giải đấu tuần chip next to the streak (shown even before joining). */
-  league?: { text: string; short: string; aria: string; onOpen: () => void };
   /** Shown right under the next-task card (the Sunday / Monday week card). */
   below?: ReactNode;
 }
 
-/** Fixed bottom panel: next-task card, ONE summary row (expandable in place), footer with streak chip, count and "+ Thêm việc". */
+/**
+ * Fixed bottom panel: the next-task card, then one quiet "Còn N việc khác · Xem" line (expands in place). The streak
+ * lives beside the avatar and Xếp hạng in the avatar sheet (design/previews/today-calm-2026-12-07, proposal A).
+ */
 export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, ref) {
   const { items, fallback, expanded } = p;
   const { hero, rest, pinned, restOpen, doneCount, total } = items;
   const allDone = !hero && total > 0;
-  const allItems: PhoneItem[] = hero ? [hero, ...pinned, ...rest] : [...pinned, ...rest];
-  const names = rest.filter(i => !i.done).map(i => i.title).join(' · ');
 
   return (
     <section ref={ref} className="tp-panel" aria-label="Việc hôm nay">
@@ -102,8 +97,7 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
       {(restOpen > 0 || expanded) && !allDone && (
         <>
           <button type="button" className="tp-sum" aria-expanded={expanded} onClick={p.onToggleExpanded}>
-            <span className="tp-dots" aria-hidden="true">{allItems.map(i => <i key={i.key} className={i.done ? 'is-on' : undefined} />)}</span>
-            <span className="tp-sum__tx"><b>Còn {restOpen} việc khác</b>{!expanded && names && <small>{names}</small>}</span>
+            <span className="tp-sum__tx">Còn {restOpen} việc khác ·</span>
             <span className="tp-sum__go">{expanded ? <>Thu gọn<ChevronUp size={16} aria-hidden="true" /></> : <>Xem<ChevronDown size={16} aria-hidden="true" /></>}</span>
           </button>
           {expanded && (
@@ -125,17 +119,6 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
         </>
       )}
 
-      <div className="tp-ft">
-        <button type="button" className="tp-chip is-fire" onClick={p.onOpenStreak} aria-label={`Chuỗi ${p.streak} ngày, mở bánh nến`}>
-          <Flame size={15} fill="currentColor" aria-hidden="true" />{allDone ? `${p.streak} ngày liền` : p.streak}
-        </button>
-        {p.league && (
-          <button type="button" className="tp-chip is-league" onClick={p.league.onOpen} aria-label={p.league.aria}>
-            <Shield size={14} fill="currentColor" aria-hidden="true" />{allDone ? p.league.short : p.league.text}
-          </button>
-        )}
-        <span className="tp-chip is-count">{allDone ? `Tuần ${p.weekDone}/${p.weekGoal} buổi` : total > 0 ? `${doneCount}/${total} xong` : 'Chưa có việc'}</span>
-      </div>
     </section>
   );
 });

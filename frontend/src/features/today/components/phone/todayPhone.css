@@ -29,6 +29,10 @@ button.tp-cup { cursor: pointer; }
 .tp-chip { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .9); padding: 7px 12px; min-height: 34px;
   font-weight: 900; font-size: 13.5px; color: var(--rd-ink); box-shadow: 0 2px 0 rgba(0, 0, 0, .06); }
 .tp-chip.is-exam { color: var(--rd-violet-d); }
+/* Streak beside the avatar: orange flame like the streak cake, darker number for contrast. */
+.tp-top .tp-fire { margin-left: auto; color: #8f4510; min-height: 36px; }
+.tp-top .tp-fire svg { color: #ff9600; }
+.tp-top .tp-fire + .ph-av { margin-left: 0; }
 .tp-head { position: absolute; z-index: 5; left: 20px; right: 20px; top: calc(68px + env(safe-area-inset-top)); pointer-events: none; }
 .tp-head h1 { font-weight: 900; font-size: 27px; letter-spacing: -.6px; line-height: 1.08; margin-top: 6px; }
 .tp-head h1 em { font-style: normal; color: #f0a500; }
@@ -62,13 +66,8 @@ button.tp-cup { cursor: pointer; }
 .tp-more { display: block; min-height: 36px; border: 0; background: none; font-weight: 900; font-size: 13.5px; color: var(--rd-blue); padding: 0; }
 
 /* summary row + list */
-.tp-sum { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 4px; border: 0; background: none; text-align: left; color: var(--rd-ink); flex: none; }
-.tp-dots { display: flex; gap: 4px; flex: none; }
-.tp-dots i { width: 10px; height: 10px; border-radius: 50%; background: #dfe3df; }
-.tp-dots i.is-on { background: var(--rd-green); }
-.tp-sum__tx { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-.tp-sum__tx b { font-weight: 900; font-size: 14.5px; }
-.tp-sum__tx small { font-weight: 800; font-size: 12px; color: #8c968f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-sum { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 4px; border: 0; background: none; color: var(--rd-ink); flex: none; }
+.tp-sum__tx { font-weight: 800; font-size: 13.5px; color: #6b746e; }
 .tp-sum__go { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; font-size: 13.5px; color: var(--rd-blue); flex: none; }
 .tp-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 0 1 auto; min-height: 0; }
 .tp-list li { display: flex; align-items: center; border-top: 1.5px solid #f0eee8; }
@@ -86,9 +85,7 @@ button.tp-cup { cursor: pointer; }
 /* footer */
 .tp-ft { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex: none; flex-wrap: wrap; row-gap: 6px; }
 .tp-ft .tp-chip { box-shadow: none; font-size: 13px; }
-.tp-chip.is-fire { background: #fff3eb; color: #ff7a1a; cursor: pointer; min-height: 40px; }
-.tp-chip.is-count { background: #eef7ee; color: var(--rd-green-d); }
-.tp-chip.is-league { background: #e8f0fd; color: #2a6bc7; cursor: pointer; min-height: 40px; white-space: nowrap; }
+.tp-chip.is-fire { background: #fff3eb; cursor: pointer; }
 .tp-add { margin-left: auto; min-height: 44px; border: 0; background: none; font-weight: 900; font-size: 13.5px; color: var(--rd-blue); padding: 0 2px; }
 .tp-ft.is-links { justify-content: space-between; }
 .tp-ft.is-links .tp-add { margin-left: 0; }

@@ -222,9 +222,9 @@ for (const layout of ['phone', 'desktop'] as const) {
     await seed(page, { name: 'Linh', vocabDays: ['2026-11-30', '2026-12-01', '2026-12-03', '2026-12-04', '2026-12-06'], history: [{ at: '2026-12-05', ok: true }], base: sunday });
     const card = page.getByRole('region', { name: 'Tuần này của bạn' });
     await expect(card).toBeVisible();
-    await expect(card).toContainText('6/7 ngày học');
-    // Computers already show the week in the streak card beside it: the dots are on phones only.
-    await expect(card.locator('.nd-dots li.is-on')).toHaveCount(layout === 'phone' ? 6 : 0);
+    // Phone: one slim row (flame, count, small dots, "Xem ảnh"). Computers already show the week in the streak card.
+    await expect(card).toContainText(layout === 'phone' ? 'Tuần này 6/7' : '6/7 ngày học');
+    await expect(card.locator('.nd-mini li.is-on')).toHaveCount(layout === 'phone' ? 6 : 0);
     // The week card's button is secondary: the session hero keeps the screen's main start button.
     await expect(page.locator('.rd-btn--pink:visible')).toHaveCount(0);
     await shot(page, `week-card-${layout}`);
@@ -248,7 +248,7 @@ for (const layout of ['phone', 'desktop'] as const) {
     // Monday looks back at the same week, now ended.
     await page.clock.setFixedTime(new Date('2026-12-07T10:00:00'));
     await page.reload();
-    await expect(page.getByRole('region', { name: 'Tuần qua của bạn' })).toContainText('6/7 ngày học');
+    await expect(page.getByRole('region', { name: 'Tuần qua của bạn' })).toContainText(layout === 'phone' ? 'Tuần qua 6/7' : '6/7 ngày học');
 
     // Tuesday to Saturday: no card.
     await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));

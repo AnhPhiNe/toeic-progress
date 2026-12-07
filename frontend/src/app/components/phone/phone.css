@@ -70,6 +70,7 @@
 .ph-av em { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink);
   font-style: normal; font-size: 9.5px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff; font-family: var(--rd-font); }
 .ph-av:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
+.ph-av__dot { position: absolute; right: -3px; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--rd-pink-btn); box-shadow: 0 0 0 2px #fff; }
 
 /* placeholder page used by the stubs until each phone page is built */
 .ph-stub { padding: calc(14px + env(safe-area-inset-top)) 18px 0; }
