@@ -1,0 +1,466 @@
+<!doctype html><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2f3a33;--mut:#6b746e;--line:#e9e7e1;--g:#348442;--gd:#245c2e;--gs:#e7f6ea;--gi:#1f6b32;--p:#d23a62;--pd:#a02848;--ps:#fde8ee;--pi:#a02848;--v:#7e57f1;--vd:#5a3cb8;--vs:#f1ecff;--b:#1879c0;--or:#ff9600}
+body{font-family:Nunito,system-ui,sans-serif;background:#ece8e1;color:var(--ink);padding:28px}
+.page{display:none}.page.on{display:block}
+h1.t{font-size:24px;font-weight:900;margin-bottom:18px}
+.row{display:flex;gap:30px;align-items:flex-start}
+figure{width:390px;flex:none}
+figcaption{font-weight:900;font-size:18px;margin-bottom:10px}
+figcaption small{font-weight:800;color:var(--mut);font-size:13px;margin-left:6px}
+.shot{width:390px;border-radius:34px;box-shadow:0 10px 30px rgba(0,0,0,.13);display:block}
+.ph{width:390px;height:844px;background:#fbfaf6;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.13);display:flex;flex-direction:column}
+.ph.tall{height:auto;min-height:844px}
+.body{flex:1;padding:14px 16px 0;overflow:hidden}
+.nav{display:flex;justify-content:space-around;align-items:flex-end;padding:10px 6px 16px;background:#fff;font-size:11.5px;font-weight:900;color:var(--mut);height:84px;flex:none;border-top:1px solid #eeede8;position:relative}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}.nav b{width:30px;height:30px;border-radius:10px;display:block}
+.nav .plus{margin-top:-24px}.nav .plus b{width:54px;height:54px;border-radius:50%;background:#46b35a;box-shadow:0 4px 0 #2c7a3a;color:#fff;font-size:32px;display:grid;place-items:center;font-weight:700}
+.nav .bd{position:absolute;right:-8px;top:-6px;background:var(--p);color:#fff;font-size:10.5px;border-radius:99px;padding:1px 6px;border:2px solid #fff}
+.cap{width:390px;margin-top:14px;font-weight:800;font-size:13.5px;line-height:1.42}
+.cap h4{font-size:14px;font-weight:900;margin-bottom:6px}
+.cap li{list-style:none;margin-bottom:5px}.cap li b{font-weight:900}
+.ar{color:var(--p);font-weight:900}
+.btn{height:52px;border-radius:99px;color:#fff;font-weight:900;font-size:17px;display:grid;place-items:center}
+.btn.g{background:var(--g);box-shadow:0 4px 0 var(--gd)}.btn.p{background:var(--p);box-shadow:0 4px 0 var(--pd)}.btn.v{background:var(--v);box-shadow:0 4px 0 var(--vd)}
+.av{width:42px;height:42px;border-radius:14px;background:#ffe3b8;display:grid;place-items:center;box-shadow:0 2px 0 #e6c08a;flex:none;position:relative;overflow:hidden}
+.av .sc{width:34px}
+.sc svg{width:100%;height:auto;display:block}
+
+/* detail */
+.dh{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.dh b{font-size:17px;font-weight:900}.dh small{display:block;font-size:12px;font-weight:800;color:var(--mut)}
+.dh .nv{margin-left:auto;font-weight:900;font-size:13px;color:var(--mut)}
+.q{font-size:16.5px;font-weight:700;line-height:1.45;padding:4px 16px 10px}
+.q u{display:inline-block;width:70px;border-bottom:2px solid var(--b);text-decoration:none;background:#e9f3fb;height:18px;vertical-align:-3px}
+.opts{margin:0 16px;background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.op{display:flex;align-items:center;gap:12px;padding:11px 14px;font-weight:900;font-size:15.5px}
+.op i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
+.op.w{background:#fff3f6}.op.w i{background:#f7a6bb;color:#fff}
+.op.r{background:#eef8f0}.op.r i{background:#5fbf72;color:#fff}
+.op em{margin-left:auto;font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:2px 9px}
+.op.w em{background:var(--ps);color:var(--pi)}.op.r em{background:var(--gs);color:var(--gi)}
+.op+.op{border-top:1.5px solid #f2f0ea}
+.lk{font-size:13px;font-weight:900;color:var(--b);padding:8px 14px 10px}
+.why{margin:12px 16px 0;background:#fff8e6;border:2px solid #ffe2a3;border-radius:18px;padding:12px 14px;display:flex;gap:10px;font-weight:800;font-size:14.5px;line-height:1.45}
+.why .sc{width:34px;flex:none}
+.hl{background:#ffe7a3;border-radius:5px;padding:0 4px;font-weight:900}
+.trap{display:inline-flex;margin-top:8px;background:#fff;border:2px solid #f3c55a;border-radius:99px;padding:3px 12px;font-weight:900;font-size:13px;color:#7a5200}
+.twin{margin:12px 16px 0;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 14px}
+.twin h5{font-size:13px;font-weight:900;color:var(--mut);margin-bottom:6px}
+.tw{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1.5px solid #f2f0ea;font-weight:700;font-size:13.5px}
+.tw span{flex:1}.tw em{font-style:normal;background:var(--vs);color:var(--vd);font-weight:900;font-size:12px;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.twin1{margin:12px 16px 0;background:var(--vs);border-radius:16px;padding:11px 14px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:14px;color:var(--vd)}
+.twin1 .ic{width:30px;height:30px;border-radius:10px;background:var(--v);color:#fff;display:grid;place-items:center;font-size:15px}
+.twin1 small{display:block;font-weight:800;font-size:12px;color:#7a68b5}
+.twin1 .go{margin-left:auto;font-size:13px}
+.wh{font-size:11.5px;font-weight:900;letter-spacing:.4px;color:var(--mut);padding:14px 16px 6px}
+.wd{margin:0 16px 8px;border-radius:16px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line)}
+.wd b{font-size:15px;font-weight:900;display:block}.wd small{font-size:12.5px;font-weight:800;color:var(--mut)}
+.wd .a{margin-left:auto;display:flex;gap:6px}
+.wd .k{height:36px;border-radius:99px;padding:0 13px;display:grid;place-items:center;font-weight:900;font-size:13px}
+.k.gr{background:#efefea;color:var(--ink)}.k.vi{background:var(--vs);color:var(--vd)}.k.vv{background:var(--v);color:#fff;box-shadow:0 3px 0 var(--vd)}
+.wd.on{background:var(--vs);border-color:#e1d8ff}.wd.on small{color:#7a68b5}
+.k.on{color:var(--vd);background:none;padding:0 4px}
+.foot{padding:12px 16px 18px;margin-top:auto}
+.ev{margin:12px 16px 0;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:700;font-size:14.5px;line-height:1.5}
+.ev h5{font-size:12px;font-weight:900;color:var(--mut);letter-spacing:.3px;margin-bottom:6px}
+.ev mark{background:#ffe7a3;border-radius:4px;padding:1px 3px;font-weight:900;box-shadow:0 2px 0 #f3c55a}
+
+/* list */
+.lh{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}.lh h2{font-size:27px;font-weight:900}
+.chup{margin-left:auto;height:40px;border-radius:99px;background:#fff;border:2px solid #f6c3d1;color:var(--p);font-weight:900;font-size:14.5px;display:flex;align-items:center;gap:6px;padding:0 14px}
+.pk{margin:0 16px;background:#ffe9ef;border-radius:24px;padding:16px 18px;position:relative;overflow:hidden;min-height:132px}
+.pk h3{font-size:21px;font-weight:900;line-height:1.2}.pk p{font-size:13px;font-weight:800;color:#9a5a6c;margin-top:2px}
+.pk .btn{display:inline-flex;align-items:center;gap:6px;padding:0 22px;height:48px;margin-top:12px;font-size:16px}
+.pk .sc{position:absolute;right:6px;bottom:-6px;width:96px}
+.tabs{display:flex;gap:8px;padding:14px 16px 8px;overflow:hidden}
+.tabs span{flex:none;height:36px;border-radius:99px;background:#efede7;font-weight:900;font-size:13.5px;display:flex;align-items:center;gap:5px;padding:0 13px;color:var(--mut)}
+.tabs span.on{background:#2f3a33;color:#fff}.tabs span i{font-style:normal;opacity:.7}
+.it{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1.5px solid #f0eee8}
+.it .pc{width:36px;height:36px;border-radius:11px;color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;flex:none}
+.it span{font-weight:900;font-size:14.5px;line-height:1.3;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it em{font-style:normal;font-size:12px;font-weight:900;color:var(--p);white-space:nowrap}
+.it .tg{display:block;font-size:12px;font-weight:800;color:#a3aba5;margin-top:2px}
+.p5{background:#7e57f1}.p6{background:#1879c0}.p7{background:#d23a62}
+
+/* practice */
+.ptop{display:flex;gap:10px;padding:16px 16px 4px;align-items:flex-start}
+.ptop h2{font-size:25px;font-weight:900;line-height:1.15;flex:1}.ptop h2 em{font-style:normal;color:var(--v)}
+.ptop small{display:block;font-size:13px;font-weight:800;color:var(--mut);margin-top:4px}
+.cake{margin:10px 16px 0;background:#fff;border-radius:24px;border:2px solid #fbd1dc;box-shadow:0 4px 0 #fbd1dc;overflow:hidden;position:relative}
+.cake .aw{height:14px;background:repeating-linear-gradient(90deg,#ff7a9c 0 34px,#ffb3c6 34px 68px)}
+.cake .in{display:flex;align-items:center;gap:14px;padding:16px 18px 18px}
+.cake .ck{font-size:42px}
+.cake b{font-size:21px;font-weight:900;display:block}.cake small{font-size:13.5px;font-weight:800;color:var(--mut)}
+.cake .sc{width:70px;margin-left:auto}
+.ph5{font-size:12px;font-weight:900;color:var(--mut);letter-spacing:.4px;padding:16px 16px 8px}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.parts div{background:#fff;border:2px solid var(--line);border-radius:16px;text-align:center;padding:10px 2px 9px;font-weight:900;font-size:14px}
+.parts div i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
+.parts div small{display:block;font-weight:800;font-size:12px;color:var(--mut);margin-top:2px}
+.parts .on{background:#fff6dc;border-color:#f3c55a;box-shadow:0 3px 0 #f3c55a}
+.parts .rec small{color:var(--gi)}
+.sub{display:flex;gap:8px;padding:10px 16px 0}.sub div{flex:1;background:#fff;border:2px solid var(--line);border-radius:14px;text-align:center;padding:7px 0;font-weight:900;font-size:13.5px}
+.sub div small{display:block;font-weight:800;font-size:11.5px;color:var(--mut)}.sub .on{background:#fff6dc;border-color:#f3c55a}
+.fire{display:flex;gap:10px;padding:0 16px;align-items:center}
+.fire .btn{flex:1;gap:8px;display:flex;justify-content:center;align-items:center}
+.pm{width:96px;height:52px;border-radius:99px;background:#fff;box-shadow:0 3px 0 #f0d9cf;display:flex;justify-content:space-around;align-items:center;font-size:22px;font-weight:900;color:var(--p)}
+.onlyr{text-align:center;font-weight:900;font-size:14px;color:var(--ink);padding:12px 0 4px;text-decoration:underline;text-decoration-color:#ccc}
+.onlyr small{color:var(--mut);font-weight:800;text-decoration:none}
+
+/* badges */
+.bh{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}.bh h2{font-size:24px;font-weight:900}
+.prof{margin:0 16px;background:#fff;border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 3px 0 var(--line)}
+.prof .sc{width:62px;flex:none}.prof b{font-size:19px;font-weight:900;display:block}.prof small{font-weight:900;font-size:14px}
+.prof .lv{height:10px;border-radius:9px;background:#efede7;margin-top:8px;overflow:hidden}.prof .lv i{display:block;height:100%;width:64%;background:linear-gradient(90deg,#f6c22e,#f0a500)}
+.prof .st{margin-left:auto;font-weight:900;font-size:14px}
+.seg{margin:14px 16px 0;background:#ecebe5;border-radius:16px;padding:4px;display:flex}.seg span{flex:1;text-align:center;padding:10px 0;border-radius:12px;font-weight:900;font-size:15px;color:var(--mut)}.seg .on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e2e0da}
+.near{margin:14px 16px 0}
+.near h5,.got h5{font-size:12px;font-weight:900;color:var(--mut);letter-spacing:.4px;margin-bottom:8px}
+.bd{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin-bottom:8px}
+.md{width:46px;height:52px;position:relative;flex:none}
+.md:before,.md:after{content:"";position:absolute;top:0;width:12px;height:22px;background:var(--rc,#3a9a4f)}
+.md:before{left:11px;transform:skewX(14deg)}.md:after{right:11px;transform:skewX(-14deg)}
+.md i{position:absolute;left:3px;top:12px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f3b98a,#d98a4e);border:3px solid #e9a46c;display:grid;place-items:center;font-style:normal;font-size:17px;z-index:1;box-shadow:inset 0 0 0 4px #fff3}
+.md.ag i{background:radial-gradient(circle at 40% 35%,#eef0f4,#b8bfcc);border-color:#cdd3dd}
+.md.sm{width:34px;height:40px}.md.sm:before,.md.sm:after{width:9px;height:16px}.md.sm:before{left:8px}.md.sm:after{right:8px}.md.sm i{width:30px;height:30px;left:2px;top:9px;font-size:13px;border-width:2px}
+.bd b{font-size:15.5px;font-weight:900;display:block}
+.bd .br{height:8px;border-radius:9px;background:#efede7;margin-top:6px;overflow:hidden}.bd .br i{display:block;height:100%;background:linear-gradient(90deg,#9fb3c8,#7d93ab);border-radius:9px}
+.bd small{font-size:12.5px;font-weight:900;color:var(--mut);white-space:nowrap}
+.bd .tx{flex:1}
+.got{margin:12px 16px 0;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.got .ms{display:flex;flex-wrap:wrap;gap:6px 10px}
+.allb{margin:14px auto 0;width:fit-content;background:#fff;border:2px solid var(--line);border-radius:99px;padding:9px 20px;font-weight:900;font-size:14.5px;box-shadow:0 2px 0 var(--line)}
+</style><body>
+
+<!-- ============ 1. SỔ TAY CHI TIẾT ============ -->
+<div class="page" id="detail">
+<h1 class="t">1. Sổ tay · chi tiết một câu</h1>
+<div class="row">
+<figure><figcaption>Hiện tại <small>Part 5</small></figcaption><img class="shot" src="../phone-clutter-2026-12-07/15-so-tay-chi-tiet-p5-full.png"></figure>
+<figure><figcaption>Đề xuất <small>Part 5</small></figcaption><div class="ph">
+ <div class="dh"><span style="font-size:22px">←</span><div><b>Câu 101 · Part 5</b><small>ETS 2024 Test 01</small></div><span class="nv">‹ 1/10 ›</span></div>
+ <div class="q">The <u></u> of the new software was delayed until March.</div>
+ <div class="opts"><div class="op w"><i>B</i>installs</div><div class="op r"><i>C</i>installation</div><div class="lk">Xem cả 4 đáp án (A, D)</div></div>
+ <div class="why"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span><div>Sau mạo từ <span class="hl">The</span> cần danh từ; <span class="hl">installs</span> là động từ.<br><span class="trap">🪤 Bẫy: Từ loại</span></div></div>
+ <div class="twin1"><span class="ic">↻</span><div>2 câu tương tự<small>Sóc đưa vào Phiên 5 phút · câu 1 ngày mai</small></div><span class="go">Xem ›</span></div>
+ <div class="wh">TỪ QUYẾT ĐỊNH CÂU NÀY</div>
+ <div class="wd on"><div><b>installation</b><small>việc cài đặt</small></div><div class="a"><span class="k on">✓ Đang ôn</span></div></div>
+ <div class="wd"><div><b>delay</b><small>trì hoãn</small></div><div class="a"><span class="k vv">+ Ôn từ này</span></div></div>
+ <div class="lk" style="padding:4px 16px">Xem lời giải đầy đủ ⌄</div>
+ <div class="foot"><div class="btn g">Hiểu rồi · Câu sau ›</div></div>
+</div></figure>
+<figure><figcaption>Đề xuất <small>Part 7</small></figcaption><div class="ph">
+ <div class="dh"><span style="font-size:22px">←</span><div><b>Câu 153 · Part 7</b><small>ETS 2024 Test 02</small></div><span class="nv">‹ 8/10 ›</span></div>
+ <div class="q">Why will the meeting be postponed?</div>
+ <div class="opts"><div class="op w"><i>A</i>A manager is travelling</div><div class="op r"><i>B</i>A room is being renovated</div><div class="lk">Xem cả 4 đáp án (C, D)</div></div>
+ <div class="why"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span><div>Thông báo nói phòng họp đang sửa.</div></div>
+ <div class="ev"><h5>BÀI ĐỌC · CHỖ CÓ ĐÁP ÁN</h5>Notice to employees<br><mark>Due to the renovation of the main conference room,</mark> the quarterly meeting will be moved to next Friday at 10 A.M. in Room 204.</div>
+ <div class="wh">TỪ QUYẾT ĐỊNH CÂU NÀY</div>
+ <div class="wd on"><div><b>renovation</b><small>việc sửa chữa</small></div><div class="a"><span class="k on">✓ Đang ôn</span></div></div>
+ <div class="wd"><div><b>postpone</b><small>hoãn</small></div><div class="a"><span class="k vv">+ Ôn từ này</span></div></div>
+ <div class="foot"><div class="btn g">Hiểu rồi · Câu sau ›</div></div>
+</div></figure>
+</div>
+<div class="row">
+<div class="cap"><h4>Trên màn hình: 9 khối</h4><ul><li>Tag "bạn chọn"/"đáp án" nói lại điều màu hồng/xanh đã nói</li><li>"Câu tương tự" chiếm 2 dòng dài, nhưng chỉ làm được trong Phiên 5 phút</li><li>Mỗi từ có 2 nút "Biết rồi" / "Chưa biết"</li></ul></div>
+<div class="cap"><h4>Đổi gì</h4><ul><li><b>Bỏ tag</b> "bạn chọn"/"đáp án"; dòng hồng là bạn chọn, dòng xanh là đáp án</li><li><b>Câu tương tự</b> <span class="ar">→</span> một dòng tím, chạm "Xem" mới mở 2 câu</li><li><b>Mỗi từ một nút</b> "+ Ôn từ này"; bấm rồi thành "✓ Đang ôn" (chạm lại để bỏ). Không bấm nghĩa là đã biết</li></ul></div>
+<div class="cap"><h4>Part 7</h4><ul><li><b>Bỏ khối "Bằng chứng"</b>: câu đó đã gạch vàng ngay trong bài đọc</li><li>Bài đọc lên trên, tên mới "Bài đọc · chỗ có đáp án", không còn phải cuộn xuống dưới "Xem lời giải"</li></ul></div>
+</div>
+</div>
+
+<!-- ============ 2. SỔ TAY DANH SÁCH ============ -->
+<div class="page" id="list">
+<h1 class="t">2. Sổ tay · danh sách</h1>
+<div class="row">
+<figure><figcaption>Hiện tại</figcaption><img class="shot" src="../phone-clutter-2026-12-07/13-so-tay-danh-sach.png"></figure>
+<figure><figcaption>Đề xuất <small>tab Cần ôn</small></figcaption><div class="ph">
+ <div class="body" style="padding:0">
+ <div class="lh"><h2>Sổ tay</h2><span class="chup">📷 Chụp</span><span class="av"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></span></div>
+ <div class="pk"><h3>10 câu cần ôn<br>hôm nay</h3><div class="btn p">▶ Ôn ngay</div><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></div>
+ <div class="tabs"><span class="on">Cần ôn</span><span>Đã thuộc <i>1</i></span><span>Tất cả <i>20</i></span><span>Từ vựng <i>2</i></span></div>
+ <div class="it"><span class="pc p5">P5</span><span>The ____ of the new software was delayed until March.</span></div>
+ <div class="it"><span class="pc p5">P5</span><span>All staff must ____ the safety training before May 1.</span></div>
+ <div class="it"><span class="pc p5">P5</span><span>The manager asked us to submit the report ____ Friday.</span></div>
+ <div class="it"><span class="pc p6">P6</span><span>Thank you for your ____ in our new product line.</span></div>
+ <div class="it"><span class="pc p6">P6</span><span>We are pleased to ____ that the store will reopen.</span></div>
+ <div class="it"><span class="pc p7">P7</span><span>Why will the meeting be postponed?</span></div>
+ </div>
+ <div class="nav"><div><b style="background:#d7ecd9"></b>Hôm nay</div><div><b style="background:#fde9b8"></b>Hành trình</div><div class="plus"><b>+</b>Ghi</div><div><b style="background:#e6ddff"></b>Luyện tập</div><div style="color:var(--ink)"><b style="background:#ffc4d3"></b>Sổ tay<span class="bd">10</span></div></div>
+</div></figure>
+<figure><figcaption>Đề xuất <small>tab Tất cả</small></figcaption><div class="ph">
+ <div class="body" style="padding:0">
+ <div class="lh"><h2>Sổ tay</h2><span class="chup">📷 Chụp</span><span class="av"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></span></div>
+ <div class="pk"><h3>10 câu cần ôn<br>hôm nay</h3><div class="btn p">▶ Ôn ngay</div><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></div>
+ <div class="tabs"><span>Cần ôn</span><span>Đã thuộc <i>1</i></span><span class="on">Tất cả <i>20</i></span><span>Từ vựng <i>2</i></span></div>
+ <div class="it"><span class="pc p5">P5</span><span>The ____ of the new software was delayed until March.</span><em>Cần ôn</em></div>
+ <div class="it"><span class="pc p5">P5</span><span>Our sales figures rose ____ in the third quarter.</span></div>
+ <div class="it"><span class="pc p6">P6</span><span>Thank you for your ____ in our new product line.</span><em>Cần ôn</em></div>
+ <div class="it"><span class="pc p7">P7</span><span>What is the purpose of the e-mail?</span></div>
+ <div class="it"><span class="pc p7">P7</span><span>Why will the meeting be postponed?</span><em>Cần ôn</em></div>
+ <div class="it"><span class="pc p5">P5</span><span>The new policy will take effect ____ next month.</span></div>
+ </div>
+ <div class="nav"><div><b style="background:#d7ecd9"></b>Hôm nay</div><div><b style="background:#fde9b8"></b>Hành trình</div><div class="plus"><b>+</b>Ghi</div><div><b style="background:#e6ddff"></b>Luyện tập</div><div style="color:var(--ink)"><b style="background:#ffc4d3"></b>Sổ tay<span class="bd">10</span></div></div>
+</div></figure>
+</div>
+<div class="row">
+<div class="cap"><h4>Vấn đề</h4><ul><li>Số 10 hiện 4 lần: thẻ hồng, tab, nút "Ôn 10 câu", huy hiệu nav</li><li>Tab đã tên "Cần ôn" mà dòng nào cũng ghi thêm "ôn hôm nay"</li><li>"Nhiều nhất Part 5 · khoảng 8 phút" là chữ phụ không ai cần</li></ul></div>
+<div class="cap"><h4>Đổi gì</h4><ul><li><b>10 còn 2 chỗ</b>: thẻ hồng và huy hiệu nav. Nút thành "▶ Ôn ngay", tab "Cần ôn" bỏ số</li><li><b>Bỏ "ôn hôm nay"</b> ở mỗi dòng, câu có cả chiều ngang để đọc</li><li>Bỏ dòng "Nhiều nhất Part 5…"</li><li>Bộ lọc: chỉ một "Tất cả" (hiện có 3)</li></ul></div>
+<div class="cap"><h4>Tab Tất cả</h4><ul><li>Ở đây mới cần phân biệt, nên chỉ câu đến hạn có chữ hồng nhỏ <b>"Cần ôn"</b></li></ul></div>
+</div>
+</div>
+
+<!-- ============ 3. LUYỆN TẬP ============ -->
+<div class="page" id="practice">
+<h1 class="t">3. Luyện tập</h1>
+<div class="row">
+<figure><figcaption>Hiện tại</figcaption><img class="shot" src="../phone-clutter-2026-12-07/11-luyen-tap.png"></figure>
+<figure><figcaption>Đề xuất <small>chưa có kỷ lục</small></figcaption><div class="ph">
+ <div class="body" style="padding:0">
+ <div class="ptop"><div style="flex:1"><h2>Hôm nay luyện <em>Part 7</em> nhé?</h2><small>Part bạn sai nhiều nhất</small></div><span class="av"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></span></div>
+ <div class="cake"><div class="aw"></div><div class="in"><span class="ck">🎂</span><div><b>54 câu · 55 phút</b><small>1 phút mỗi câu</small></div><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></div></div>
+ <div class="ph5">CHỌN PART</div>
+ <div class="parts"><div><i>🧁</i>Part 5<small>12'</small></div><div><i>🥐</i>Part 6<small>8'</small></div><div class="on"><i>🎂</i>Part 7<small>55'</small></div><div><i>🍰</i>Cả Đọc<small>75'</small></div></div>
+ <div class="sub"><div class="on">Toàn bộ<small>54 câu</small></div><div>Đoạn đơn<small>29 câu</small></div><div>Đôi/ba<small>25 câu</small></div></div>
+ </div>
+ <div class="fire"><div class="btn v">🔥 Bật lò · 55 phút</div><div class="pm"><span>−</span><span>+</span></div></div>
+ <div class="onlyr">Chỉ ghi kết quả</div>
+ <div class="nav" style="margin-top:8px"><div><b style="background:#d7ecd9"></b>Hôm nay</div><div><b style="background:#fde9b8"></b>Hành trình</div><div class="plus"><b>+</b>Ghi</div><div style="color:var(--ink)"><b style="background:#e6ddff"></b>Luyện tập</div><div><b style="background:#ffc4d3"></b>Sổ tay<span class="bd">10</span></div></div>
+</div></figure>
+<figure><figcaption>Đề xuất <small>đã có kỷ lục</small></figcaption><div class="ph">
+ <div class="body" style="padding:0">
+ <div class="ptop"><div style="flex:1"><h2>Hôm nay luyện <em>Part 7</em> nhé?</h2><small>Part bạn sai nhiều nhất</small></div><span class="av"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></span></div>
+ <div class="cake"><div class="aw"></div><div class="in"><span class="ck">🎂</span><div><b>54 câu · 55 phút</b><small>Kỷ lục 51 phút · 3 câu sai</small></div><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span></div></div>
+ <div class="ph5">CHỌN PART</div>
+ <div class="parts"><div class="rec"><i>🧁</i>Part 5<small>✓ 10'</small></div><div><i>🥐</i>Part 6<small>8'</small></div><div class="on rec"><i>🎂</i>Part 7<small>✓ 51'</small></div><div><i>🍰</i>Cả Đọc<small>75'</small></div></div>
+ <div class="sub"><div class="on">Toàn bộ<small>54 câu</small></div><div>Đoạn đơn<small>29 câu</small></div><div>Đôi/ba<small>25 câu</small></div></div>
+ </div>
+ <div class="fire"><div class="btn v">🔥 Bật lò · 55 phút</div><div class="pm"><span>−</span><span>+</span></div></div>
+ <div class="onlyr">Chỉ ghi kết quả</div>
+ <div class="nav" style="margin-top:8px"><div><b style="background:#d7ecd9"></b>Hôm nay</div><div><b style="background:#fde9b8"></b>Hành trình</div><div class="plus"><b>+</b>Ghi</div><div style="color:var(--ink)"><b style="background:#e6ddff"></b>Luyện tập</div><div><b style="background:#ffc4d3"></b>Sổ tay<span class="bd">10</span></div></div>
+</div></figure>
+</div>
+<div class="row">
+<div class="cap"><h4>Vấn đề</h4><ul><li>"Chưa làm" 4 lần, "Part 7" 3 lần (tiêu đề, thẻ bánh, ô chọn)</li><li>Hộp hồng "Chưa có kỷ lục…" và khối "Nhịp làm bài" 5 mốc đều là chữ phụ trước khi bắt đầu</li></ul></div>
+<div class="cap"><h4>Đổi gì</h4><ul><li><b>Thẻ bánh</b>: "54 câu · 55 phút", không nhắc lại Part 7</li><li><b>Ô Part</b>: chỉ số phút; bỏ "Chưa làm"</li><li><b>Bỏ hộp "Chưa có kỷ lục"</b></li><li><b>Nhịp làm bài</b> <span class="ar">→</span> vào màn đếm giờ (nơi cần nó), không còn ở màn chọn</li><li>Bỏ "· Phần Nghe dùng nút này" cạnh "Chỉ ghi kết quả"</li></ul></div>
+<div class="cap"><h4>Khi đã có kỷ lục</h4><ul><li>Kỷ lục chỉ hiện khi có thật: dòng phụ của thẻ bánh và ô Part có ✓ xanh</li></ul></div>
+</div>
+</div>
+
+<!-- ============ 4. HUY HIỆU ============ -->
+<div class="page" id="badges">
+<h1 class="t">4. Hồ sơ của Sóc · Huy hiệu</h1>
+<div class="row">
+<figure><figcaption>Hiện tại <small>cả trang</small></figcaption><img class="shot" src="../phone-clutter-2026-12-07/34-ho-so-cua-soc-huy-hieu-full.png" style="width:300px"></figure>
+<figure><figcaption>Đề xuất</figcaption><div class="ph">
+ <div class="body" style="padding:0">
+ <div class="bh"><span style="font-size:22px">‹</span><h2>Hồ sơ của Sóc</h2></div>
+ <div class="prof"><span class="sc"><svg viewBox="0 0 240 260" ><ellipse class="shadow" cx="112" cy="246" rx="62" ry="8" fill="#2f3a33" opacity=".1"></ellipse>
+  <g class="all">
+  <g class="tail"><path d="M146 232 C208 240 236 186 216 134 C203 100 164 98 156 128 C151 148 170 158 179 146 C181 170 168 196 140 206Z" fill="#e58a45"></path><path d="M160 219 C197 214 214 180 201 143 C195 126 177 122 170 133" fill="none" stroke="#ffe3c2" stroke-width="12" stroke-linecap="round"></path></g>
+  <g class="body">
+    <ellipse cx="90" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse><ellipse cx="130" cy="238" rx="17" ry="9" fill="#d9773a"></ellipse>
+    <ellipse cx="110" cy="200" rx="40" ry="38" fill="#f4a261"></ellipse><ellipse cx="110" cy="206" rx="25" ry="28" fill="#fff1dc"></ellipse>
+    <g class="head">
+      <g transform="rotate(0 74 60)"><g class="earL"><path d="M56 64 C44 22 70 12 90 48Z" fill="#f4a261"></path><path d="M63 55 C57 33 70 27 81 47Z" fill="#ffb5a7"></path></g></g>
+      <g transform="rotate(0 146 60)"><g class="earR"><path d="M164 64 C176 22 150 12 130 48Z" fill="#f4a261"></path><path d="M157 55 C163 33 150 27 139 47Z" fill="#ffb5a7"></path></g></g>
+      <path d="M110 38 C160 38 186 74 186 110 C186 148 152 162 110 162 C68 162 34 148 34 110 C34 74 60 38 110 38Z" fill="#f4a261"></path>
+      <path d="M98 44 C102 28 112 28 110 42 C117 30 126 35 119 47Z" fill="#e58a45"></path>
+      <path d="M48 118 C48 88 84 92 110 106 C136 92 172 88 172 118 C172 148 142 160 110 160 C78 160 48 148 48 118Z" fill="#fff1dc"></path>
+      <ellipse cx="64" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse><ellipse cx="156" cy="136" rx="13" ry="8" fill="#ff9e8f" opacity=".7"></ellipse>
+      <g class="lid"><ellipse cx="82" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="86" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="78" cy="118" r="2.2" fill="#fff"></circle></g></g><g class="lid"><ellipse cx="138" cy="112" rx="11.5" ry="13.5" fill="#3a2a1e"></ellipse><g class="look"><circle cx="142" cy="106.5" r="4.8" fill="#fff"></circle><circle cx="134" cy="118" r="2.2" fill="#fff"></circle></g></g>
+      <ellipse cx="110" cy="127" rx="5.5" ry="4" fill="#7a4a2b"></ellipse><path d="M99 133 Q104.5 141 110 133 Q115.5 141 121 133" fill="none" stroke="#3a2a1e" stroke-linecap="round" stroke-width="3.2" stroke-linejoin="round"></path>
+    </g>
+    <g transform="translate(110,202)"><g class=""><ellipse cx="0" cy="5" rx="12" ry="14" fill="#e9b872"></ellipse><ellipse cx="-4" cy="2" rx="3" ry="6" fill="#fff" opacity=".35"></ellipse><path d="M-14 0 Q0 -18 14 0 Q0 6 -14 0Z" fill="#8e5a35"></path><rect x="-2" y="-16" width="4" height="7" rx="2" fill="#8e5a35"></rect></g></g><ellipse cx="88" cy="202" rx="10" ry="16" transform="rotate(-38 88 202)" fill="#e58a45"></ellipse><ellipse cx="132" cy="202" rx="10" ry="16" transform="rotate(38 132 202)" fill="#e58a45"></ellipse>
+  </g></g></svg></span><div style="flex:1"><b>Hạt Tiêu</b><small>Cấp 4 · Thợ săn điểm</small><div class="lv"><i></i></div></div><span class="st" style="align-self:flex-start;margin-top:26px">23/36★</span></div>
+ <div class="seg"><span>Tủ đồ</span><span class="on">Huy hiệu</span></div>
+ <div class="near"><h5>SẮP LÊN HẠNG</h5>
+  <div class="bd"><span class="md" style="--rc:#3a9a4f"><i>📈</i></span><div class="tx"><b>Tiến bộ tổng</b><div class="br"><i style="width:65%"></i></div></div><small>65/100 → Bạc</small></div>
+  <div class="bd"><span class="md" style="--rc:#e07a2a"><i>🏆</i></span><div class="tx"><b>Phá kỷ lục</b><div class="br"><i style="width:66%"></i></div></div><small>2/3 → Bạc</small></div>
+  <div class="bd"><span class="md" style="--rc:#2f7fc0"><i>🚩</i></span><div class="tx"><b>Cán mốc</b><div class="br"><i style="width:91%"></i></div></div><small>685/750 → Bạc</small></div>
+ </div>
+ <div class="got"><h5>ĐÃ CÓ · 10 HUY HIỆU</h5><div class="ms">
+  <span class="md sm" style="--rc:#3a9a4f"><i>📈</i></span><span class="md sm" style="--rc:#3a9a4f"><i>🎧</i></span><span class="md sm" style="--rc:#3a9a4f"><i>👁</i></span><span class="md sm" style="--rc:#e07a2a"><i>🏆</i></span><span class="md sm ag" style="--rc:#e07a2a"><i>🚪</i></span><span class="md sm" style="--rc:#e07a2a"><i>7</i></span><span class="md sm" style="--rc:#2f7fc0"><i>📄</i></span><span class="md sm" style="--rc:#2f7fc0"><i>⏰</i></span><span class="md sm" style="--rc:#2f7fc0"><i>🚩</i></span><span class="md sm" style="--rc:#a35fd0"><i>✦</i></span>
+ </div></div>
+ <div class="allb">Xem cả 20 huy hiệu</div>
+ </div>
+ <div class="nav"><div><b style="background:#d7ecd9"></b>Hôm nay</div><div><b style="background:#fde9b8"></b>Hành trình</div><div class="plus"><b>+</b>Ghi</div><div><b style="background:#e6ddff"></b>Luyện tập</div><div><b style="background:#ffc4d3"></b>Sổ tay<span class="bd">10</span></div></div>
+</div></figure>
+</div>
+<div class="row">
+<div class="cap" style="width:300px"><h4>Vấn đề</h4><ul><li>12 ô, mỗi ô 4 dòng (tên, thanh, hạng, "65/100 → Bạc") = gần 50 dòng chữ</li><li>"Huy hiệu · 10/60" và "còn 13★ lên Cấp 5, mở khoá Mũ leo núi" (Tủ đồ đã nói)</li></ul></div>
+<div class="cap"><h4>Đổi gì</h4><ul><li><b>Sắp lên hạng</b>: 3 huy hiệu gần nhất, mỗi cái 1 dòng có thanh tiến độ</li><li><b>Đã có</b>: chỉ hàng huy chương màu, không chữ; chạm một cái mới hiện tên và hạng</li><li>Tab "Huy hiệu" bỏ "10/60"; thẻ hồ sơ bỏ dòng "còn 13★…" (giữ ở Tủ đồ)</li><li>"Xem cả 20 huy hiệu" mở lưới đầy đủ như bây giờ</li></ul></div>
+</div>
+</div>
+</body>

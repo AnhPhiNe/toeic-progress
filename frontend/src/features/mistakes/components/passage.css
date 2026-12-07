@@ -9,7 +9,11 @@
 .psg .psg-table th { background: rgba(110, 120, 114, .08); font-weight: 800; }
 /* Double / triple passages: one card per passage, its label as a header (design/previews/phone-polish). */
 .psg.is-multi { gap: 10px; }
-.psg .psg-card { border-radius: 14px; background: #fff; box-shadow: 0 0 0 1.5px #e6ebee; overflow: hidden; }
-.psg .psg-card__h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; background: #f4f8fc; font-size: .82em; font-weight: 900; line-height: 1.3; color: #1468b0; }
+.psg .psg-card { border-radius: 14px; background: #fff; box-shadow: 0 0 0 1.5px #e6ebee; }
+/* The passage name sticks to the top of the scrolling box while its passage is read (passage-clear-2026-12-07). */
+.psg .psg-card__h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px; background: #f4f8fc; border-radius: 14px 14px 0 0; font-size: .82em; font-weight: 900; line-height: 1.3; color: #1468b0; box-shadow: 0 1.5px 0 #e6ebee; }
+.psg .psg-card__t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.psg .psg-card__t small { font-weight: 800; font-size: .92em; color: #5d7f99; }
+.psg .psg-card__h em { flex: none; font-style: normal; font-weight: 800; font-size: .9em; color: #5d7f99; }
 .psg .psg-card__h i { flex: none; width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; background: var(--rd-blue-soft-bg); color: var(--rd-blue-soft-ink); font-style: normal; font-size: .9em; }
 .psg .psg-card__b { display: grid; gap: 6px; padding: 9px 12px 10px; }

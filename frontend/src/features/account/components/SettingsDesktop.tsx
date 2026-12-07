@@ -11,6 +11,7 @@ import { PencilIcon } from '@/features/today/components/goal/GoalEditor';
 import { EtsNote, LegalLinks } from '@/features/public-pages/components/LegalLinks';
 import { DateField } from '@/shared/components/DateField';
 import { SettingsGoalEditor, SETTINGS_GOAL_POPOVER_ID } from './SettingsGoalEditor';
+import { NudgeSettings } from '@/features/nudges/components/NudgeSettings';
 
 /** Fields a desktop tile (or the header) edits on its own; "account" is the account popover. */
 export type DesktopSettingsField = 'name' | 'targetScore' | 'examDate' | 'account';
@@ -290,6 +291,8 @@ export function SettingsDesktop(props: Props) {
               <p className="stb-s">Tự tặng +1 khiên mỗi mốc 7 ngày liền</p>
             </section>
           </div>
+
+          <NudgeSettings variant="desktop" />
 
           {(dataNotice || error) && <div className="stb-notes">{dataNotice}{error && <p role="alert" className="st-err">{error}</p>}</div>}
         </fieldset>

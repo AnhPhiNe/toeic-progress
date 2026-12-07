@@ -1,5 +1,6 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { logMilestone } from '@/shared/analytics/milestones';
+import { updateNudgeState, withSessionFinished } from '@/features/nudges/lib/nudgeState';
 import { readDataBundle } from '@/shared/data/dataBundle';
 import { getTodayDateString } from '@/shared/data/storage';
 import type { TodayTask, TodayTaskKind } from '@/features/today/lib/todayTasks';
@@ -40,7 +41,13 @@ export function ReviewDoneActions({ summary, nav, backLabel, onBack, children }:
   /** Where the review was opened from, e.g. "Về Sổ tay". */
   backLabel: string; onBack: () => void; children?: ReactNode;
 }) {
-  useEffect(() => { logMilestone('review_done'); }, []);
+  // Counts the finished sitting once (the ref survives StrictMode's second effect run): Hôm nay may then offer the
+  // install or reminder sheet (features/nudges).
+  const counted = useRef(false);
+  useEffect(() => {
+    logMilestone('review_done');
+    if (!counted.current) { counted.current = true; updateNudgeState(withSessionFinished); }
+  }, []);
   const task = nav.onNextTask ? summary.next : null;
   const back = nav.onGoToday ? { label: 'Về Hôm nay', run: nav.onGoToday } : { label: backLabel, run: onBack };
   return (

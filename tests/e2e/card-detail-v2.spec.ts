@@ -164,7 +164,9 @@ test.describe('phone 390x844', () => {
     await expect(page.getByText('Vì sao sai:')).toBeVisible();
     await shot(page, 'phone-part5');
 
-    await page.getByRole('button', { name: 'Chưa biết: rely on', exact: true }).click();
+    // Phones: one "+ Ôn từ này" button per word (no Biết rồi / Chưa biết pair).
+    await expect(page.getByRole('button', { name: 'Biết rồi: rely on', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ôn từ rely on', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Hoàn tác rely on', exact: true })).toBeVisible();
     expect((await stored(page, 'p5')).savedWords).toEqual(['rely on']);
 
@@ -205,7 +207,7 @@ test.describe('phone 390x844', () => {
     await expect(page.locator('.cd-opt.is-pick .cd-why')).toHaveText('thư không hứa đêm miễn phí nào.');
     const evidence = page.getByRole('region', { name: 'Bằng chứng' });
     await expect(evidence).toHaveCount(0); // no verdict on this card: the older layout keeps only Toàn bài
-    const whole = page.getByRole('region', { name: 'Toàn bài' });
+    const whole = page.getByRole('region', { name: 'Bài đọc' });
     await expect(whole.locator('mark.cd-ev')).toHaveCount(2);
     await expect(whole.locator('.cd-ev-vi').first()).toHaveText('Tôi viết thư này để hỏi về việc hoàn tiền cho kỳ lưu trú.');
     await whole.locator('mark.cd-ev').nth(1).scrollIntoViewIfNeeded();
@@ -215,7 +217,7 @@ test.describe('phone 390x844', () => {
     await expect(page.locator('.cdp .cd-q')).toBeInViewport();
   });
 
-  test('Part 7 with a verdict: evidence list with sources, jump into Toàn bài', async ({ page }) => {
+  test('Part 7 with a verdict: the passage with its evidence sits right under the verdict, no separate list', async ({ page }) => {
     await seed(page);
     await page.evaluate(() => {
       const data = JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!);
@@ -225,12 +227,14 @@ test.describe('phone 390x844', () => {
     });
     await page.reload();
     await open(page, '.pn-row', /Ortiz/);
-    const evidence = page.getByRole('region', { name: 'Bằng chứng' });
-    await expect(evidence.locator('.cdp-u')).toHaveText([EV1, EV2]);
-    await expect(evidence).toContainText('Đoạn 3 · Thư trả lời');
+    // design/previews/phone-calm-2026-12-07: "Bằng chứng" repeated the underlined lines, so only the passage stays.
+    await expect(page.getByRole('region', { name: 'Bằng chứng' })).toHaveCount(0);
     await expect(page.locator('.cd-verdict')).toBeInViewport();
-    await evidence.getByRole('button', { name: 'xem trong bài' }).nth(1).click();
-    await expect(page.getByRole('region', { name: 'Toàn bài' }).locator('mark.cd-ev').nth(1)).toBeInViewport();
+    const passage = page.getByRole('region', { name: 'Bài đọc' });
+    await expect(passage).toContainText('Bài đọc · chỗ có đáp án');
+    await expect(passage.locator('mark.cd-ev')).toHaveCount(2);
+    const [verdictBox, passageBox] = [await page.locator('.cd-verdict').boundingBox(), await passage.boundingBox()];
+    expect(passageBox!.y).toBeGreaterThan(verdictBox!.y);
     await shot(page, 'phone-part7-verdict');
   });
 });

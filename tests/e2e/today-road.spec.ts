@@ -34,7 +34,7 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
 
     test('three tests: Sóc on bậc 6, projected dates, sign, a reached coin opens the test that reached it', async ({ page }) => {
       await seed(page, 'three');
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Còn 60 điểm là');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Còn 60 điểm');
       await expect(page.getByText('BẬC 6/8')).toBeVisible();
       await expect(page.getByRole('group', { name: 'Bậc 6 trên 8, 790 điểm, mục tiêu 850' })).toBeVisible();
       // The dated forecast lives under the cup with the exam pace; the sky sign stays away.
@@ -54,7 +54,10 @@ for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone
     test('one test: no projection yet', async ({ page }) => {
       await seed(page, 'one');
       await expect(page.getByText('BẬC 3/8')).toBeVisible();
-      await expect(page.getByText('Ghi thêm một đề để Sóc đoán ngày chạm 850')).toBeVisible();
+      // Phone Hôm nay shows the sign only when no task waits (today-calm-2026-12-07, proposal A); the demo has tasks.
+      const sign = page.getByText('Ghi thêm một đề để Sóc đoán ngày chạm 850');
+      if (device === 'phone') await expect(sign).toHaveCount(0);
+      else await expect(sign).toBeVisible();
       await expect(page.getByRole('button', { name: 'Bậc 4: 760 điểm, còn 15 điểm' })).toBeVisible();
     });
 

@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   /** 'off' hides the first-visit page tips (set by the e2e web server). */
   readonly VITE_GUIDE_TIPS?: string;
   readonly VITE_FIRST_VISIT?: string;
+  /** 'off' hides the install / reminder sheets and the weekly card (set by the e2e web server). */
+  readonly VITE_RETURN_NUDGES?: string;
 }
 
 interface ImportMeta {

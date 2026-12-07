@@ -5,23 +5,27 @@ import { PhoneSheet } from './PhoneSheet';
 import { usePhoneShell } from './PhoneShellContext';
 import './phone.css';
 
-/** Round Sóc avatar with the level number; opens the account sheet. Drop it in any phone page header (no props). */
-export function PhoneAvatarButton({ className }: { className?: string }) {
+/** First-steps reminder carried by the avatar on Hôm nay: a pink dot, and the "Cách dùng app" row shows the count. */
+export interface AvatarNewcomer { done: number; onOpen: () => void }
+
+/** Round Sóc avatar with the level number; opens the account sheet. Drop it in any phone page header. */
+export function PhoneAvatarButton({ className, newcomer }: { className?: string; newcomer?: AvatarNewcomer }) {
   const { soc } = usePhoneShell();
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className={'rd ph-av' + (className ? ' ' + className : '')} aria-haspopup="dialog" onClick={() => setOpen(true)}
-        aria-label={`Hồ sơ của bạn, cấp ${soc.progress.level.n}`}>
+        aria-label={`Hồ sơ của bạn, cấp ${soc.progress.level.n}${newcomer ? `, 5 việc đầu tiên ${newcomer.done}/5` : ''}`}>
         <span className="ph-av__face"><Soc state="idle" size={50} gear={soc.worn} /></span>
         <em>{soc.progress.level.n}</em>
+        {newcomer && <i className="ph-av__dot" aria-hidden="true" />}
       </button>
-      {open && <AvatarSheet onClose={() => setOpen(false)} />}
+      {open && <AvatarSheet newcomer={newcomer} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function AvatarSheet({ onClose }: { onClose: () => void }) {
+function AvatarSheet({ newcomer, onClose }: { newcomer?: AvatarNewcomer; onClose: () => void }) {
   const { soc, newBadges, goTab, openSettings, league } = usePhoneShell();
   const { level, next, stars, toNext, ratio } = soc.progress;
   const go = (run: () => void) => () => { onClose(); run(); };
@@ -57,10 +61,10 @@ function AvatarSheet({ onClose }: { onClose: () => void }) {
         <span><b>Gói &amp; lượt Sóc</b><small>Lượt còn lại, thêm lượt</small></span>
         <ChevronRight size={20} className="ph-row__ar" aria-hidden="true" />
       </button>
-      <button type="button" className="ph-row" onClick={go(() => goTab('guide'))}>
+      <button type="button" className="ph-row" onClick={go(newcomer ? newcomer.onOpen : () => goTab('guide'))}>
         <i style={{ background: 'var(--rd-gold)', color: '#5a3d00', fontStyle: 'normal', fontWeight: 900, fontSize: 21 }} aria-hidden="true">?</i>
-        <span><b>Cách dùng app</b><small>3 bước, xem lại gợi ý</small></span>
-        <ChevronRight size={20} className="ph-row__ar" aria-hidden="true" />
+        <span><b>Cách dùng app</b><small>{newcomer ? 'Mới dùng? Xem 5 việc đầu tiên' : '3 bước, xem lại gợi ý'}</small></span>
+        {newcomer ? <em className="ph-pill">{newcomer.done}/5</em> : <ChevronRight size={20} className="ph-row__ar" aria-hidden="true" />}
       </button>
       <div className="ph-sep" />
       <button type="button" className="ph-row" onClick={go(openSettings)}>

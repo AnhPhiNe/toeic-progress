@@ -74,15 +74,11 @@ test.describe('Xếp hạng', () => {
   test.describe('phone', () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('the chip on Hôm nay and the avatar sheet row open Xếp hạng', async ({ page }) => {
+    test('the avatar sheet row opens Xếp hạng (no chip on Hôm nay)', async ({ page }) => {
       await signIn(page, joined);
       await page.goto('/');
-      const chip = page.getByRole('button', { name: /^Xếp hạng Vàng II · hạng 8/ });
-      await expect(chip).toHaveText('Hạng 8');
-      await chip.click();
-      await expect(page.getByRole('heading', { name: 'Xếp hạng', level: 1 })).toBeVisible();
-      await page.getByRole('button', { name: 'Quay lại' }).click();
-      await expect(page).toHaveURL(/\/$/);
+      // Phone Hôm nay keeps one main action: Xếp hạng lives in the avatar sheet (today-calm-2026-12-07, proposal A).
+      await expect(page.getByRole('button', { name: /^Xếp hạng Vàng II · hạng 8/ })).toHaveCount(0);
       await page.getByRole('button', { name: /^Hồ sơ của bạn/ }).first().click();
       const row = page.getByRole('dialog').getByRole('button', { name: /^Xếp hạng/ });
       await expect(row).toContainText('Vàng II · hạng 8');
@@ -106,10 +102,11 @@ test.describe('Xếp hạng', () => {
       await expect(sheet).toHaveCount(0);
     });
 
-    test('before joining the chip opens the join screen', async ({ page }) => {
+    test('before joining the avatar sheet row opens the join screen', async ({ page }) => {
       await signIn(page, notJoined);
       await page.goto('/');
-      await page.getByRole('button', { name: 'Xếp hạng · tham gia' }).click();
+      await page.getByRole('button', { name: /^Hồ sơ của bạn/ }).first().click();
+      await page.getByRole('dialog').getByRole('button', { name: /^Xếp hạng/ }).click();
       await expect(page.getByRole('heading', { name: /Học đều mỗi tuần/ })).toBeVisible();
     });
   });

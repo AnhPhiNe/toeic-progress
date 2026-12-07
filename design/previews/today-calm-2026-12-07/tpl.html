@@ -1,0 +1,152 @@
+<!doctype html><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2f3a33;--mut:#636e67;--line:#e6e9e6;--gs:#e7f6ea;--gi:#1f6b32;--gl:#a6d9b0;--vs:#f1ecff;--vi:#5a3cb8;--or:#ff9600;--ord:#c46f00}
+body{font-family:Nunito,system-ui,sans-serif;background:#ece8e1;color:var(--ink);padding:28px;width:1800px}
+.row{display:flex;gap:30px;align-items:flex-start}
+figure{width:390px;flex:none}
+figcaption{font-weight:900;font-size:19px;margin-bottom:10px}
+.ph{width:390px;height:844px;background:#fbfaf6;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.13);display:flex;flex-direction:column}
+.map{position:relative;background:linear-gradient(#fdeebd,#eaf4d4 45%,#dcefd3);overflow:hidden;flex:none}
+.hill{position:absolute;border-radius:50%;background:#cfe8c4}
+.trail{position:absolute;left:-30px;right:-30px;height:46px;border-radius:30px;background:#f6e6c6}
+.st{position:absolute;width:32px;height:32px;border-radius:50%;background:#ecece6;border:3px solid #fff;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#8a928c;box-shadow:0 2px 0 #d9d9d2}
+.st.now{background:#46b35a;color:#fff;width:38px;height:38px;border-color:#fff;font-size:12px}
+.trophy{position:absolute;right:26px;width:58px;text-align:center}
+.trophy .cup{font-size:40px;line-height:1}.trophy .pl{display:inline-block;background:#35302a;color:#ffd35a;font-weight:900;font-size:10px;padding:1px 8px;border-radius:5px}
+.pill{position:absolute;left:16px;top:14px;background:#fff;border-radius:99px;padding:7px 14px;font-weight:900;font-size:13px;color:var(--vi);box-shadow:0 2px 0 #ecebe6}
+.av{position:absolute;right:14px;top:10px;width:44px;height:44px;border-radius:14px;background:#ffe3b8;display:grid;place-items:center;box-shadow:0 2px 0 #e6c08a}
+.av .sc{width:34px}
+.badge{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;border-radius:99px;background:#7c5ce0;color:#fff;font-size:10.5px;font-weight:900;display:grid;place-items:center;border:2px solid #fff;padding:0 4px}
+.dot{position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#e8457a;border:2.5px solid #fff}
+.fl{position:absolute;top:13px;height:34px;border-radius:99px;background:#fff3de;border:2px solid #ffd79a;box-shadow:0 2px 0 #ffd79a;display:flex;align-items:center;gap:4px;padding:0 11px 0 8px;font-weight:900;font-size:15px;color:var(--ord)}
+.fl svg{width:17px;height:20px}
+.bar{position:absolute;left:20px;right:20px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:11px;color:#c58a00}
+.bar i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.7);overflow:hidden;position:relative}.bar i:before{content:"";position:absolute;left:0;top:0;bottom:0;width:12%;background:#46b35a;border-radius:9px}
+.hd{position:absolute;left:20px;font-weight:900;font-size:27px;line-height:1.12;color:#2b2a22}.hd em{font-style:normal;color:#f08a00;display:block}
+.sign{position:absolute;left:20px;right:34px;background:#efc98a;border:2px solid #b98542;border-radius:10px;padding:5px 10px;font-weight:900;font-size:13px;color:#4c3512;box-shadow:0 3px 0 #b98542}
+.chipn{position:absolute;left:20px;background:#fff;border-radius:14px;padding:6px 12px;font-weight:900;font-size:12.5px;color:#0f5a94;box-shadow:0 2px 0 #dfe8ee}
+.hero{background:#3f9a4f;border-radius:26px;padding:14px 16px 14px;margin:0 14px;box-shadow:0 5px 0 #2c7a3a;color:#fff;flex:none}
+.hero .t{display:flex;gap:12px;align-items:center}
+.hero .sc{width:56px;flex:none}
+.hero h2{font-size:20px;font-weight:900;line-height:1.15}
+.hero p{font-weight:800;font-size:13px;opacity:.95;margin-top:2px}
+.tp{display:inline-block;background:#f1ecff;color:var(--vi);font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px;margin-top:6px}
+.go{margin-top:12px;height:50px;border-radius:99px;background:#fff;color:#2c7a3a;font-weight:900;font-size:17px;display:grid;place-items:center;box-shadow:0 4px 0 #d3e8d6}
+.weekc{margin:10px 14px 0;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 14px;box-shadow:0 3px 0 var(--line);flex:none}
+.dots{display:flex;gap:6px;margin-top:10px}.dots span{flex:1;text-align:center;font-weight:900;font-size:11px;color:var(--mut)}
+.dots i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ecebe6;margin:0 auto 3px;color:#fff;font-style:normal;font-size:14px}
+.dots .f i{background:var(--or)}
+.wbtn{margin-top:10px;height:42px;border-radius:99px;background:var(--gs);color:var(--gi);box-shadow:0 3px 0 var(--gl);display:grid;place-items:center;font-weight:900;font-size:14.5px}
+.more{display:flex;align-items:center;gap:10px;padding:0 24px;font-weight:800;font-size:14px;color:var(--mut);flex:none}
+.more b{margin-left:auto;color:#1c7fc4;font-weight:900}
+.more2{display:flex;justify-content:center;gap:6px;font-weight:800;font-size:14px;color:var(--mut);flex:none}.more2 b{color:#1c7fc4;font-weight:900}
+.chips{display:flex;gap:8px;padding:0 14px;flex:none}.chips div{height:38px;border-radius:99px;display:flex;align-items:center;padding:0 14px;gap:5px;font-weight:900;font-size:14px}
+.sp{flex:1}
+.chips svg,.wk svg{width:16px;height:19px;flex:none}.cap svg{width:11px;height:13px;vertical-align:-2px}.wk span{white-space:nowrap}
+.nav{display:flex;justify-content:space-around;align-items:flex-end;padding:10px 6px 16px;background:#fff;font-size:11.5px;font-weight:900;color:var(--mut);height:84px;flex:none;border-top:1px solid #eeede8}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px}.nav b{width:30px;height:30px;border-radius:10px;display:block}
+.nav .plus{margin-top:-24px}.nav .plus b{width:54px;height:54px;border-radius:50%;background:#46b35a;box-shadow:0 4px 0 #2c7a3a;color:#fff;font-size:32px;display:grid;place-items:center;font-weight:700}
+.wk{margin:10px 14px 0;background:#fff3de;border:2px solid #ffd79a;border-radius:99px;height:46px;display:flex;align-items:center;gap:8px;padding:0 5px 0 10px;font-weight:900;font-size:13px;color:var(--ord);flex:none}
+.wk .c{display:flex;gap:2px;margin-left:auto}.wk .c i{width:17px;height:17px;border-radius:50%;background:#f2dfc0;display:grid;place-items:center;color:#fff;font-size:11px;font-style:normal}.wk .c .f{background:var(--or)}
+.wk .xa{height:34px;padding:0 10px;border-radius:99px;background:var(--or);color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 3px 0 #d57d00;margin-left:6px}
+.cap{width:390px;margin-top:14px;font-weight:800;font-size:13.5px;line-height:1.42}
+.cap h4{font-size:14px;font-weight:900;margin-bottom:6px}
+.cap li{list-style:none;padding-left:0;margin-bottom:5px}.cap li b{font-weight:900}
+.cap .dec{margin-top:8px;padding:9px 12px;background:#fff;border-radius:14px;border:2px solid var(--line)}
+.ar{color:#d23a62;font-weight:900}
+</style><body>
+<div hidden>
+<!--FLAME--><svg viewBox="0 0 24 28"><path d="M12 1c1 5 7 8 7 15a7 7 0 0 1-14 0c0-3 1.5-5 3-6.500.200 2 1 3 2.500 3.500C10 9 10 5 12 1z" fill="#ff9600"/><path d="M12 15c1.500 1.800 3 2.800 3 5a3 3 0 0 1-6 0c0-1.200.8-2.200 1.500-3 .300.700.800 1 1.500 1 0-1 0-2 0-3z" fill="#ffd36a"/></svg><!--/FLAME-->
+<!--NAV--><div class="nav"><div><b style="background:#46b35a"></b><span style="color:var(--gi)">Hôm nay</span></div><div><b style="background:#fff0c2"></b>Hành trình</div><div class="plus"><b>+</b>Ghi</div><div><b style="background:var(--vs)"></b>Luyện tập</div><div><b style="background:#ffe1e9"></b>Sổ tay</div></div><!--/NAV-->
+<!--HERO--><div class="hero"><div class="t"><span class="sc">{{SOC}}</span><div><h2>Phiên 5 phút hôm nay</h2><p>1 câu bẫy · khoảng 5 phút</p><span class="tp">Bẫy hay mắc: Từ loại</span></div></div><div class="go">▶ Bắt đầu</div></div><!--/HERO-->
+<!--HEROB--><div class="hero" style="padding:14px 16px 16px"><div class="t"><span class="sc" style="width:64px">{{SOC}}</span><div><h2 style="font-size:21px">Phiên 5 phút hôm nay</h2><p>1 câu bẫy · 1 từ · khoảng 5 phút</p></div></div><div class="go">▶ Bắt đầu</div></div><!--/HEROB-->
+<!--STONES--><div class="st" style="left:120px;top:{{s1}}px">660</div><div class="st" style="left:205px;top:{{s2}}px">670</div><div class="st" style="left:292px;top:{{s3}}px">690</div><div class="st now" style="left:30px;top:{{s0}}px">650</div><!--/STONES-->
+</div>
+
+<div class="row">
+<!-- 1 -->
+<figure><figcaption>1. Hiện tại</figcaption><div class="ph">
+<div class="map" style="height:300px"><div class="hill" style="width:300px;height:160px;left:-60px;top:230px"></div><div class="hill" style="width:260px;height:140px;right:-70px;top:240px"></div>
+<div class="trail" style="top:205px;transform:rotate(-7deg)"></div><div class="trail" style="top:150px;transform:rotate(5deg);height:40px"></div>
+<div class="pill">Thi sau 177 ngày</div><div class="av"><span class="sc">{{SOC}}</span><span class="badge">2</span></div>
+<div class="bar" style="top:68px"><i></i>BẬC 1/8</div>
+<div class="hd" style="top:84px;font-size:25px">Còn 100 điểm là<em>chạm tay vào cúp</em></div>
+<div class="trophy" style="top:92px;right:20px"><div class="cup">🏆</div><span class="pl">750</span></div>
+<div class="sign" style="top:162px">🏆 Ghi thêm một đề để Sóc đoán ngày chạm 750</div>
+<div class="chipn" style="top:204px">📘 Mới dùng? Xem 5 việc đầu tiên <b>3/5</b></div>
+{{STONES1}}</div>
+<div style="height:14px;flex:none"></div>
+{{HERO}}
+<div class="weekc"><div style="display:flex;justify-content:space-between;font-weight:900"><span style="font-size:15px">Tuần này của bạn</span><span style="color:var(--gi);font-size:13px">6/7 ngày học</span></div>
+<div class="dots">{{DOTS6}}</div><div class="wbtn">Xem ảnh tuần</div></div>
+<div class="more" style="margin-top:8px;height:34px"><span>Còn 1 việc khác</span><b>Xem ⌄</b></div>
+<div class="chips" style="margin-top:4px"><div style="background:#fff3de;color:var(--ord)">{{FLAME}} 4</div><div style="background:#e8f0ff;color:#2a5bb8">🛡 Xếp hạng</div><div style="background:var(--gs);color:var(--gi)">0/2 xong</div></div>
+<div class="sp"></div>{{NAV}}</div>
+<div class="cap"><h4>Trên màn hình: 11 khối</h4><ul><li>Pill thi, avatar+số, tiến độ bậc, tiêu đề, biển gỗ, chip "Mới dùng", đường + cúp, thẻ phiên, thẻ tuần, "Còn 1 việc", 3 chip dưới, nav</li><li><b>Vấn đề:</b> 4 khối cạnh nhau cùng "xin chú ý", không khối nào là việc chính.</li></ul></div></figure>
+
+<!-- 2 -->
+<figure><figcaption>2. Đề xuất A, gọn</figcaption><div class="ph">
+<div class="map" style="height:340px"><div class="hill" style="width:300px;height:160px;left:-60px;top:260px"></div><div class="hill" style="width:260px;height:140px;right:-70px;top:270px"></div>
+<div class="trail" style="top:250px;transform:rotate(-7deg)"></div><div class="trail" style="top:190px;transform:rotate(5deg);height:40px"></div>
+<div class="pill">Thi sau 177 ngày</div>
+<div class="fl" style="right:66px">{{FLAME}} 4</div>
+<div class="av"><span class="sc">{{SOC}}</span><span class="dot"></span></div>
+<div class="bar" style="top:70px"><i></i>BẬC 1/8</div>
+<div class="hd" style="top:88px">Còn 100 điểm<em>là chạm cúp</em></div>
+<div class="trophy" style="top:92px"><div class="cup">🏆</div><span class="pl">750</span></div>
+{{STONES2}}</div>
+<div style="height:14px;flex:none"></div>
+{{HERO}}
+<div class="more2" style="margin-top:14px"><span>Còn 1 việc khác ·</span><b>Xem</b></div>
+<div class="sp"></div>{{NAV}}</div>
+<div class="cap"><h4>Bỏ khỏi Hôm nay <span class="ar">→</span> chuyển về đâu</h4><ul>
+<li>Biển "Ghi thêm một đề…" <span class="ar">→</span> <b>Hành trình</b> (chỉ hiện ở Hôm nay khi đó là bước kế tiếp duy nhất)</li>
+<li>Chip "Mới dùng? 3/5" <span class="ar">→</span> <b>chấm hồng trên avatar</b>; chạm avatar mở danh sách 5 việc; hết 5 việc thì mất</li>
+<li>3 chip dưới <span class="ar">→</span> chỉ còn <b>🔥 4</b> cạnh avatar; "Xếp hạng" sang <b>Hành trình</b>; "0/2 xong" bỏ (trùng "Còn 1 việc")</li>
+<li>Thẻ tuần <span class="ar">→</span> <b>hàng mỏng</b> chỉ Chủ nhật/T2 (khung 4); ngày thường không có gì</li>
+<li>Heading rút còn 2 dòng ngắn</li></ul></div></figure>
+
+<!-- 3 -->
+<figure><figcaption>3. Đề xuất B, gọn hơn nữa</figcaption><div class="ph">
+<div class="map" style="height:400px"><div class="hill" style="width:300px;height:170px;left:-60px;top:320px"></div><div class="hill" style="width:260px;height:150px;right:-70px;top:330px"></div>
+<div class="trail" style="top:300px;transform:rotate(-7deg);height:52px"></div><div class="trail" style="top:225px;transform:rotate(5deg);height:46px"></div>
+<div class="pill">Thi sau 177 ngày</div>
+<div class="fl" style="right:16px;top:13px">{{FLAME}} 4 <span style="font-size:11px;opacity:.8">⌄</span></div>
+<div class="hd" style="top:66px;font-size:30px">Còn 100 điểm<em>là chạm cúp</em></div>
+<div class="trophy" style="top:76px;right:22px"><div class="cup" style="font-size:46px">🏆</div><span class="pl">750</span></div>
+{{STONES3}}</div>
+<div style="height:14px;flex:none"></div>
+{{HEROB}}
+<div class="more2" style="margin-top:14px"><span>Còn 1 việc khác ·</span><b>Xem</b></div>
+<div class="sp"></div>{{NAV}}</div>
+<div class="cap"><h4>Bỏ khỏi Hôm nay <span class="ar">→</span> chuyển về đâu</h4><ul>
+<li>Avatar + chấm + "BẬC 1/8" <span class="ar">→</span> <b>Hành trình</b> (bậc) và hồ sơ trong Cài đặt</li>
+<li>Biển gỗ, chip "Mới dùng", Xếp hạng, 0/2 xong, thẻ tuần <span class="ar">→</span> một tờ mở từ <b>🔥 4 ⌄</b>: chuỗi, tuần, ảnh tuần, Xếp hạng, 5 việc đầu</li>
+<li>Thẻ phiên bỏ dòng "bẫy hay mắc" (vào trong phiên)</li>
+<li>Màn còn 4 thứ: pill thi, 🔥, đường+thẻ phiên, 1 dòng</li>
+<li class="dec"><b>Đổi lại:</b> mọi thứ phụ đều cách 1 chạm, nên chấm báo "mới" trên 🔥 là cần thiết.</li></ul></div></figure>
+
+<!-- 4 -->
+<figure><figcaption>4. Chủ nhật (đề xuất A)</figcaption><div class="ph">
+<div class="map" style="height:340px"><div class="hill" style="width:300px;height:160px;left:-60px;top:260px"></div><div class="hill" style="width:260px;height:140px;right:-70px;top:270px"></div>
+<div class="trail" style="top:250px;transform:rotate(-7deg)"></div><div class="trail" style="top:190px;transform:rotate(5deg);height:40px"></div>
+<div class="pill">Thi sau 177 ngày</div>
+<div class="fl" style="right:66px">{{FLAME}} 6</div>
+<div class="av"><span class="sc">{{SOC}}</span></div>
+<div class="bar" style="top:70px"><i></i>BẬC 1/8</div>
+<div class="hd" style="top:88px">Còn 100 điểm<em>là chạm cúp</em></div>
+<div class="trophy" style="top:92px"><div class="cup">🏆</div><span class="pl">750</span></div>
+{{STONES2}}</div>
+<div style="height:14px;flex:none"></div>
+{{HERO}}
+<div class="wk"><span style="display:flex;align-items:center;gap:4px">{{FLAME}}Tuần này 6/7</span><span class="c">{{DOTS7}}</span><span class="xa">Xem ảnh</span></div>
+<div class="more2" style="margin-top:12px"><span>Còn 1 việc khác ·</span><b>Xem</b></div>
+<div class="sp"></div>{{NAV}}</div>
+<div class="cap"><h4>Thẻ tuần <span class="ar">→</span> hàng mỏng</h4><ul>
+<li>Hàng cam một dòng, 7 vòng cam có ✓ (ngày chưa học: vòng xám), nút "Xem ảnh" cam</li>
+<li>Chỉ Chủ nhật và thứ Hai; nút hồng/xanh của phiên học vẫn là nút nổi nhất</li>
+<li>Không thêm số chuỗi thứ hai: số 🔥 đã ở trên</li>
+<li class="dec"><b>Lựa chọn khác:</b> bỏ hàng này, chỉ nhắc ở chấm trên 🔥 (như B).</li></ul></div></figure>
+</div>
+</body>

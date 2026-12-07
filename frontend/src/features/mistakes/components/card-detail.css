@@ -136,13 +136,12 @@ span.cd-trap { padding-right: 12px; }
 .cd-psg .psg-label { margin: 14px 0 6px; font-size: 13px; font-weight: 900; color: #c2477a; }
 .cd-psg .psg-label:first-child { margin-top: 4px; }
 .cd-psg .psg-text { font-size: 16.5px; line-height: 1.65; font-weight: 600; margin-bottom: 10px; }
-.cd-psg.has-multi { counter-reset: ev-badge; }
 .cd-psg .psg-table { width: 100%; margin: 4px 0 10px; font-size: 15px; font-weight: 700; }
 .cd-psg .psg-table th { background: #f3f1ec; padding: 7px 10px; font-weight: 900; font-size: 13.5px; border: 0; }
 .cd-psg .psg-table td { padding: 7px 10px; border: 0; border-bottom: 2px solid #f3f1ec; }
 .cd-ev { background: #fff2b2; color: inherit; border-radius: 6px; padding: 1px 4px; border-bottom: 2px solid #d97706; box-shadow: 0 0 0 2px #fff2b2; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .cd-ev.is-at { background: #ffe58a; box-shadow: 0 0 0 2px #ffe58a, 0 0 0 4px #d97706; }
-.cd-psg.has-multi .cd-ev::before { counter-increment: ev-badge; content: counter(ev-badge); display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin-right: 5px; border-radius: 99px; background: #9a5b00; color: #fff; font-weight: 900; font-size: 11px; vertical-align: 1px; }
+/* Evidence is the yellow highlight only: numbers belong to passages (design/previews/passage-clear-2026-12-07). */
 .cd-ev-vi { display: block; margin: 6px 0 6px; padding: 6px 10px; border-left: 4px solid #ffd24d; background: #fffaf0; border-radius: 0 10px 10px 0; font-size: 14.5px; line-height: 1.45; font-weight: 700; color: #5a5a4c; white-space: normal; }
 .cd-psg .cd-ev-row td, .cd-psg .cd-ev-row th { background: #fff3c2; }
 .cd-psg .cd-ev-row.is-at td, .cd-psg .cd-ev-row.is-at th { background: #ffe58a; }
@@ -253,19 +252,14 @@ span.cd-trap { padding-right: 12px; }
 /* reading parts: no frames */
 .cdp.is-one .cd-sign { background: none; box-shadow: none; padding: 0; }
 .cdp.is-one .cd-tip { background: none; padding: 0; }
-.cdp-evl { display: flex; flex-direction: column; gap: 12px; }
-.cdp-evl .cdp-cap { margin-bottom: -6px; }
-.cdp-evi p { font-weight: 700; font-size: 14.5px; line-height: 1.55; }
 .cdp-u { text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
-.cdp-vi { color: var(--rd-mut); font-size: 13.5px !important; line-height: 1.45 !important; margin-top: 3px; }
-.cdp-src { font-size: 12.5px !important; font-weight: 900 !important; color: var(--rd-mut); }
-.cdp-src .cdp-link { font-size: 12.5px !important; min-height: 28px; }
 .cdp-psg6 .cd-psg .psg-label { margin-top: 0; }
 .cdp-psg6 .cd-psg .psg-text, .cdp-whole .cd-psg .psg-text { font-size: 15px; line-height: 1.62; font-weight: 600; margin-bottom: 8px; }
 .cdp.is-one .cd-ev { background: none; box-shadow: none; border-bottom: 0; padding: 0; border-radius: 0;
   text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 .cdp.is-one .cd-ev-vi { border-left-width: 3px; background: none; padding: 2px 0 2px 10px; font-size: 13.5px; color: var(--rd-mut); }
-.cdp-whole { border-top: 2px solid var(--rd-line); padding-top: 14px; }
+.cdp-whole { padding-top: 2px; }
+.cdp-whole .cdp-cap { font-size: 12px; letter-spacing: .3px; text-transform: uppercase; }
 /* words: chips */
 .cdp.is-one .cd-block .cd-cap { display: block; }
 .cdp.is-one .cd-words { flex-direction: row; flex-wrap: wrap; gap: 8px; }
@@ -329,7 +323,7 @@ span.cd-trap { padding-right: 12px; }
 /* Trap chip reads as an editable pill ("🪤 Bẫy: … ✎"); the explain button leads on a card without a solution. */
 .cd.is-clean .cd-trap, .cdp.is-one .cd-trap { background: #fff; box-shadow: 0 0 0 1.5px #ffd36b; border-radius: 99px; padding: 0 4px 0 11px; min-height: 34px; }
 .cd-trap select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16v4z' fill='none' stroke='%238a5f00' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-.rd-btn.cd-explain.is-main { border: 0; background: var(--rd-btn, var(--rd-green)); color: var(--rd-green-soft-ink); box-shadow: 0 4px 0 var(--rd-green-soft-lip); min-height: 50px; align-self: stretch; }
+.rd-btn.cd-explain.is-main { border: 0; background: var(--rd-btn, var(--rd-green-btn)); color: #fff; box-shadow: 0 4px 0 var(--rd-green-btn-d); min-height: 50px; align-self: stretch; }
 
 /* Vocabulary loop on a card (design/previews/vocab-loop ①). Purple belongs to vocabulary only. */
 .cd-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -339,6 +333,7 @@ span.cd-trap { padding-right: 12px; }
 .cd-pick-w em { display: block; font-style: normal; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
 .cd-pick-b { border: 0; border-radius: 12px; min-height: 38px; padding: 0 12px; font-weight: 900; font-size: 13px; background: #f1f3ef; color: #4d5850; white-space: nowrap; cursor: pointer; }
 .cd-pick-b.is-new { background: #f1ecff; color: #6a4fd0; }
+.cd-pick-b.is-one { border-radius: 99px; background: var(--rd-violet-btn); color: #fff; box-shadow: 0 3px 0 var(--rd-violet-btn-d); padding: 0 14px; }
 .cd-pick-b:hover { filter: brightness(.97); }
 .cd-pick li.is-learning { background: #f1ecff; box-shadow: none; }
 .cd-pick li.is-learning .cd-pick-w em { color: #6a5aa8; }
@@ -377,3 +372,8 @@ span.cd-trap { padding-right: 12px; }
 .cdp-psg6__h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 4px; font-weight: 900; font-size: 11.5px; letter-spacing: .5px; color: #a3aba5; }
 .cdp-psg6__h button { border: 0; background: none; padding: 0 0 0 8px; min-height: 28px; font-weight: 900; font-size: 12.5px; letter-spacing: 0; color: var(--cdp-link, #136fb3); }
 .cdp.is-one .cdp-body > * { flex-shrink: 0; }
+/* The stuck passage name sits flush with the top of its scroll box: pull it up by the box's top padding so no
+   line of text peeks above it (passage-clear-2026-12-07). */
+.cd-pscroll .psg-card__h { top: -6px; }
+.cdp-body .psg-card__h { top: -14px; }
+.cdp.is-one .cdp-body .psg-card__h { top: -10px; }

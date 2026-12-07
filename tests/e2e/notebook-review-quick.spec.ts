@@ -22,7 +22,7 @@ const stage = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getIt
 
 test('desktop review keys: focus starts on the first option, 1–4 picks, Enter rates and never closes', async ({ page }) => {
   await seed(page, [part5]);
-  await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
   await expect(review.getByRole('button', { name: /^\(A\)/ })).toBeFocused();
   // Enter on "Thoát" does not end the session.
@@ -41,7 +41,7 @@ test('desktop review keys: focus starts on the first option, 1–4 picks, Enter 
 
 test('desktop review: 0 rates "Vẫn chưa chắc"; a wrong pick shows one "Tiếp" that Enter presses', async ({ page }) => {
   await seed(page, [part5, { ...part5, id: 'p5b', question: 'Forms should ____ signed.', questionContext: 'Forms should ____ signed.' }]);
-  await page.getByRole('button', { name: /^Ôn 2 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (2 câu|ngay)/ }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
   // The review loads on demand; keys are pressed once it is on screen, as a person would.
   await expect(review).toBeVisible();
@@ -66,7 +66,7 @@ test('phone Part 7 review marks no evidence before answering, then marks it', as
     questionContext: `Where can employees eat this week?\n${passage}`,
     options: ['(A) In the cafeteria', '(B) In Building B', '(C) At home', '(D) Outside'], correctAnswer: '(B) In Building B',
     explanation: { quickTip: 'Tìm chữ "food court".', analysis: '', translation: '', questionType: '', evidence: 'food court in the lobby of Building B', paraphrase: '', keyVocabulary: '' } }]);
-  await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
   const passageBox = review.getByLabel('Đoạn văn của câu này');
   await expect(passageBox).toContainText('food court');
@@ -92,7 +92,7 @@ test('Listening card: the saved reason shows in the card and in review, with no 
 for (const width of [1280, 390]) test(`Sổ tay review button holds 15 cards and says how many are left at ${width}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
   await seed(page, Array.from({ length: 20 }, (_, i) => ({ ...part5, id: `cap-${i}`, question: `Question ${i + 1} ____ ready.`, questionContext: `Question ${i + 1} ____ ready.` })));
-  await page.getByRole('button', { name: 'Ôn 15 câu · còn 5', exact: false }).click();
+  await page.getByRole('button', { name: width < 768 ? 'Ôn 15 câu trước' : 'Ôn 15 câu · còn 5', exact: false }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
   await expect(review).toContainText(width < 768 ? '1/15' : '1 / 15');
 });

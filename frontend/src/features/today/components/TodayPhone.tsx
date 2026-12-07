@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { NewcomerChip } from '@/features/guide/NewcomerChip';
+import { newcomerDone } from '@/features/guide/NewcomerChip';
 import { PageTip } from '@/features/guide/PageTip';
-import { CalendarDays } from 'lucide-react';
-import { PhoneAvatarButton, usePhoneShell } from '@/app/components/phone';
+import { CalendarDays, Flame } from 'lucide-react';
+import { PhoneAvatarButton } from '@/app/components/phone';
 import type { DataBundle } from '@/shared/data/dataBundle';
 import type { NavTabId, SuggestedTask, UserProfile } from '@/shared/types';
 import { suggestionsToday, toggleSuggestion, withoutRepeatedTimers } from '../lib/suggestedTasks';
@@ -25,6 +25,7 @@ import { useWelcome } from './welcome/useWelcome';
 import { CoatPanel } from './welcome/CoatStep';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { GoalSheet } from './goal/GoalEditor';
+import { WeekCard } from '@/features/nudges/components/WeekCard';
 import { useGoalEdit } from './goal/useGoalEdit';
 import './today.css';
 import './phone/todayPhone.css';
@@ -60,7 +61,6 @@ interface Size { w: number; h: number; head: number; panel: number }
 
 export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onOpenSettings, onUpdateProfile, streak, soc, onNavigate, onOpenTest }: TodayPhoneProps) {
   const { profile, sessions, mistakes } = bundle;
-  const shell = usePhoneShell();
   const target = profile.targetScore;
   const chosen = hasChosenGoal(profile);
   const road = useMemo(() => buildRoadModel(sessions, target, profile.examDate, today, chosen ? target : PREVIEW_TARGET), [sessions, target, profile.examDate, today, chosen]);
@@ -81,6 +81,9 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
   const [rest, wake] = useWake(todaySocMood({ today, lastDone, current: week.current, longest: week.longest }));
   const goal = useMemo(() => weeklyGoal(bundle, today, clampWeeklyGoal(profile.weeklyGoalDays), extra), [bundle, today, profile.weeklyGoalDays, extra]);
   const examIn = daysUntil(profile.examDate, today);
+  // Phone Hôm nay keeps one main action (design/previews/today-calm-2026-12-07, proposal A): the first-steps reminder
+  // rides on the avatar, the streak sits beside it, and the road sign shows only when no task is waiting.
+  const newcomer = useMemo(() => newcomerDone({ profile, sessions, mistakes }), [profile, sessions, mistakes]);
   const goalEdit = useGoalEdit({ profile, sessions, today, onUpdateProfile });
   const canEdit = mode !== 'choose' && !welcome.greeting;
   // First visit: after the goal, one compact step to pick Sóc's coat and name (skippable), then the confetti.
@@ -142,7 +145,12 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
             : <button type="button" className="tp-chip is-exam" onClick={e => goalEdit.open(e.currentTarget)}>
                 {examIn !== null ? (examIn === 0 ? 'Thi hôm nay!' : `Thi sau ${examIn} ngày`) : <><CalendarDays size={15} aria-hidden="true" />Đặt ngày thi</>}
               </button>}
-        <PhoneAvatarButton />
+        {mode !== 'choose' && !welcome.greeting && (
+          <button type="button" className="tp-chip is-fire tp-fire" onClick={() => setSheet('streak')} aria-label={`Chuỗi ${streak} ngày, mở bánh nến`}>
+            <Flame size={15} fill="currentColor" aria-hidden="true" />{streak}
+          </button>
+        )}
+        <PhoneAvatarButton newcomer={newcomer !== null && onNavigate ? { done: newcomer, onOpen: () => onNavigate('guide') } : undefined} />
       </header>
       {canEdit && goalEdit.pastTip && (
         <SocBubble tail="up" className="tp-pasttip">
@@ -166,7 +174,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         {welcome.greeting ? <h1>Chào bạn!<br /><em>Mình là Sóc</em></h1> : coatStep ? <h1>Sóc của bạn<br /><em>trông thế nào?</em></h1> : climbing
           ? (finished
             ? <h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1>
-            : <><h1>Còn {target - climbing.best} điểm là<br /><em>chạm tay vào cúp</em></h1>{road.hint && !road.drop && <RoadSign text={road.hint} late={road.late} className="tp-sign" />}{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}{onNavigate && !road.drop && <NewcomerChip className="tp-chip-new" profile={profile} sessions={sessions} mistakes={mistakes} onOpen={() => onNavigate('guide')} />}</>)
+            : <><h1>Còn {target - climbing.best} điểm<br /><em>là chạm cúp</em></h1>{road.hint && !road.drop && !items.hero && <RoadSign text={road.hint} late={road.late} className="tp-sign" />}{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}</>)
           : mode === 'choose'
             ? <h1>Bạn muốn lên<br /><em>cúp bao nhiêu?</em></h1>
             : <h1>Đường tới<br /><em>cúp {target}</em> đã sẵn sàng</h1>}
@@ -191,15 +199,14 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         </section>
       ) : (
         <TaskPanel
-          ref={panelRef} items={items} fallback={fallback} streak={streak} weekDone={goal.done} weekGoal={goal.goal}
+          ref={panelRef} items={items} fallback={fallback}
           expanded={expanded} gear={soc.worn}
           onToggleExpanded={() => setExpanded(v => !v)}
           onStartTask={onStartTask} onSkipTask={skipTask}
           onStartSuggestion={onStartSuggestion}
           onToggleSuggestion={id => onUpdateProfile(p => toggleSuggestion(p, id, today))}
           onPracticeMore={onPracticeMore}
-          onOpenStreak={() => setSheet('streak')}
-          league={shell.league ? { text: shell.league.chip, short: shell.league.chipShort, aria: shell.league.chipAria, onOpen: () => shell.goTab('league') } : undefined}
+          below={<WeekCard bundle={bundle} today={today} thin />}
         />
       )}
 

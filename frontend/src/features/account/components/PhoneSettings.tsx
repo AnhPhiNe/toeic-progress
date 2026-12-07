@@ -10,6 +10,7 @@ import { getTodayDateString } from '@/shared/data/storage';
 import { EtsNote, LegalLinks } from '@/features/public-pages/components/LegalLinks';
 import { DateField } from '@/shared/components/DateField';
 import { SettingsGoalEditor } from './SettingsGoalEditor';
+import { NudgeSettings } from '@/features/nudges/components/NudgeSettings';
 import './account.css';
 
 export type PhoneSettingsField = 'account' | 'targetScore' | 'examDate';
@@ -89,6 +90,8 @@ export function PhoneSettings({ profile, syncLabel, syncTone = 'local', editing,
           </div>
         </div>
       </section>
+
+      <NudgeSettings variant="phone" />
 
       <section>
         <h4 className="st-h">Dữ liệu</h4>

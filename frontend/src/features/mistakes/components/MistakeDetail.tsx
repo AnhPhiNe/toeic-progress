@@ -103,7 +103,9 @@ export const cardTitle = (m: MistakeEntry, joiner: string) => `${m.questionNumbe
  * learner's note and the words; the tip, signal, analysis and translation wait behind "Xem lời giải đầy đủ".
  * Older cards keep the earlier layout. With no explanation at all, the "Giải thích với AI" button.
  */
-export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; words?: boolean; afterVerdict?: React.ReactNode }) {
+export function ExplainBody({ m, view, actions, words = true, afterVerdict, quiet = false }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; words?: boolean; afterVerdict?: React.ReactNode;
+  /** Phones (design/previews/phone-calm-2026-12-07): twins as one line, one button per word. */
+  quiet?: boolean }) {
   const { tip, signal, analysisFallback, evidenceFallback, translation, mine, ex, verdict } = view;
   const [full, setFull] = useState(false);
   const fullId = useId();
@@ -120,18 +122,19 @@ export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { 
   return <>
     {verdict ? <>
       <VerdictBlock verdict={verdict} trap={trapApplies(m.part) ? (ex?.trap ?? '') : undefined} onSetTrap={actions.onSetTrap} />
-      <TwinList m={m} />
+      <TwinList m={m} compact={quiet} />
       {afterVerdict}
       {mine && <p className="cd-mine"><b>Bạn ghi:</b> {mine}</p>}
-      {words && <Words m={m} view={view} actions={actions} />}
+      {words && <Words m={m} view={view} actions={actions} single={quiet} />}
       {hasDetails && <button type="button" className="cd-full" aria-expanded={full} aria-controls={fullId} onClick={() => setFull(value => !value)}>
         {full ? 'Ẩn lời giải đầy đủ' : 'Xem lời giải đầy đủ'} <ChevronDown size={16} aria-hidden="true" />
       </button>}
       {full && <div className="cd-fullbody" id={fullId}>{details}</div>}
     </> : <>
+      {afterVerdict}
       {details}
       {mine && <p className="cd-mine"><b>Bạn ghi:</b> {mine}</p>}
-      {words && <Words m={m} view={view} actions={actions} />}
+      {words && <Words m={m} view={view} actions={actions} single={quiet} />}
     </>}
     {empty && canExplain(m) && (
       <button type="button" className="rd-btn cd-explain is-main" onClick={actions.onExplain} disabled={actions.explaining}>
@@ -141,9 +144,9 @@ export function ExplainBody({ m, view, actions, words = true, afterVerdict }: { 
   </>;
 }
 
-export function Words({ m, view, actions, all = false }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; all?: boolean }) {
-  if (view.words.length && actions.onWord && actions.wordStatus) return <div className="cd-block"><small className="cd-cap">Từ quyết định câu này · bạn biết chưa?</small>
-    <WordPicker words={view.words} status={actions.wordStatus} onDecide={actions.onWord} /></div>;
+export function Words({ m, view, actions, all = false, single = false }: { m: MistakeEntry; view: CardView; actions: MistakeDetailActions; all?: boolean; single?: boolean }) {
+  if (view.words.length && actions.onWord && actions.wordStatus) return <div className="cd-block"><small className="cd-cap">{single ? 'Từ quyết định câu này' : 'Từ quyết định câu này · bạn biết chưa?'}</small>
+    <WordPicker words={view.words} status={actions.wordStatus} onDecide={actions.onWord} single={single} /></div>;
   if (view.words.length) return <div className="cd-block"><small className="cd-cap">Từ cần nhớ</small>
     <WordRows words={view.words} isSaved={word => isWordSaved(m, word)} onSave={actions.onSaveWords} onToggle={actions.onToggleWord} all={all} /></div>;
   const text = view.ex?.keyVocabulary?.trim();

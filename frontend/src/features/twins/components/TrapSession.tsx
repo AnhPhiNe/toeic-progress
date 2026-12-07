@@ -145,7 +145,7 @@ export function TrapSession({ queue: initial, onAnswerTwin, onRateWord, onWordsD
               <h3>Đúng rồi, bẫy này bạn né được!</h3>
               <p>Sóc ghi lại lần đúng này.</p>
             </div>
-            <div className="ts-foot"><button type="button" className="rd-btn rd-btn--pink" onClick={next}>Tiếp</button></div>
+            <div className="ts-foot"><button type="button" className="rd-btn" onClick={next}>Tiếp</button></div>
           </>
         ) : twin ? (
           <>
@@ -182,7 +182,7 @@ export function TrapSession({ queue: initial, onAnswerTwin, onRateWord, onWordsD
               {!picked && <p className="ts-note">Câu do Sóc soạn theo bẫy bạn từng mắc</p>}
             </div>
             <div className="ts-foot">
-              {picked ? <button type="button" className="rd-btn rd-btn--pink" onClick={next}>Tiếp</button> : <p className="ts-hint">Chạm một đáp án để trả lời</p>}
+              {picked ? <button type="button" className="rd-btn" onClick={next}>Tiếp</button> : <p className="ts-hint">Chạm một đáp án để trả lời</p>}
             </div>
           </>
         ) : current.kind === 'word' ? (

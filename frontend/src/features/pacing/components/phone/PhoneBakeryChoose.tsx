@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { PhoneAvatarButton, PhoneSheet } from '@/app/components/phone';
 import type { StudySession } from '@/shared/types';
 import type { PacingMode } from '../../lib/pacingModel';
-import { dishOf, markTime, paceMarks, paceWords } from '../../lib/bakery';
+import { dishOf, paceWords } from '../../lib/bakery';
 import { localDate } from '../../lib/pacingModel';
 import { Awning, ChefSoc, DishIcon } from '../BakeryArt';
-import { chosenLine, isPart7Mode, RecentRowView, recordLine, type BakeryChoice, type RecentRow } from '../BakeryChoose';
+import { isPart7Mode, RecentRowView, type BakeryChoice, type RecentRow } from '../BakeryChoose';
 import { ClockIcon, FlameIcon } from './PracticePhoneIcons';
 
 interface Props {
@@ -40,7 +40,11 @@ function weekStart(iso: string): string {
   return localDate(d.getTime());
 }
 
-/** Chọn mẻ on phones (design/previews/practice-v1/phone.html): a small shelf, the 4 Parts, the pace marks, the fire button. */
+/**
+ * Chọn mẻ on phones (design/previews/practice-v1/phone.html, trimmed in design/previews/phone-calm-2026-12-07): a small
+ * shelf, the 4 Parts, the fire button. The pace marks live on the oven screen ("nên ở khoảng câu …"); a record shows
+ * only once there is one.
+ */
 export function PhoneBakeryChoose(p: Props) {
   const [recentOpen, setRecentOpen] = useState(false);
   const [going, setGoing] = useState(false);
@@ -50,7 +54,6 @@ export function PhoneBakeryChoose(p: Props) {
   const card = p.choices.find(c => c.mode === (isPart7 ? 'PART_7' : p.mode));
   const chosen = (isPart7 ? p.part7Options?.find(c => c.mode === p.mode) : undefined) ?? card;
   const total = Math.max(1, chosen?.questions ?? 0);
-  const marks = paceMarks(total, p.mode, p.minutes * 60);
 
   const light = () => {
     if (going) return;
@@ -73,11 +76,10 @@ export function PhoneBakeryChoose(p: Props) {
           <svg className="pp2-awn" viewBox="0 0 345 24" preserveAspectRatio="none" aria-hidden="true"><Awning width={345} height={22} /></svg>
           <div className="pp2-hero">
             <span className="pp2-dish" aria-hidden="true"><DishIcon dish={dishOf(p.mode)} /></span>
-            <span className="pp2-hero-t"><b>{card ? cardName(card) : p.label}{isPart7 && chosen && chosen.mode !== 'PART_7' ? ` · ${chosen.label}` : ''} · {chosen?.questions ?? 0} câu</b>
-              <small>{p.minutes} phút · {p.mode === 'FULL_READING' ? 'gợi ý 12/8/55' : `${paceWords((p.minutes * 60) / total)} mỗi câu`}</small></span>
+            <span className="pp2-hero-t"><b>{chosen?.questions ?? 0} câu · {p.minutes} phút</b>
+              <small>{chosen?.record ? `Kỷ lục ${chosen.record}` : p.mode === 'FULL_READING' ? 'gợi ý 12/8/55' : `${paceWords((p.minutes * 60) / total)} mỗi câu`}</small></span>
             <span className={'pp2-soc' + (going ? ' is-going' : '')} aria-hidden="true"><ChefSoc size={60} mood="mix" /></span>
           </div>
-          <p className="pp2-bub">{chosenLine(p.label, chosen?.record, p.lastTime)}</p>
         </section>
 
         <span className="bk-kicker">CHỌN PART</span>
@@ -90,7 +92,7 @@ export function PhoneBakeryChoose(p: Props) {
                 onClick={() => p.onPick(c.mode)}>
                 <DishIcon dish={dishOf(c.mode)} />
                 <b>{cardName(c)}</b><span>{c.minutes}′</span>
-                <em className={c.record ? 'has-rec' : undefined}>{recordLine(c)}</em>
+                {c.record && <em className="has-rec">✓ {c.record}</em>}
               </button>
             );
           })}
@@ -106,12 +108,6 @@ export function PhoneBakeryChoose(p: Props) {
           </div>
         )}
 
-        <section className="pp2-pace" aria-label="Nhịp làm bài">
-          <div className="pp2-pace-h"><b>Nhịp làm bài</b><span>Tới giờ này nên xong tới câu này</span></div>
-          <ol className="pp2-marks">
-            {marks.map(m => <li key={m.to}><b>Câu {m.to}</b>{markTime(m.at)}</li>)}
-          </ol>
-        </section>
       </div>
 
       <div className="pp2-dock">
@@ -124,7 +120,7 @@ export function PhoneBakeryChoose(p: Props) {
           </div>
         </div>
         {p.error && <p role="alert" className="bk-err">{p.error}</p>}
-        <p className="pp2-links"><button type="button" className="bk-quiet" onClick={p.onLog}>Chỉ ghi kết quả</button> · Phần Nghe dùng nút này</p>
+        <p className="pp2-links"><button type="button" className="bk-quiet" onClick={p.onLog}>Chỉ ghi kết quả</button></p>
       </div>
 
       {recentOpen && <RecentSheet rows={p.recent} onClose={() => setRecentOpen(false)} onOpen={s => { setRecentOpen(false); p.onOpenSession(s); }} />}

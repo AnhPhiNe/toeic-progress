@@ -55,7 +55,7 @@ export const ConnectionBanner: React.FC<ConnectionBannerProps> = ({
             {error && <p className="text-[13px] opacity-80">{error}</p>}
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={onRetry} className="rounded-xl bg-[var(--rd-green-soft-bg)] px-3 py-1.5 text-[13px] font-black text-[var(--rd-green-soft-ink)] shadow-[0_3px_0_var(--rd-green-soft-lip)] hover:brightness-105 active:translate-y-0.5 active:shadow-none cursor-pointer">Thử lại</button>
+            <button type="button" onClick={onRetry} className="rounded-xl bg-[var(--rd-green-btn)] px-3 py-1.5 text-[13px] font-black text-[#fff] shadow-[0_3px_0_var(--rd-green-btn-d)] hover:brightness-105 active:translate-y-0.5 active:shadow-none cursor-pointer">Thử lại</button>
             <button type="button" onClick={onUseGuest} className="rounded-xl bg-white px-3 py-1.5 text-[13px] font-black text-[#2f3a33] shadow-[0_3px_0_#f0dfa8] hover:brightness-105 cursor-pointer">Dùng chế độ khách</button>
           </div>
         </div>

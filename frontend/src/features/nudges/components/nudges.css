@@ -1,0 +1,97 @@
+/* Nhắc quay lại (design/previews/return-nudges-2026-12-07): install and reminder sheets, Cài đặt rows, week card, week image. */
+.nd-dim { z-index: 75; }
+.nd { gap: 12px; position: relative; }
+.nd-grab { width: 40px; height: 5px; border-radius: 9px; background: #dcd8cf; margin: -4px auto 2px; flex: none; }
+.nd-title { margin: 0; font-weight: 900; font-size: 22px; letter-spacing: -.2px; color: var(--rd-ink); }
+.nd-sub { margin: -4px 0 0; font-weight: 700; font-size: 14.5px; line-height: 1.5; color: var(--rd-mut); }
+.nd-main { width: 100%; min-height: 52px; font-size: 16px; }
+.nd-main:disabled { opacity: .7; }
+.nd-later { width: 100%; min-height: 46px; border: 0; border-radius: 14px; background: var(--rd-soft); font: 900 15px var(--rd-font); color: var(--rd-mut); cursor: pointer; }
+.nd-later:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 2px; }
+.nd-foot { margin: 0; text-align: center; font-weight: 700; font-size: 12.5px; color: var(--rd-mut); }
+
+/* A1: a home screen with Sóc in it. */
+.nd-art { display: grid; place-items: end center; height: 128px; overflow: hidden; border-radius: 18px; background: var(--rd-soft); padding-top: 16px; }
+.nd-art__phone { display: grid; grid-template-columns: repeat(4, 30px); gap: 8px; padding: 12px 12px 0; border: 3px solid #d9ddd9; border-bottom: 0; border-radius: 18px 18px 0 0; background: #fff; }
+.nd-art__phone i { width: 30px; height: 30px; border-radius: 9px; background: #e9ece9; }
+.nd-art__phone .nd-art__soc { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 0 0 2.5px var(--rd-pink-btn); }
+
+/* A2: Safari's two steps. */
+.nd-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nd-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--rd-soft); font-weight: 800; font-size: 14.5px; line-height: 1.4; color: var(--rd-ink); }
+.nd-steps em { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--rd-pink-btn); color: #fff; font-style: normal; font-weight: 900; font-size: 13px; }
+.nd-ic { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); color: var(--rd-ink); }
+.nd-ic.is-blue, .nd-steps b.is-blue { color: #0a6fd8; }
+.nd-steps b { font-weight: 900; }
+.nd-arrow { align-self: center; width: 22px; height: 26px; margin: -2px 0 -6px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 26'%3E%3Cpath d='M11 2v20M3 15l8 8 8-8' fill='none' stroke='%23d23a62' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  animation: nd-nudge 1.2s ease-in-out infinite; }
+@keyframes nd-nudge { 50% { transform: translateY(5px); } }
+
+/* B1: time chips. */
+.nd-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nd-time { min-height: 52px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 2px var(--rd-line), 0 4px 0 #eceeec; font: 900 17px var(--rd-font); color: var(--rd-ink); cursor: pointer; }
+.nd-time.is-on { background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); box-shadow: 0 0 0 2.5px var(--rd-green), 0 4px 0 var(--rd-green-soft-lip); }
+.nd-time:focus-visible { outline: 3px solid var(--rd-blue); outline-offset: 3px; }
+
+/* Secondary buttons: pale green with dark green ink (the screen's one solid button stays pink). */
+.nd-soft.rd-btn { --rd-btn: var(--rd-green-btn); --rd-btn-d: var(--rd-green-btn-d); --rd-btn-ink: #fff; }
+.nd-soft.st-btn { background: var(--rd-green-btn); color: #fff; box-shadow: 0 4px 0 var(--rd-green-btn-d); }
+
+/* B2: Cài đặt rows. */
+.nd-set { background: var(--rd-soft); border-radius: 20px; overflow: hidden; margin-bottom: 18px; }
+.nd-set > * + * { border-top: 2px solid #fff; }
+.nd-set__row .st-lbl { font-weight: 900; font-size: 15px; }
+.nd-set__row .st-lbl small { display: block; font-weight: 700; font-size: 12.5px; color: var(--rd-mut); }
+.nd-set__acts { display: flex; gap: 6px; flex: none; }
+.nd-set__btn { min-height: 38px; padding: 0 12px; font-weight: 900; font-size: 13.5px; }
+.nd-set__btn.st-btn--soft { background: #fff; box-shadow: 0 0 0 1.5px var(--rd-line); }
+.nd-set__note { margin: 0; padding: 10px 14px 12px 60px; font-weight: 700; font-size: 13px; line-height: 1.5; color: #4d5850; background: #fff8e6; }
+.st-ph .nd-set__row { flex-wrap: wrap; }
+.st-ph .nd-set__acts.is-two { flex-basis: 100%; padding: 0 0 4px 50px; }
+
+/* C1: the week card under the session card. */
+.nd-week { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2px #f1efe9, 0 5px 0 #ece8e0; color: var(--rd-ink); font-family: var(--rd-font); }
+.nd-week__h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.nd-week__h b { font-weight: 800; font-size: 15.5px; }
+.nd-week__h span { font-weight: 900; font-size: 14px; color: #b85b15; }
+.nd-week__go { width: 100%; min-height: 44px; font-size: 15px; }
+.nd-dots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.nd-dots li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 800; font-size: 11px; color: var(--rd-mut); }
+.nd-dots i { width: 30px; height: 30px; border-radius: 50%; background: #ecebe6; display: grid; place-items: center; font-style: normal; }
+/* Studied days look like the streak card's day circles: orange, white tick, darker lip. */
+.nd-dots .is-on i { background: #ff9600; box-shadow: 0 2px 0 #e07a00; }
+.nd-dots .is-on i::after { content: '✓'; color: #fff; font-weight: 900; font-size: 15px; line-height: 1; }
+.tp-panel .nd-week { margin-top: 12px; flex: none; padding: 10px 14px 12px; gap: 8px; }
+.tp-panel .nd-dots i { width: 24px; height: 24px; }
+.tp-panel .nd-week__go { min-height: 40px; }
+.td-panel .nd-week { margin-top: 14px; flex: none; }
+
+/* C2: the image preview. */
+.nd-pv-root { position: fixed; inset: 0; z-index: 75; background: rgba(30, 36, 32, .42); display: grid; place-items: center; padding: 24px; font-family: var(--rd-font); }
+.nd-pv { width: min(440px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto; outline: none; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px 20px; border-radius: 26px; background: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.nd-pv__h { display: flex; align-items: center; gap: 12px; }
+.nd-pv__h h2 { margin: 0; font-weight: 900; font-size: 18px; }
+.nd-pv__x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: #f1f3ef; color: var(--rd-ink); cursor: pointer; }
+.nd-pv__img { border-radius: 18px; overflow: hidden; background: #fff3e0; box-shadow: 0 8px 24px rgba(120, 80, 40, .14); }
+.nd-pv__img canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.nd-pv__cap { margin: 0; text-align: center; font-weight: 700; font-size: 12.5px; color: var(--rd-mut); }
+.nd-pv__note { margin: 0; text-align: center; font-weight: 800; font-size: 13px; color: var(--rd-green-soft-ink); }
+.nd-pv__acts { display: flex; flex-direction: column; gap: 12px; }
+.nd-pv__acts .rd-btn { width: 100%; min-height: 50px; font-size: 16px; }
+.nd-pv__acts .rd-btn:disabled { opacity: .6; }
+@media (max-width: 767px) {
+  .nd-pv-root { padding: 0; place-items: stretch; background: #fff; }
+  .nd-pv { width: 100%; max-height: none; height: 100dvh; border-radius: 0; box-shadow: none; padding: calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom)); }
+  .nd-pv__img { width: min(100%, 52dvh); align-self: center; }
+  .nd-pv__acts { margin-top: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .nd-arrow { animation: none; } }
+
+/* Phone Hôm nay: the week as one slim row under the session card (design/previews/today-calm-2026-12-07, frame 4). */
+.nd-week-thin { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 6px 6px 6px 12px; border-radius: 99px; background: #fff3e0; box-shadow: inset 0 0 0 2px #ffe2b8; flex: none; }
+.nd-week-thin b { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; font-size: 13px; color: #8f4510; white-space: nowrap; }
+.nd-week-thin b svg { color: #ff9600; }
+.nd-mini { list-style: none; margin: 0; padding: 0; display: flex; gap: 3px; flex: 1; justify-content: center; min-width: 0; }
+.nd-mini li { width: 14px; height: 14px; border-radius: 50%; background: #ecebe6; flex: none; }
+.nd-mini li.is-on { background: #ff9600; box-shadow: 0 1.5px 0 #e07a00; }
+.nd-week-thin__go { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--rd-fire-btn); color: #fff; font-weight: 900; font-size: 13px; box-shadow: 0 3px 0 var(--rd-fire-btn-d); cursor: pointer; }

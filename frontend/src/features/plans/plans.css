@@ -71,8 +71,8 @@
 .gp-pr { text-align: right; font-weight: 900; font-size: 22px; letter-spacing: -.6px; line-height: 1; }
 .gp-pr small { display: block; margin-top: 3px; font-size: 11.5px; letter-spacing: 0; font-weight: 800; color: var(--rd-mut); }
 .gp-on { font-style: normal; font-weight: 900; font-size: 11.5px; color: var(--rd-green-d); background: var(--rd-green-l); border-radius: 10px; padding: 3px 8px; }
-.gp-cta { width: 100%; margin-top: 12px; border: 0; border-radius: 18px; padding: 14px; font: 900 16px var(--rd-font); color: var(--rd-violet-soft-ink);
-  background: var(--rd-violet-soft-bg); box-shadow: 0 4px 0 var(--rd-violet-soft-lip); cursor: pointer; }
+.gp-cta { width: 100%; margin-top: 12px; border: 0; border-radius: 18px; padding: 14px; font: 900 16px var(--rd-font); color: #fff;
+  background: var(--rd-violet-btn); box-shadow: 0 4px 0 var(--rd-violet-btn-d); cursor: pointer; }
 @media (max-width: 860px) {
   .gp-in { padding: calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
   .gp-hero { gap: 12px; }

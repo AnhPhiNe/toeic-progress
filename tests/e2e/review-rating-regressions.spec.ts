@@ -14,7 +14,7 @@ async function openReview(page: Page) {
     localStorage.setItem('toeic_progress_bundle_v3', JSON.stringify(data));
   });
   await page.reload();
-  await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
   await expect(review).toBeVisible(); // the review loads on demand
   return review;

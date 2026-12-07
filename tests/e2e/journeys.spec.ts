@@ -22,9 +22,11 @@ test('direct routes and public legal pages are available without an account', as
   await expect(page.getByRole('heading', { level: 1, name: /Chụp câu sai/ })).toBeVisible();
   const manifest = await page.request.get('/manifest.webmanifest');
   expect(manifest.ok()).toBe(true);
-  expect((await manifest.json()).icons).toHaveLength(3);
-  expect((await page.request.get('/icon-192.png')).ok()).toBe(true);
-  expect((await page.request.get('/icon-512.png')).ok()).toBe(true);
+  const icons = (await manifest.json()).icons as { src: string; purpose: string }[];
+  // Plain icons and maskable ones are separate files (a maskable icon needs its own safe zone).
+  expect(icons.map(icon => icon.purpose)).toEqual(['any', 'any', 'maskable', 'maskable', 'any']);
+  for (const icon of icons) expect((await page.request.get(icon.src)).ok()).toBe(true);
+  expect((await page.request.get('/apple-touch-icon.png')).ok()).toBe(true);
   expect((await page.request.get('/sw.js')).ok()).toBe(true);
 });
 

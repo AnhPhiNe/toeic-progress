@@ -26,6 +26,7 @@ import { GoalPopover } from './goal/GoalEditor';
 import { useGoalEdit } from './goal/useGoalEdit';
 import { celebratedKey } from '../lib/goalEdit';
 import { useSkippedToday } from '../lib/useSkippedToday';
+import { WeekCard } from '@/features/nudges/components/WeekCard';
 import './today.css';
 
 interface Props {
@@ -180,6 +181,7 @@ export function TodayPage({ bundle, today, onStartTask, onStartSuggestion, onPra
           onSkipTask={skipTask}
           onPracticeMore={onPracticeMore}
         /> : <FirstDayPanel task={firstTask} firstStep={estimate.values[0]} week={week} onStartTask={onStartTask} hideCta={mode === 'choose'} />}
+        {mode !== 'choose' && <WeekCard bundle={bundle} today={today} dots={false} />}
       </aside>
 
       {welcome.greeting && <GreetSoc size={190} className="td-greet" />}

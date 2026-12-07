@@ -50,10 +50,10 @@
 .bc-fb-acts { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; margin-top: 8px; }
 .bc-fb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .15); color: #fff; font-weight: 900; font-size: 14.5px; padding: 0 16px; }
 .bc-fb-btn.is-main { background: var(--rd-pink-btn); box-shadow: 0 4px 0 var(--rd-pink-btn-d); }
-.bc-done-btn { margin-top: 12px; min-height: 46px; border: 0; border-radius: 99px; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); padding: 0 22px; font-weight: 900; font-size: 14.5px; }
+.bc-done-btn { margin-top: 12px; min-height: 46px; border: 0; border-radius: 99px; background: var(--rd-green-btn); color: #fff; padding: 0 22px; font-weight: 900; font-size: 14.5px; }
 
 .bc-prev { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .92); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 14px; }
 .bc-prev img { max-width: 100%; max-height: calc(100dvh - 110px); object-fit: contain; border-radius: 12px; }
 .bc-prev-bar { display: flex; gap: 10px; }
 .bc-prev-del { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; border-radius: 99px; background: #ffe3ea; color: #c23c63; padding: 0 16px; font-weight: 900; font-size: 14px; }
-.bc-prev-ok { min-height: 44px; border: 0; border-radius: 99px; background: var(--rd-green-soft-bg); color: var(--rd-green-soft-ink); padding: 0 18px; font-weight: 900; font-size: 14px; }
+.bc-prev-ok { min-height: 44px; border: 0; border-radius: 99px; background: var(--rd-green-btn); color: #fff; padding: 0 18px; font-weight: 900; font-size: 14px; }

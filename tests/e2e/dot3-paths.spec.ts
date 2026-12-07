@@ -166,7 +166,7 @@ test.describe('review finish screen (C)', () => {
 
   test('counts words as well as cards due tomorrow, shows the streak and the warm line', async ({ page }) => {
     await seed(page);
-    await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+    await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
     const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
     await review.getByRole('button', { name: /^\(?B\)?\s*be/ }).click();
     await review.getByRole('button', { name: 'Hiểu rồi', exact: true }).click();
@@ -182,7 +182,7 @@ test.describe('review finish screen (C)', () => {
   test('phone: same finish screen; the way back returns where the review was opened', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await seed(page);
-    await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+    await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
     const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
     await review.getByRole('button', { name: /^\(?B\)?\s*be/ }).click();
     await review.getByRole('button', { name: 'Hiểu rồi', exact: true }).click();

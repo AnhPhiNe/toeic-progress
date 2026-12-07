@@ -87,7 +87,7 @@
 .pl-parts { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .pl-part { height: 50px; border: 0; border-radius: 14px; background: var(--pl-card); box-shadow: 0 0 0 2px var(--pl-line); font: 900 15px var(--rd-font); color: inherit; cursor: pointer; display: grid; place-items: center; }
 .pl-part small { display: block; font-size: 9.5px; color: var(--pl-faint); line-height: 1; }
-.pl-part.is-on { background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink); box-shadow: 0 3px 0 var(--rd-violet-soft-lip); }
+.pl-part.is-on { background: var(--rd-violet-btn); color: #fff; box-shadow: 0 3px 0 var(--rd-violet-btn-d); }
 .pl-part.is-on small { color: #e5dcff; }
 .pl-ring { position: relative; display: grid; place-items: center; width: 120px; height: 120px; margin: 18px auto 8px; border-radius: 50%; }
 .pl-ring::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: var(--pl-bg); }
@@ -123,9 +123,9 @@
 .pl-foot { flex: none; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--pl-bg); }
 .pl-save { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 99px; color: #fff; font: 900 17px var(--rd-font); cursor: pointer; }
 .pl-save:active { transform: translateY(3px); }
-.pl-save--green { background: var(--rd-green-soft-bg); box-shadow: 0 5px 0 var(--rd-green-soft-lip);color: var(--rd-green-soft-ink);}
-.pl-save--violet { background: var(--rd-violet-soft-bg); box-shadow: 0 5px 0 var(--rd-violet-soft-lip);color: var(--rd-violet-soft-ink);}
-.pl-save--blue { background: var(--rd-blue-soft-bg); box-shadow: 0 5px 0 var(--rd-blue-soft-lip);color: var(--rd-blue-soft-ink);}
+.pl-save--green { background: var(--rd-green-btn); box-shadow: 0 5px 0 var(--rd-green-btn-d);color: #fff;}
+.pl-save--violet { background: var(--rd-violet-btn); box-shadow: 0 5px 0 var(--rd-violet-btn-d);color: #fff;}
+.pl-save--blue { background: var(--rd-blue-btn); box-shadow: 0 5px 0 var(--rd-blue-btn-d);color: #fff;}
 .pl-save--sheet { margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .pl-save:active, .pl-tile:active { transform: none; } }
 
