@@ -31,6 +31,7 @@ import { assertWriteOwner, getActiveAccountId, runAsOwner } from '@/shared/data/
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { PhoneFullTestBody, PhonePracticeBody } from './PhoneSessionBody';
 import { PhoneLogger, type PhoneStep } from './phone/PhoneLogger';
+import { lastPracticeCorrect } from './phone/phoneLogLib';
 import { EMPTY_WRONG_NUMBER_DRAFT, type WrongNumberDraft } from '../lib/wrongNumberDraft';
 import { parseQuestionList } from '@/shared/domain/questionNumbers';
 import { hasResultTiming, formatElapsed, parseElapsed } from '@/shared/domain/resultTiming';
@@ -49,6 +50,8 @@ import { DuplicateTestNotice } from './DuplicateTestNotice';
 interface SessionLoggerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Desktop third tab "Chụp câu sai" (final audit C4): close the form and open capture instead. */
+  onCapture?: () => void;
   onSaveSession: (session: StudySession, newMistakes?: MistakeEntry[]) => void;
   sessions?: StudySession[];
   /** Giá trị điền sẵn khi form được mở từ Bộ đếm nhịp hoặc trang Phân tích (SPEC 4.3) */
@@ -73,6 +76,7 @@ const EMPTY_PART_SCORES: LRPartScore = { part1: 0, part2: 0, part3: 0, part4: 0,
 export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
   isOpen,
   onClose,
+  onCapture,
   onSaveSession,
   sessions,
   prefill,
@@ -268,6 +272,8 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
   const [practiceRows, setPracticeRows] = useState<PracticePartResult[]>([
     { part: 5, correct: 0, total: 30 }
   ]);
+  /** The row the form opened with, so a prefilled "Câu đúng" alone does not count as typed work. */
+  const practiceStart = useRef<{ part: number; correct: number } | null>(null);
 
   /**
    * Nạp lại form MỖI LẦN mở. Component không bị gỡ khi đóng (chỉ trả null),
@@ -315,7 +321,11 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
     setPendingInitialFiles(prefill?.initialFiles?.length ? prefill.initialFiles : undefined);
     const requestedPart = prefill?.partNumber;
     const part = typeof requestedPart === 'number' && Number.isInteger(requestedPart) && requestedPart >= 1 && requestedPart <= 7 ? requestedPart as PracticePartResult['part'] : 5;
-    setPracticeRows(parts.length > 0 ? parts.map(p => ({ ...p })) : [{ part, correct: isPhone ? 0 : PART_MAX_QUESTIONS[`part${part}`], total: PART_MAX_QUESTIONS[`part${part}`] }]);
+    const startTotal = PART_MAX_QUESTIONS[`part${part}`];
+    // Phone starts "Câu đúng" at the last result for that Part (final audit C2); desktop types wrong answers instead.
+    const startCorrect = isPhone ? lastPracticeCorrect(sessions, part, startTotal) : startTotal;
+    practiceStart.current = parts.length > 0 ? null : { part, correct: startCorrect };
+    setPracticeRows(parts.length > 0 ? parts.map(p => ({ ...p })) : [{ part, correct: startCorrect, total: startTotal }]);
   };
   useEffect(() => {
     if (!isOpen) { sourceScoreStore.current = null; setPendingInitialFiles(undefined); return; }
@@ -358,7 +368,7 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
     enabled: isOpen && !savedSession.current, value: formDraft,
     snapshot: () => ({ ...formDraft, sourceScoreDraft: sourceScoreStore.current }),
     meaningful: Boolean(testName.trim() && testName !== suggestedName.current || notes.trim() || wrongQuestions.length || manualListening || manualReading || manualTotal
-      || Object.values(partScores).some(Boolean) || practiceRows.some(row => row.correct > 0 || row.total !== PART_MAX_QUESTIONS[`part${row.part}`])
+      || Object.values(partScores).some(Boolean) || practiceRows.some(row => row.correct !== (practiceStart.current?.part === row.part ? practiceStart.current.correct : 0) || row.total !== PART_MAX_QUESTIONS[`part${row.part}`])
       || practiceRows.length > 1 || sourceScorePending || wrongNumberDraft.typing || Boolean(partDurations) || Boolean(timingCandidate || resultTiming) || date !== getTodayDateString()
       || durationMinutes !== (prefill?.durationMinutes ?? (sessionType === 'PART_PRACTICE' ? 30 : 120)) || sessionType !== (prefill?.sessionType ?? 'FULL_TEST')),
     validate: input => {
@@ -778,6 +788,13 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
                   </button>
                 );
               })}
+            {!isPhone && !isEditing && onCapture && (
+              <button type="button" aria-pressed={false} onClick={() => {
+                if (persistentDraft.persist()) { onClose(); onCapture(); return; }
+                void askConfirm({ title: 'Đóng mà chưa lưu nháp?', message: 'Chưa tự lưu được nháp. Mở Chụp câu sai sẽ mất nội dung đang nhập. Vẫn mở?', confirmLabel: 'Vẫn mở', cancelLabel: 'Ở lại', destructive: true })
+                  .then(ok => { if (ok) { onClose(); onCapture(); } });
+              }}>Chụp câu sai</button>
+            )}
           </div>
 
           {!isPhone && discarded && (

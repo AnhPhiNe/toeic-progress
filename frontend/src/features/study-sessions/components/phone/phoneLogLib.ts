@@ -1,5 +1,5 @@
 import type { StudySession } from '@/shared/types';
-import { convertRawToListeningScore, convertRawToReadingScore } from '@/shared/domain/etsScoring';
+import { convertRawToListeningScore, convertRawToReadingScore, getPracticeParts } from '@/shared/domain/etsScoring';
 import { testNameKey } from '@/shared/domain/testNames';
 import { STAIR_COUNT, buildMilestones } from '@/shared/domain/milestones';
 
@@ -106,4 +106,18 @@ export function resultFacts(session: StudySession, sessions: StudySession[], tar
   const plan = target && target > 0 ? buildMilestones([...others, session], target) : null;
   const stair = plan && plan.status !== 'empty' ? { index: Math.min(plan.currentIndex, STAIR_COUNT - 1) + 1, total: STAIR_COUNT } : null;
   return { score, delta, record, first: previous === undefined, stair, remaining: target && target > 0 ? Math.max(0, target - score) : null };
+}
+
+/**
+ * Where "Câu đúng" starts for a Part (final audit C2): the learner's last result on that Part, scaled to `total`
+ * questions, so they nudge it with −/+ instead of climbing from 0. 0 when the Part was never logged.
+ */
+export function lastPracticeCorrect(sessions: readonly StudySession[] | undefined, part: number, total: number): number {
+  const last = (sessions ?? [])
+    .filter(s => s.sessionType === 'PART_PRACTICE' && !s.deletedAt)
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''))
+    .flatMap(s => getPracticeParts(s).filter(row => row.part === part && row.total > 0))[0];
+  if (!last || total <= 0) return 0;
+  const value = last.total === total ? last.correct : Math.round(last.correct / last.total * total);
+  return Math.max(0, Math.min(total, value));
 }

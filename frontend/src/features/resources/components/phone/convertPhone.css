@@ -48,3 +48,5 @@
 .cvp-note a { color: var(--rd-blue); font-weight: 900; text-decoration: underline; padding: 6px 2px; }
 
 .cvp__share { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; border: 2px solid #e6e9e6; background: #fff; border-radius: 14px; padding: 10px 14px; font: 900 14px var(--rd-font); color: var(--rd-ink); cursor: pointer; }
+/* B3: a logged test's real score is the big number; the raw-count estimate sits quietly under it. */
+.cvp__est { display: block; margin-top: 2px; font-weight: 800; font-size: 12.5px; opacity: .85; }

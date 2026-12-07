@@ -80,6 +80,10 @@ import { TodayCapture } from '@/features/today/components/TodayCapture';
 import { FullTestIntro } from '@/features/today/components/FullTestIntro';
 
 // Pages and dialogs the first screen does not need load on demand (and are fetched quietly once it is idle).
+// Sổ tay and the score form first: "Chụp câu sai" and "Ghi" open them from anywhere (final audit C1).
+const NotebookPhone = lazyPage(() => import('@/features/mistakes/components/NotebookPhone').then(m => ({ default: m.NotebookPhone })));
+const MistakeNotebookView = lazyPage(() => import('@/features/mistakes/components/MistakeNotebookView').then(m => ({ default: m.MistakeNotebookView })));
+const SessionLoggerModal = lazyPage(() => import('@/features/study-sessions/components/SessionLoggerModal').then(m => ({ default: mountClosed(m.SessionLoggerModal) })));
 const PlansPage = lazyPage(() => import('@/features/plans/PlansPage').then(m => ({ default: m.PlansPage })));
 const JourneyPage = lazyPage(() => import('@/features/journey/components/JourneyPage').then(m => ({ default: m.JourneyPage })));
 const PracticePage = lazyPage(() => import('@/features/pacing/components/PracticePage').then(m => ({ default: m.PracticePage })));
@@ -89,11 +93,8 @@ const WordReviewSession = lazyPage(() => import('@/features/mistakes/components/
 const ProfilePage = lazyPage(() => import('@/features/awards/components/ProfilePage').then(m => ({ default: m.ProfilePage })));
 const JourneyPhone = lazyPage(() => import('@/features/journey/components/JourneyPhone').then(m => ({ default: m.JourneyPhone })));
 const PracticePhone = lazyPage(() => import('@/features/pacing/components/PracticePhone').then(m => ({ default: m.PracticePhone })));
-const NotebookPhone = lazyPage(() => import('@/features/mistakes/components/NotebookPhone').then(m => ({ default: m.NotebookPhone })));
 const ConvertPhone = lazyPage(() => import('@/features/resources/components/ConvertPhone').then(m => ({ default: m.ConvertPhone })));
-const MistakeNotebookView = lazyPage(() => import('@/features/mistakes/components/MistakeNotebookView').then(m => ({ default: m.MistakeNotebookView })));
 const ConvertPage = lazyPage(() => import('@/features/resources/components/ConvertPage').then(m => ({ default: m.ConvertPage })));
-const SessionLoggerModal = lazyPage(() => import('@/features/study-sessions/components/SessionLoggerModal').then(m => ({ default: mountClosed(m.SessionLoggerModal) })));
 const SessionResultScreen = lazyPage(() => import('@/features/study-sessions/components/SessionResultScreen').then(m => ({ default: m.SessionResultScreen })));
 const SettingsModal = lazyPage(() => import('@/features/account/components/SettingsModal').then(m => ({ default: mountClosed(m.SettingsModal) })));
 const TransferChoiceDialog = lazyPage(() => import('@/features/account/components/TransferChoiceDialog').then(m => ({ default: m.TransferChoiceDialog })));
@@ -851,6 +852,7 @@ export const App: React.FC = () => {
         key={sessionModalOwner.current ?? 'guest'}
         isOpen={isSessionModalOpen}
         onClose={closeSessionLogger}
+        onCapture={() => { if (activeTab === 'dashboard') setTodayCaptureOpen(true); else openNewMistake(); }}
         onSaveSession={handleSaveSession}
         sessions={sessions}
         prefill={sessionPrefill}

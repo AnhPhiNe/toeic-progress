@@ -52,10 +52,13 @@ export function ConvertPhone({ sessions, targetScore, gear = [], onBack }: Conve
   const listeningRange = getPracticeScoreRange('listening', listening);
   const readingRange = getPracticeScoreRange('reading', reading);
   const total = scaledListening + scaledReading;
+  // A logged test's real score beats the estimate from its raw counts (they can differ by a few dozen points).
+  const actual = !manual && picked?.actual != null && picked.actual !== total ? picked.actual : null;
+  const shown = actual ?? total;
   const tier = getConcordanceByToeic(scaledListening, scaledReading);
   const journey = useMemo(() => buildJourney(tier?.cefr ?? null), [tier?.cefr]);
-  const band = buildBandBar(total, journey);
-  const reached = goal !== null && total >= goal;
+  const band = buildBandBar(shown, journey);
+  const reached = goal !== null && shown >= goal;
 
   const tiles: Array<{ k: string; v: string; c: string }> = [
     { k: 'CEFR', v: tier?.cefr ?? 'Dưới A1', c: '#14b8a6' },
@@ -77,9 +80,10 @@ export function ConvertPhone({ sessions, targetScore, gear = [], onBack }: Conve
 
         <div className="cvp__tot">
           <div>
-            <small>TỔNG TOEIC</small>
-            <b data-testid="estimated-total">{total}</b>
-            <p>{goal === null ? 'Chưa đặt mục tiêu' : reached ? `đã chạm mục tiêu ${goal}` : `còn ${goal - total} điểm tới mục tiêu ${goal}`}</p>
+            <small>{actual !== null ? 'ĐIỂM ĐỀ NÀY' : 'TỔNG TOEIC'}</small>
+            {actual !== null ? <b data-testid="actual-total">{actual}</b> : <b data-testid="estimated-total">{total}</b>}
+            {actual !== null && <span className="cvp__est">theo câu đúng ước tính <span data-testid="estimated-total">{total}</span></span>}
+            <p>{goal === null ? 'Chưa đặt mục tiêu' : reached ? `đã chạm mục tiêu ${goal}` : `còn ${goal - shown} điểm tới mục tiêu ${goal}`}</p>
           </div>
           <Soc state="idle" size={110} gear={gear} />
         </div>
@@ -117,7 +121,7 @@ export function ConvertPhone({ sessions, targetScore, gear = [], onBack }: Conve
         <p className="cvp__cap">
           Khoảng IIBC 2023: Nghe {listeningRange.min}–{listeningRange.max} · Đọc {readingRange.min}–{readingRange.max}
         </p>
-        <ShareCardButton data={{ total, listening: scaledListening, reading: scaledReading, gear, subtitle: tier ? `Mức ${tier.cefr}` : undefined }} className="cvp__share" label="Chia sẻ ảnh điểm" />
+        <ShareCardButton data={{ total: shown, listening: scaledListening, reading: scaledReading, gear, subtitle: tier ? `Mức ${tier.cefr}` : undefined }} className="cvp__share" label="Chia sẻ ảnh điểm" />
       </section>
 
       {infoOpen && (

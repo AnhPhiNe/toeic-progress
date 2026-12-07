@@ -163,3 +163,6 @@
 .pl-more-items > * { margin-top: 10px; }
 .pl-more-items button { min-height: 44px; }
 .pl-edit-grid { max-height: 70dvh; overflow-y: auto; padding-bottom: 4px; }
+/* C2: the number between −/+ reads as a box you can tap to type, not a label. */
+.pl-pm input { background: #f7f5ff; border-radius: 12px; box-shadow: inset 0 -2px 0 #d9cffb; }
+.pl-pm input:focus { outline: 3px solid #b9a6f5; outline-offset: 1px; }

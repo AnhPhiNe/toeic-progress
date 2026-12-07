@@ -61,9 +61,12 @@ export function ConvertPage({ sessions, targetScore, gear = [] }: Props) {
   const scaledListening = convertRawToListeningScore(listening);
   const scaledReading = convertRawToReadingScore(reading);
   const total = scaledListening + scaledReading;
+  // A logged test's real score beats the estimate from its raw counts (they can differ by a few dozen points).
+  const actual = !manual && picked?.actual != null && picked.actual !== total ? picked.actual : null;
+  const shown = actual ?? total;
   const tier = getConcordanceByToeic(scaledListening, scaledReading);
   const journey = useMemo(() => buildJourney(tier?.cefr ?? null), [tier?.cefr]);
-  const reached = goal !== null && total >= goal;
+  const reached = goal !== null && shown >= goal;
 
   // Scale the fixed-size stage to the room the window gives it.
   const panelRef = useRef<HTMLDivElement>(null);
@@ -107,18 +110,19 @@ export function ConvertPage({ sessions, targetScore, gear = [] }: Props) {
 
               <section className="cv-top" aria-label="Tổng điểm dự kiến">
                 <div>
-                  <small>TỔNG ĐIỂM DỰ KIẾN</small>
-                  <p><b data-testid="estimated-total">{total}</b><span> / 990</span></p>
+                  <small>{actual !== null ? 'ĐIỂM THẬT CỦA ĐỀ' : 'TỔNG ĐIỂM DỰ KIẾN'}</small>
+                  <p>{actual !== null ? <b data-testid="actual-total">{actual}</b> : <b data-testid="estimated-total">{total}</b>}<span> / 990</span></p>
+                  {actual !== null && <span className="cv-est">theo câu đúng ước tính <span data-testid="estimated-total">{total}</span></span>}
                 </div>
-                <ShareCardButton data={{ total, listening: scaledListening, reading: scaledReading, gear, subtitle: tier ? `Mức ${tier.cefr}` : undefined }} className="cv-share" label="Chia sẻ ảnh" />
+                <ShareCardButton data={{ total: shown, listening: scaledListening, reading: scaledReading, gear, subtitle: tier ? `Mức ${tier.cefr}` : undefined }} className="cv-share" label="Chia sẻ ảnh" />
                 {goal !== null ? (
                   <div className="cv-goal">
-                    <span>Mục tiêu {goal} · {reached ? <>đã chạm <span aria-hidden="true">🎉</span></> : `còn ${goal - total}`}</span>
-                    <div className="cv-goal__bar" role="progressbar" aria-label="Tiến độ tới mục tiêu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(total / goal * 100))}>
-                      <i style={{ width: `${Math.min(100, total / goal * 100)}%` }} />
+                    <span>Mục tiêu {goal} · {reached ? <>đã chạm <span aria-hidden="true">🎉</span></> : `còn ${goal - shown}`}</span>
+                    <div className="cv-goal__bar" role="progressbar" aria-label="Tiến độ tới mục tiêu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(shown / goal * 100))}>
+                      <i style={{ width: `${Math.min(100, shown / goal * 100)}%` }} />
                     </div>
                   </div>
-                ) : total >= 990 ? (
+                ) : shown >= 990 ? (
                   <div className="cv-goal"><span>Điểm tối đa 990 · đã chạm <span aria-hidden="true">🎉</span></span></div>
                 ) : (
                   <div className="cv-goal"><span>Chưa đặt mục tiêu</span></div>
@@ -165,7 +169,7 @@ export function ConvertPage({ sessions, targetScore, gear = [] }: Props) {
             </section>
           </div>
 
-          <ConvertJourney journey={journey} total={total} gear={gear} />
+          <ConvertJourney journey={journey} total={shown} gear={gear} />
         </div>
       </div>
     </div>

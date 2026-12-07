@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StudySession } from '@/shared/types';
-import { chipNames, countFromScaled, dayLabel, percent, previousDay, resultFacts, scaledFromCount, vocabWeek, vocabDayTotal, dayMonth } from './phoneLogLib';
+import { chipNames, countFromScaled, lastPracticeCorrect, dayLabel, percent, previousDay, resultFacts, scaledFromCount, vocabWeek, vocabDayTotal, dayMonth } from './phoneLogLib';
 
 const test = (id: string, date: string, totalScore: number, name = id): StudySession => ({
   id, skillType: 'LR', sessionType: 'FULL_TEST', testName: name, date, durationMinutes: 120, totalScore, notes: '', createdAt: `${date}T08:00:00Z`
@@ -48,5 +48,24 @@ describe('phoneLogLib', () => {
     expect(facts.delta).toBe(65);
     expect(facts.remaining).toBe(35);
     expect(resultFacts(a, [a], 800).first).toBe(true);
+  });
+});
+
+describe('lastPracticeCorrect', () => {
+  const practice = (id: string, date: string, parts: Array<{ part: 1 | 2 | 3 | 4 | 5 | 6 | 7; correct: number; total: number }>, extra: Partial<StudySession> = {}) =>
+    ({ id, date, sessionType: 'PART_PRACTICE', testName: 'x', durationMinutes: 30, totalScore: 0, practiceParts: parts, createdAt: date, ...extra }) as StudySession;
+  const sessions = [
+    practice('a', '2026-12-01', [{ part: 5, correct: 20, total: 30 }]),
+    practice('b', '2026-12-05', [{ part: 5, correct: 27, total: 30 }, { part: 6, correct: 8, total: 16 }]),
+    practice('c', '2026-12-06', [{ part: 5, correct: 30, total: 30 }], { deletedAt: '2026-12-06' })
+  ];
+  it('takes the newest live result for the Part', () => {
+    expect(lastPracticeCorrect(sessions, 5, 30)).toBe(27);
+    expect(lastPracticeCorrect(sessions, 6, 16)).toBe(8);
+  });
+  it('scales to a different question count and is 0 for a Part never logged', () => {
+    expect(lastPracticeCorrect(sessions, 5, 10)).toBe(9);
+    expect(lastPracticeCorrect(sessions, 7, 54)).toBe(0);
+    expect(lastPracticeCorrect(undefined, 5, 30)).toBe(0);
   });
 });

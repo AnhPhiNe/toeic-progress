@@ -63,7 +63,7 @@ function AvatarSheet({ newcomer, onClose }: { newcomer?: AvatarNewcomer; onClose
       </button>
       <button type="button" className="ph-row" onClick={go(newcomer ? newcomer.onOpen : () => goTab('guide'))}>
         <i style={{ background: 'var(--rd-gold)', color: '#5a3d00', fontStyle: 'normal', fontWeight: 900, fontSize: 21 }} aria-hidden="true">?</i>
-        <span><b>Cách dùng app</b><small>{newcomer ? 'Mới dùng? Xem 5 việc đầu tiên' : '3 bước, xem lại gợi ý'}</small></span>
+        <span><b>Cách dùng app</b><small>{newcomer ? 'Mới dùng? Xem 5 việc đầu tiên' : '5 việc đầu tiên, xem lại gợi ý'}</small></span>
         {newcomer ? <em className="ph-pill">{newcomer.done}/5</em> : <ChevronRight size={20} className="ph-row__ar" aria-hidden="true" />}
       </button>
       <div className="ph-sep" />

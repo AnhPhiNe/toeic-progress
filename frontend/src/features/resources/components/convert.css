@@ -125,3 +125,5 @@
 
 .cv-share { display: inline-flex; align-items: center; gap: 6px; align-self: center; border: 2px solid var(--rd-line); background: #fff; border-radius: 12px; padding: 8px 13px; font: 900 13px var(--rd-font); color: var(--rd-ink); cursor: pointer; box-shadow: 0 2px 0 var(--rd-line); }
 .cv-share:hover { border-color: #9ae5da; background: #f2fcfa; color: var(--rd-teal-d); }
+/* B3: real score first, raw-count estimate as a small line. */
+.cv-est { display: block; margin-top: 4px; font-weight: 800; font-size: 12.5px; color: #a39a80; }

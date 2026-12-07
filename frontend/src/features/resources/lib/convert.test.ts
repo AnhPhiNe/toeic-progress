@@ -37,6 +37,11 @@ describe('convertTests', () => {
     expect(list.map(t => t.id)).toEqual(['new', 'old']);
     expect(list[0]).toMatchObject({ name: 'ETS 11', dateLabel: '11/11', listening: 80, reading: 70 });
   });
+  it('carries the real total only when it is a real TOEIC score', () => {
+    const [real, zero] = [convertTests([session({ totalScore: 960 })])[0], convertTests([session({ totalScore: 0 })])[0]];
+    expect(real.actual).toBe(960);
+    expect(zero.actual).toBeNull();
+  });
   it('breaks date ties by creation time and copes with no sessions', () => {
     expect(convertTests([session({ id: 'a', createdAt: '2026-11-01T08:00:00Z' }), session({ id: 'b', createdAt: '2026-11-01T10:00:00Z' })]).map(t => t.id)).toEqual(['b', 'a']);
     expect(convertTests(undefined)).toEqual([]);
