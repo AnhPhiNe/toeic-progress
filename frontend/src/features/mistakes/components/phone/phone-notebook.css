@@ -346,14 +346,24 @@
 .pc-all.pc-manual { min-height: 44px; color: #136fb3; font-size: 14px; }
 
 /* Double / triple passages in review (design/previews/passage-2026-12-06): one chip per passage, one framed passage. */
-.pr-chips { display: flex; gap: 6px; padding: 2px 14px 8px; }
-.pr-chip { position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px;
+.pr-chips { display: flex; gap: 5px; padding: 2px 12px 8px; }
+/* Scoped to the tabs so the Part chip in the box header keeps its pill shape. */
+.pr-chips .pr-chip { position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 12px;
   background: #f6f4f0; color: #5f6b64; font-family: var(--rd-font); font-weight: 900; font-size: 13px; padding: 0 8px; cursor: pointer; }
-.pr-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pr-chip i { flex: none; width: 20px; height: 20px; border-radius: 99px; background: #e6e9e6; color: #5f6b64; display: grid; place-items: center; font-style: normal; font-size: 11.5px; }
-.pr-chip.is-on { background: #e6f3fd; color: #136fb3; box-shadow: inset 0 0 0 2px var(--rd-blue); }
-.pr-chip.is-on i { background: var(--rd-blue-soft-bg); color: var(--rd-blue-soft-ink); }
-.pr-chip b { position: absolute; top: -7px; right: -3px; min-width: 20px; height: 20px; border-radius: 99px; background: #a06c00; color: #fff; font-size: 11.5px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px #fff; }
+.pr-chips .pr-chip { justify-content: flex-start; text-align: left; padding: 6px 7px; }
+.pr-chip__t { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.pr-chip__t b { font-weight: 900; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-chip__t small { font-weight: 800; font-size: 11px; color: #6b746e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-chips .pr-chip.is-on { background: #e6f3fd; color: #136fb3; box-shadow: inset 0 0 0 2px var(--rd-blue); }
+.pr-chip.is-on .pr-chip__t small { color: #3f7aa8; }
+/* The tab holding evidence: a yellow tag the colour of the highlight, no number (passage-clear-2026-12-07). */
+.pr-key { position: absolute; top: -8px; right: 4px; font-style: normal; background: #fff1b8; color: #7a5200; border: 1.5px solid #f2c84b; font-size: 10px; font-weight: 900; border-radius: 99px; padding: 0 6px; line-height: 15px; }
+/* The tab already names the passage: no frame header repeated inside the box. */
+.pr-ptx .psg-card__h { display: none; }
+/* Part 6 review: the other blanks grey, the one asked blue; the sentence around it stays yellow. */
+.pr-ptx .cd-blank { display: inline-block; font-weight: 900; font-size: 12.5px; line-height: 1.35; color: #6b746e; background: #f1efea; border: 1.5px solid #dcd8cf; border-radius: 7px; padding: 0 5px; margin: 0 1px; vertical-align: 1px; }
+.pr-ptx .cd-blank.is-focus { color: #fff; background: var(--rd-blue); border-color: var(--rd-blue); }
+.pr-q6 b { display: inline-block; color: #fff; background: var(--rd-blue); border-radius: 7px; padding: 0 6px; font-size: 14px; }
 .pr-psg.is-multi .pr-ptx { height: min(260px, 36dvh); }
 .pr-psg.is-multi.is-short .pr-ptx { height: min(180px, 26dvh); }
 .pr-psg.is-multi .psg-card { margin: 0; }

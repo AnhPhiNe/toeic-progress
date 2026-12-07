@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { parsePassage, type PassageBlock } from '@/features/mistakes/lib/passageText';
+import { passageSender } from '@/features/mistakes/lib/passageSender';
 import './passage.css';
 
 /** A passage as the learner saw it: "Đoạn 1 — Email" labels, paragraphs and simple tables. */
@@ -39,12 +40,24 @@ export function framePassages<B extends { kind: string }>(blocks: readonly B[], 
   });
   return groups.map((group, g) => {
     const m = group.label?.match(/^Đoạn\s*(\d+)\s*[—–:-]?\s*(.*)$/i);
+    const num = m ? m[1] : String(g + 1);
+    const name = m ? m[2] : group.label;
+    const first = group.items.find(([block]) => block.kind === 'text')?.[0];
+    const sender = first ? passageSender(blockText(first)) : null;
+    // "Đoạn 1 · Email" + who sent it; the header sticks while its passage scrolls (design/previews/passage-clear-2026-12-07).
     return <section key={g} className="psg-card" aria-label={group.label ?? undefined}>
-      {group.label && <p className="psg-card__h" lang="vi"><i>{m ? m[1] : g + 1}</i>{m ? (m[2] || `Đoạn ${m[1]}`) : group.label}</p>}
+      {group.label && <p className="psg-card__h" lang="vi"><i>{num}</i>
+        <span className="psg-card__t">Đoạn {num}{name ? ` · ${name}` : ''}{sender && <small>{sender}</small>}</span>
+        <em>đoạn {g + 1}/{groups.length}</em></p>}
       <div className="psg-card__b">{group.items.map(([block, index]) => draw(block, index))}</div>
     </section>;
   });
 }
+
+const blockText = (block: { kind: string }): string => {
+  const b = block as unknown as { text?: string; segments?: Array<{ text: string }> };
+  return b.text ?? b.segments?.map(segment => segment.text).join('') ?? '';
+};
 
 /** True when the passage has two or more "Đoạn" labels. */
 export const isMultiPassage = (blocks: readonly { kind: string }[]) => blocks.filter(block => block.kind === 'label').length >= 2;

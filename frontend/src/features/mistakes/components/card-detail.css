@@ -136,13 +136,12 @@ span.cd-trap { padding-right: 12px; }
 .cd-psg .psg-label { margin: 14px 0 6px; font-size: 13px; font-weight: 900; color: #c2477a; }
 .cd-psg .psg-label:first-child { margin-top: 4px; }
 .cd-psg .psg-text { font-size: 16.5px; line-height: 1.65; font-weight: 600; margin-bottom: 10px; }
-.cd-psg.has-multi { counter-reset: ev-badge; }
 .cd-psg .psg-table { width: 100%; margin: 4px 0 10px; font-size: 15px; font-weight: 700; }
 .cd-psg .psg-table th { background: #f3f1ec; padding: 7px 10px; font-weight: 900; font-size: 13.5px; border: 0; }
 .cd-psg .psg-table td { padding: 7px 10px; border: 0; border-bottom: 2px solid #f3f1ec; }
 .cd-ev { background: #fff2b2; color: inherit; border-radius: 6px; padding: 1px 4px; border-bottom: 2px solid #d97706; box-shadow: 0 0 0 2px #fff2b2; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .cd-ev.is-at { background: #ffe58a; box-shadow: 0 0 0 2px #ffe58a, 0 0 0 4px #d97706; }
-.cd-psg.has-multi .cd-ev::before { counter-increment: ev-badge; content: counter(ev-badge); display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; margin-right: 5px; border-radius: 99px; background: #9a5b00; color: #fff; font-weight: 900; font-size: 11px; vertical-align: 1px; }
+/* Evidence is the yellow highlight only: numbers belong to passages (design/previews/passage-clear-2026-12-07). */
 .cd-ev-vi { display: block; margin: 6px 0 6px; padding: 6px 10px; border-left: 4px solid #ffd24d; background: #fffaf0; border-radius: 0 10px 10px 0; font-size: 14.5px; line-height: 1.45; font-weight: 700; color: #5a5a4c; white-space: normal; }
 .cd-psg .cd-ev-row td, .cd-psg .cd-ev-row th { background: #fff3c2; }
 .cd-psg .cd-ev-row.is-at td, .cd-psg .cd-ev-row.is-at th { background: #ffe58a; }
@@ -373,3 +372,8 @@ span.cd-trap { padding-right: 12px; }
 .cdp-psg6__h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 4px; font-weight: 900; font-size: 11.5px; letter-spacing: .5px; color: #a3aba5; }
 .cdp-psg6__h button { border: 0; background: none; padding: 0 0 0 8px; min-height: 28px; font-weight: 900; font-size: 12.5px; letter-spacing: 0; color: var(--cdp-link, #136fb3); }
 .cdp.is-one .cdp-body > * { flex-shrink: 0; }
+/* The stuck passage name sits flush with the top of its scroll box: pull it up by the box's top padding so no
+   line of text peeks above it (passage-clear-2026-12-07). */
+.cd-pscroll .psg-card__h { top: -6px; }
+.cdp-body .psg-card__h { top: -14px; }
+.cdp.is-one .cdp-body .psg-card__h { top: -10px; }

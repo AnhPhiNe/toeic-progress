@@ -5,6 +5,7 @@ import { Soc } from '@/shared/ui/soc/Soc';
 import { markPassage, quotedParts, type MarkedBlock, type OptionRow } from '@/features/mistakes/lib/cardDetail';
 import { TRAPS, trapLabel } from '@/features/mistakes/lib/traps';
 import { framePassages, isMultiPassage } from './PassageText';
+import { passageSender } from '@/features/mistakes/lib/passageSender';
 import './card-detail.css';
 
 const normPart6 = (s: string) => s.toLowerCase().replace(/[_＿—–-]{2,}|\[?\b\d{1,3}\b\]?|[.,;:!?\s]+/g, ' ').trim();
@@ -291,7 +292,8 @@ export function EvidenceJumper({ at, count, onNext }: { at: number; count: numbe
 const BLANK_TOKEN = /([_＿]{2,}\s*\(?\b\d{1,3}\b\)?\.?|\(?\b\d{1,3}\b\)?\s*[_＿]{2,}|\[(\d{1,3})\]|[_＿]{3,})/g;
 
 /** Part 6 blanks as numbered chips; `focus` (this card's question number) marks its own blank. */
-function renderInlineText(text: string, formatBlanks: boolean, focus?: string) {
+/** Part 6 blanks as number chips; `focus` marks the blank this card asks about. */
+export function renderInlineText(text: string, formatBlanks: boolean, focus?: string) {
   if (!formatBlanks) return <>{text}</>;
   const out: Array<string | { num: string }> = [];
   let cursor = 0;
@@ -363,7 +365,9 @@ export function EvidencePassage({ context, evidences, at, marked, hideHighlights
   );
 }
 
-export interface PassageGroup { label: string | null; num: string; title: string; orders: number[] }
+export interface PassageGroup { label: string | null; num: string; title: string; orders: number[];
+  /** The "From:" line of an e-mail or letter, to tell two e-mails apart. */
+  sender?: string }
 
 /**
  * The passages of a double / triple set in the order `framePassages` draws them, with the evidence numbers
@@ -381,7 +385,10 @@ export function passageGroups(blocks: readonly MarkedBlock[]): PassageGroup[] {
     if (!groups.length) open(null);
     const group = groups[groups.length - 1];
     const add = (order?: number) => { if (order !== undefined && !group.orders.includes(order)) group.orders.push(order); };
-    if (block.kind === 'text') block.segments.forEach(segment => { if (segment.kind !== 'text') add(segment.order); });
+    if (block.kind === 'text') {
+      if (group.sender === undefined) group.sender = passageSender(block.segments.map(segment => segment.text).join('')) ?? undefined;
+      block.segments.forEach(segment => { if (segment.kind !== 'text') add(segment.order); });
+    }
     else { add(block.headerOrder); block.rows.forEach(row => add(row.order)); }
   }
   return groups;

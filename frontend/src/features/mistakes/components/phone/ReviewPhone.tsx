@@ -14,7 +14,7 @@ import { groupLabel, groupNumbers, reviewFocus, splitFocus } from '@/features/mi
 import { loadMistakes } from '@/shared/data/storage';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { PhoneSheet } from '@/app/components/phone';
-import { EvidencePassage, passageGroups } from '../CardParts';
+import { EvidencePassage, passageGroups, renderInlineText } from '../CardParts';
 import { isMultiPassage } from '../PassageText';
 import { cardEvidences, markPassage } from '@/features/mistakes/lib/cardDetail';
 import { parsePassage } from '@/features/mistakes/lib/passageText';
@@ -186,7 +186,10 @@ export function ReviewPhone({ cards, onClose, onGrade, onNextTask, onGoToday }: 
           <div className="pr-meta">{meta}</div>
         )}
         {!showPassage && context && <p className="pr-ctx">{context}</p>}
-        {question && !isNumberLabel(question) && <h3 className={'pr-q' + (showPassage ? ' is-sm' : '')}>{question}</h3>}
+        {showPassage && card.part === 6 && card.questionNumber
+          // The blank is already a blue chip in the letter: say which one instead of repeating the sentence.
+          ? <h3 className="pr-q is-sm pr-q6">Chọn từ cho chỗ trống <b>{card.questionNumber}</b></h3>
+          : question && !isNumberLabel(question) && <h3 className={'pr-q' + (showPassage ? ' is-sm' : '')}>{question}</h3>}
 
         {quizMode && quiz ? (
           <div className="pr-opts" role="group" aria-label="Chọn đáp án">
@@ -265,10 +268,17 @@ function SinglePassageBox({ card, context, revealed, meta, siblings, onFull }: {
   const parts = splitFocus(context, range);
   const box = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLElement>(null);
+  const focusNo = card.part === 6 && card.questionNumber ? String(card.questionNumber) : undefined;
+  const blanks = (text: string) => renderInlineText(text, card.part === 6, focusNo);
+  // Start at the top of the letter when the sentence fits; otherwise centre it but snap to a whole line so the
+  // frame never opens on half a line (passage-clear-2026-12-07).
   const center = () => {
     const el = box.current, hl = mark.current;
     if (!el || !hl) return;
-    el.scrollTop = Math.max(0, hl.offsetTop - (el.clientHeight - hl.offsetHeight) / 2);
+    if (hl.offsetTop + hl.offsetHeight <= el.clientHeight) { el.scrollTop = 0; return; }
+    const line = parseFloat(getComputedStyle(el).lineHeight) || 22;
+    const want = Math.max(0, hl.offsetTop - (el.clientHeight - hl.offsetHeight) / 2);
+    el.scrollTop = Math.floor(want / line) * line;
   };
   useLayoutEffect(center, [short, parts.focus]);
   useEffect(() => {
@@ -283,7 +293,7 @@ function SinglePassageBox({ card, context, revealed, meta, siblings, onFull }: {
     <section className={'pr-psg' + (short ? ' is-short' : '')} aria-label="Đoạn văn">
       <div className="pr-phd">{meta}{siblings && <span className="pr-grp">{siblings}</span>}</div>
       <div className="pr-ptx" ref={box} tabIndex={0} aria-label="Đoạn văn của câu này">
-        <p>{parts.before}{parts.focus && <mark ref={mark}>{parts.focus}</mark>}{parts.after}</p>
+        <p>{blanks(parts.before)}{parts.focus && <mark ref={mark}>{blanks(parts.focus)}</mark>}{blanks(parts.after)}</p>
       </div>
       <button type="button" className="pr-more" onClick={onFull}>Xem cả đoạn ⌄</button>
     </section>
@@ -292,8 +302,9 @@ function SinglePassageBox({ card, context, revealed, meta, siblings, onFull }: {
 
 
 /**
- * Double / triple passages (design/previews/passage-2026-12-06): one chip per passage and one framed passage at a
- * time. After the answer the chips carry ①② where the evidence is and the box opens the passage of the first one.
+ * Double / triple passages (design/previews/passage-2026-12-06, passage-clear-2026-12-07): one tab per passage,
+ * "Đoạn 1 · Email" over who sent it, and one passage at a time. Only passages are numbered: after the answer a tab
+ * holding evidence gets a yellow "đáp án" tag and the box opens the passage of the first one.
  */
 function MultiPassageBox({ card, context, revealed, meta, siblings, onFull }: {
   card: MistakeEntry; context: string; revealed: boolean; meta: React.ReactNode; siblings: string; onFull: () => void;
@@ -317,10 +328,10 @@ function MultiPassageBox({ card, context, revealed, meta, siblings, onFull }: {
       <div className="pr-chips" role="tablist" aria-label={`${groups.length} đoạn`}>
         {groups.map((group, index) => (
           <button key={index} type="button" role="tab" aria-selected={index === sel} className={'pr-chip' + (index === sel ? ' is-on' : '')}
-            aria-label={`Đoạn ${group.num}: ${group.title}${group.orders.length ? `, có bằng chứng ${group.orders.map(order => order + 1).join(', ')}` : ''}`}
+            aria-label={`Đoạn ${group.num}: ${group.title}${group.sender ? `, ${group.sender}` : ''}${group.orders.length ? ', có đáp án' : ''}`}
             onClick={() => setSel(index)}>
-            <i aria-hidden="true">{group.num}</i><span>{group.title}</span>
-            {group.orders.length > 0 && <b aria-hidden="true">{group.orders.map(order => order + 1).join(',')}</b>}
+            <span className="pr-chip__t"><b>Đoạn {group.num}{group.sender ? ` · ${group.title}` : ''}</b><small>{group.sender ?? group.title}</small></span>
+            {group.orders.length > 0 && <em className="pr-key" aria-hidden="true">đáp án</em>}
           </button>
         ))}
       </div>
