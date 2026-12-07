@@ -73,8 +73,9 @@ button.tp-cup { cursor: pointer; }
 .tp-list li { display: flex; align-items: center; border-top: 1.5px solid #f0eee8; }
 .tp-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 4px; border: 0; background: none; text-align: left; font-weight: 900; font-size: 15px; color: var(--rd-ink); }
 .tp-row:disabled { opacity: 1; }
-.tp-row__t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow-wrap: anywhere; }
-.tp-row__t small { font-weight: 800; font-size: 11.5px; color: #a3aba5; white-space: nowrap; }
+.tp-row__t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 0; overflow-wrap: anywhere; line-height: 1.25; }
+/* The reason under the title, as on the computer; no repeated "Sóc gợi ý". */
+.tp-row__t small { font-weight: 800; font-size: 12px; color: var(--rd-mut); line-height: 1.3; }
 .tp-row em { font-style: normal; font-weight: 800; font-size: 12px; color: #a3aba5; white-space: nowrap; }
 .tp-list li.is-done .tp-row__t { color: #a3aba5; text-decoration: line-through; }
 .tp-box { flex: none; width: 24px; height: 24px; border-radius: 8px; box-shadow: inset 0 0 0 2.5px #cfd6d1; display: grid; place-items: center; color: #fff; }
