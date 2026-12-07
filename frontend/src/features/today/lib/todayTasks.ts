@@ -172,13 +172,16 @@ export function pickTodayTasks(bundle: DataBundle, today: string, opts: TodayTas
     || bundle.mistakes.some(item => !item.deletedAt)
     || bundle.pacingRuns.some(item => !item.deletedAt)
     || dueWordCards > 0;
+  // Nothing saved yet (design/previews/newcomer-2026-12-07 ⑤): a two-minute first step with the book at hand, not a
+  // two-hour test. A learner who already had a score saved it in the goal step, so they never land here.
   if (!hasData) {
-    return [task('FULL_TEST', today, {
-      title: 'Ghi điểm đề đầu tiên',
-      reason: 'Để biết mình đang ở đâu',
-      minutes: FULL_TEST_MINUTES,
+    return [{ ...task('FIRST_CAPTURE', today, {
+      title: 'Chụp 1 câu sai bất kỳ',
+      reason: 'Sóc chỉ vì sao sai',
+      minutes: 2,
       done: false,
-    })];
+      cta: 'Chụp',
+    }), kicker: 'VIỆC ĐẦU TIÊN · 2 PHÚT' }];
   }
   const session = sessionTask(bundle, today);
   // The first-capture invite waits behind due mistakes; the session itself leads whenever anything is due.

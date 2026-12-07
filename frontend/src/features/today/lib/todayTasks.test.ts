@@ -30,10 +30,10 @@ const reviewedToday = () => new Date(2026, 10, 13, 12).toISOString();
 const pick = (...args: Parameters<typeof pickTodayTasks>) => pickTodayTasks(...args).filter(t => t.kind !== 'FIRST_CAPTURE' && t.kind !== 'SESSION');
 
 describe('pickTodayTasks', () => {
-  it('gives a brand new learner one first-test task', () => {
+  it('gives a brand new learner one two-minute capture, not a two-hour test', () => {
     const tasks = pickTodayTasks(emptyBundle(), TODAY);
     expect(tasks).toHaveLength(1);
-    expect(tasks[0]).toMatchObject({ kind: 'FULL_TEST', title: 'Ghi điểm đề đầu tiên', done: false, kicker: 'TIẾP THEO · 120 PHÚT' });
+    expect(tasks[0]).toMatchObject({ kind: 'FIRST_CAPTURE', title: 'Chụp 1 câu sai bất kỳ', done: false, minutes: 2, cta: 'Chụp', kicker: 'VIỆC ĐẦU TIÊN · 2 PHÚT' });
   });
 
   it('orders review, timer and full test, with stable ids per kind and day', () => {

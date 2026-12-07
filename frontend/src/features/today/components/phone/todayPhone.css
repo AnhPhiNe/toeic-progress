@@ -93,8 +93,21 @@ button.tp-cup { cursor: pointer; }
 /* goal picker (no test yet) */
 .tp-gh { font-weight: 900; font-size: 16px; margin-bottom: 10px; }
 .tp-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tp-presets.is-five { grid-template-columns: repeat(4, 1fr) 1.25fr; gap: 6px; }
 .tp-preset { min-height: 52px; border: 0; border-radius: 16px; background: #fff; font-weight: 900; font-size: 19px; color: var(--rd-ink); box-shadow: 0 0 0 2px #e6e9e6, 0 3px 0 #e6e9e6; }
 .tp-preset.is-on { background: var(--rd-green-l); color: var(--rd-green-d); box-shadow: 0 0 0 2px var(--rd-green), 0 3px 0 var(--rd-green-d); }
+/* "Số khác" opens the typed goal in place (design/previews/newcomer-2026-12-07 ②). */
+.tp-preset.is-other { font-size: 14px; color: var(--rd-blue-d); box-shadow: 0 0 0 2px #9cc6e8, 0 3px 0 #9cc6e8; }
+.tp-preset.is-other.is-on { background: #e4f1fb; color: var(--rd-blue-d); box-shadow: 0 0 0 2px var(--rd-blue), 0 3px 0 var(--rd-blue-d); }
+.tp-num { display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #fff; border-radius: 18px; padding: 7px 8px; box-shadow: 0 0 0 2px var(--rd-blue); }
+.tp-num button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 14px; background: #eef5fb; color: var(--rd-blue-d); font: 900 22px var(--rd-font); cursor: pointer; }
+.rd .tp-num input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; text-align: right; font: 900 30px var(--rd-font); color: var(--rd-blue-d); padding: 0; }
+.rd .tp-num input:focus { outline: none; }
+.tp-num span { flex: 1; font-weight: 800; font-size: 13px; color: var(--rd-mut); }
+.tp-num:focus-within { box-shadow: 0 0 0 3px var(--rd-blue); }
+.tp-num-hint { margin: 6px 2px 0; font-size: 12px; font-weight: 800; color: var(--rd-mut); }
+.tp-ask-stage { flex-direction: column; gap: 10px; padding: 0 28px; }
+.tp-ask-stage .wl-bubble { position: static; max-width: 300px; }
 
 /* sheets (portaled: no .tp ancestor) */
 .tp-sub { margin: 2px 4px 10px; font-weight: 800; font-size: 12.5px; color: var(--rd-mut); line-height: 1.4; }

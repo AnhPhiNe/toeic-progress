@@ -11,11 +11,13 @@ interface Props {
   onName: (name: string) => void;
   /** Small line under the name field. */
   nameHint?: string;
+  /** Swatches only (the coat reward after the first task): the name stays in Tủ đồ. */
+  noName?: boolean;
   className?: string;
 }
 
 /** "Sóc của bạn": five coat swatches and the name field (welcome step and Tủ đồ). */
-export function SocCoatPicker({ coat, name, onCoat, onName, nameHint, className }: Props) {
+export function SocCoatPicker({ coat, name, onCoat, onName, nameHint, noName = false, className }: Props) {
   const [draft, setDraft] = useState(name === DEFAULT_SOC_NAME ? '' : name);
   const saved = useRef(name);
   saved.current = name;
@@ -42,14 +44,14 @@ export function SocCoatPicker({ coat, name, onCoat, onName, nameHint, className 
           </button>
         ))}
       </div>
-      <label className="scp-nm">
+      {!noName && <label className="scp-nm">
         <span>Tên Sóc</span>
         <input value={draft} maxLength={SOC_NAME_MAX + 4} placeholder={DEFAULT_SOC_NAME} autoComplete="off" spellCheck={false}
           onChange={e => setDraft(e.target.value)}
           onBlur={() => commit(draft)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(draft); e.currentTarget.blur(); } }} />
         {nameHint && <small>{nameHint}</small>}
-      </label>
+      </label>}
     </div>
   );
 }

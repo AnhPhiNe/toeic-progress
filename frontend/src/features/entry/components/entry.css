@@ -24,14 +24,27 @@
 .fv-card.is-mini { padding: 12px 14px; border-radius: 18px; }
 
 /* home, phone (A) */
-.fv-brand, .fv-steps, .fv-peek { display: none; }
-.fv-main { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 30px 16px 20px; min-height: 0; }
+.fv-brand, .fv-peek { display: none; }
+.fv-main { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 18px; min-height: 0; }
 .fv-copy { display: contents; }
 .fv-hero-soc { order: 1; display: flex; justify-content: center; flex: none; }
-.fv-copy h1 { order: 2; font-size: 27px; font-weight: 900; line-height: 1.22; text-align: center; flex: none; }
+.fv-copy h1 { order: 2; font-size: 28px; font-weight: 900; line-height: 1.22; text-align: center; flex: none; }
 .fv-copy > p { order: 3; font-weight: 700; color: #5f6b64; font-size: 14.5px; line-height: 1.5; text-align: center; max-width: 320px; margin: 0 auto; flex: none; }
-.fv-side { order: 4; flex: none; }
-.fv-actions { order: 5; display: flex; flex-direction: column; gap: 10px; margin-top: auto; flex: none; }
+.fv-side { order: 4; flex: none; display: flex; flex-direction: column; gap: 10px; }
+/* Phone: the three steps lead, the example card follows small. */
+.fv-steps { order: -1; display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.fv-steps li { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 9px 12px; box-shadow: 0 0 0 2px #f1efe9; }
+.fv-steps b { flex: none; width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 900; }
+.fv-steps li:nth-child(1) b { background: #f2a516; } .fv-steps li:nth-child(2) b { background: var(--rd-pink); } .fv-steps li:nth-child(3) b { background: var(--rd-violet); }
+.fv-steps strong { display: block; font-size: 15px; font-weight: 900; line-height: 1.3; }
+.fv-steps small { display: block; font-size: 12.5px; font-weight: 800; color: #6b766f; }
+.fv-side .fv-card { padding: 10px 12px; }
+.fv-side .fv-stem { font-size: 13.5px; }
+.fv-side .fv-pair { margin-top: 6px; }
+.fv-side .fv-opt { font-size: 13px; padding: 5px 9px; }
+.fv-side .fv-why { margin-top: 6px; padding: 6px 10px; font-size: 13px; }
+.fv-side .fv-why .soc { width: 30px !important; }
+.fv-actions { order: 5; display: flex; flex-direction: column; gap: 9px; margin-top: auto; flex: none; }
 .fv h1 em { font-style: normal; color: #d98c00; }
 
 /* demo (E) */
@@ -56,15 +69,18 @@
   .fv-actions { flex-direction: row; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
   .fv-actions .fv-btn { width: auto; padding: 0 26px; font-size: 17px; }
   .fv-actions .fv-sm { width: 100%; text-align: left; }
-  .fv-side { width: 470px; flex: none; position: relative; padding-top: 60px; margin: 0; }
+  .fv-side { width: 470px; flex: none; position: relative; padding-top: 60px; margin: 0; display: block; }
+  .fv-side .fv-pair { margin-top: 10px; } .fv-side .fv-why { margin-top: 10px; padding: 10px 12px; } .fv-side .fv-why .soc { width: 38px !important; }
   .fv-peek { display: block; position: absolute; right: -20px; top: -24px; z-index: 2; }
   .fv-side .fv-card { padding: 20px; border-radius: 24px; }
   .fv-side .fv-stem { font-size: 17px; }
   .fv-side .fv-opt { font-size: 16px; }
   .fv-side .fv-why { font-size: 15px; }
-  .fv-steps { display: flex; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
-  .fv-steps li { flex: 1; background: #fff; border-radius: 16px; padding: 12px 14px; font-weight: 800; font-size: 14px; line-height: 1.35; box-shadow: 0 0 0 2px #f1efe9; }
-  .fv-steps b { display: block; color: #7c5ce0; font-size: 13px; }
+  .fv-steps { flex-direction: row; gap: 14px; margin: 22px 0 0; }
+  .fv-steps li { flex: 1; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; }
+  .fv-steps b { width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
+  .fv-steps strong { font-size: 14px; line-height: 1.35; }
+  .fv-steps small { display: none; }
   .fv.is-demo .fv-top { padding-top: 40px; }
 }
-@media (max-height: 640px) and (max-width: 767px) { .fv-main { padding-top: 14px; } .fv-hero-soc .soc { width: 72px !important; } }
+@media (max-height: 720px) and (max-width: 767px) { .fv-main { padding-top: 10px; gap: 9px; } .fv-hero-soc .soc { width: 60px !important; } .fv-steps small { display: none; } }

@@ -669,6 +669,7 @@ export const App: React.FC = () => {
                 dueMistakesCount={dueMistakesCount}
                 soc={soc}
                 onNavigate={setActiveTab}
+                onSaveSession={session => handleSaveSession(session)}
               />
             )}
             {(activeTab === 'history' || activeTab === 'analytics') && (
@@ -744,6 +745,7 @@ export const App: React.FC = () => {
             onOpenTest={openTestDetail}
             onOpenJourney={() => setActiveTab('history')}
             onOpenGuide={() => setActiveTab('guide')}
+            onSaveSession={session => handleSaveSession(session)}
           />
         ) : showGuide ? guidePage : showPlans ? <PlansPage onBack={goBack} /> : showConvert ? (
           <ConvertPage key={activeOwner ?? 'guest'} sessions={sessions} targetScore={shownGoal(profile)} gear={soc.worn} />

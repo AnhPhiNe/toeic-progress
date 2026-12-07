@@ -122,7 +122,7 @@ export function TodayCard({ tasks, today, week, goal, onStartTask, onSkipTask, o
             <li key={task.id} className={task.done ? undefined : 'td-my'}>
               <button type="button" className={'td-r' + (task.done ? ' is-done' : '')} onClick={() => !task.done && onStartTask(task)} disabled={task.done}>
                 <i className="td-c">{task.done && <><Check /><Burst /></>}</i>
-                <span className="td-tx"><b>{task.title}</b><small>Sóc gợi ý · {task.reason}</small></span>
+                <span className="td-tx"><b>{task.title}</b><small>{task.reason}</small></span>
                 {!task.done && <span className="td-do">Làm</span>}
                 <span className="td-tm">{task.done ? 'xong' : `${task.minutes} phút`}</span>
               </button>

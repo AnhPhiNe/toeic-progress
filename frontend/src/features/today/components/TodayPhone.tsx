@@ -4,7 +4,8 @@ import { PageTip } from '@/features/guide/PageTip';
 import { CalendarDays, Flame } from 'lucide-react';
 import { PhoneAvatarButton } from '@/app/components/phone';
 import type { DataBundle } from '@/shared/data/dataBundle';
-import type { NavTabId, SuggestedTask, UserProfile } from '@/shared/types';
+import type { NavTabId, StudySession, SuggestedTask, UserProfile } from '@/shared/types';
+import { getActiveAccountId } from '@/shared/data/dataBundle';
 import { suggestionsToday, toggleSuggestion, withoutRepeatedTimers } from '../lib/suggestedTasks';
 import type { SocLook } from '@/features/awards/lib/outfit';
 import { STAIR_COUNT } from '@/shared/domain/milestones';
@@ -13,7 +14,8 @@ import { lastDoneDate, todaySocMood, useWake } from '../lib/socMood';
 import { daysUntil } from '@/features/journey/lib/scoreJourney';
 import { pickTodayTasks, type TodayTask } from '../lib/todayTasks';
 import { clampWeeklyGoal, extraStudyDates } from '../lib/habits';
-import { PREVIEW_TARGET, TARGET_PRESETS, hasChosenGoal, profileWithGoal, todayMode } from '../lib/goalSetup';
+import { MAX_TARGET, MIN_TARGET, PREVIEW_TARGET, TARGET_PRESETS, hasChosenGoal, parseTargetInput, profileWithGoal, todayMode } from '../lib/goalSetup';
+import { isCoatPending, markCoatOffered, markCoatPending } from '../lib/firstScore';
 import { buildPhoneItems } from '../lib/phoneToday';
 import { useSkippedToday } from '../lib/useSkippedToday';
 import { DropNote, RoadScene, RoadSign } from './RoadScene';
@@ -22,7 +24,7 @@ import { TaskPanel } from './phone/TaskPanel';
 import { StreakSheet } from './phone/StreakSheet';
 import { Confetti, GreetSoc, SocBubble } from './welcome/Welcome';
 import { useWelcome } from './welcome/useWelcome';
-import { CoatPanel } from './welcome/CoatStep';
+import { CoatReward, FirstScorePanel } from './welcome/FirstScore';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { GoalSheet } from './goal/GoalEditor';
 import { WeekCard } from '@/features/nudges/components/WeekCard';
@@ -55,11 +57,13 @@ export interface TodayPhoneProps {
   onNavigate?: (tab: NavTabId) => void;
   /** Opens the test that reached a milestone (its coin's popover). */
   onOpenTest?: (id: string) => void;
+  /** First visit: the latest score typed after the goal ("Có rồi"), saved as a Full Test. */
+  onSaveSession?: (session: StudySession) => void;
 }
 
 interface Size { w: number; h: number; head: number; panel: number }
 
-export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onOpenSettings, onUpdateProfile, streak, soc, onNavigate, onOpenTest }: TodayPhoneProps) {
+export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPracticeMore, onOpenSessionLogger, onOpenSettings, onUpdateProfile, streak, soc, onNavigate, onOpenTest, onSaveSession }: TodayPhoneProps) {
   const { profile, sessions, mistakes } = bundle;
   const target = profile.targetScore;
   const chosen = hasChosenGoal(profile);
@@ -86,9 +90,31 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
   const newcomer = useMemo(() => newcomerDone({ profile, sessions, mistakes }), [profile, sessions, mistakes]);
   const goalEdit = useGoalEdit({ profile, sessions, today, onUpdateProfile });
   const canEdit = mode !== 'choose' && !welcome.greeting;
-  // First visit: after the goal, one compact step to pick Sóc's coat and name (skippable), then the confetti.
-  const [coatStep, setCoatStep] = useState(false);
-  const finishGoal = () => { setCoatStep(false); setEditingGoal(false); welcome.confirm(); };
+  // First visit (design/previews/newcomer-2026-12-07): after the goal, "đã có điểm đề gần nhất?"; Sóc's coat waits
+  // as a reward for the first thing saved.
+  const owner = getActiveAccountId();
+  const [scoreStep, setScoreStep] = useState(false);
+  const [coatOffer, setCoatOffer] = useState(() => isCoatPending(owner));
+  const finishGoal = () => {
+    setScoreStep(false); setEditingGoal(false); welcome.confirm();
+    if (welcome.fresh) { markCoatPending(owner); setCoatOffer(true); }
+  };
+  const hasData = sessions.some(s => !s.deletedAt) || mistakes.some(m => !m.deletedAt);
+  const showCoat = coatOffer && hasData && mode !== 'choose';
+  const closeCoat = () => { markCoatOffered(owner); setCoatOffer(false); };
+  // "Số khác": the goal is typed or stepped by 5 right in the panel, never in Cài đặt.
+  const isPreset = (value: number) => TARGET_PRESETS.some(preset => preset === value);
+  const [other, setOther] = useState(() => chosen && !isPreset(target));
+  const [draft, setDraft] = useState(() => (chosen && !isPreset(target) ? String(target) : ''));
+  const setGoal = (value: number) => onUpdateProfile(p => profileWithGoal(p, value));
+  const openOther = () => {
+    const start = chosen && !isPreset(target) ? target : 550;
+    setOther(true); setDraft(String(start)); setGoal(start);
+  };
+  const stepGoal = (delta: number) => {
+    const next = Math.min(MAX_TARGET, Math.max(MIN_TARGET, (parseTargetInput(draft) ?? target) + delta));
+    setDraft(String(next)); setGoal(next);
+  };
 
   const [expanded, setExpanded] = useState(false);
   const [sheet, setSheet] = useState<'streak' | null>(null);
@@ -110,7 +136,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
     const observer = new ResizeObserver(measure);
     for (const el of [root.current, headRef.current, panelRef.current]) if (el) observer.observe(el);
     return () => observer.disconnect();
-  }, [mode, expanded, welcome.greeting, coatStep]);
+  }, [mode, expanded, welcome.greeting, scoreStep, other]);
   useEffect(() => { if (items.restOpen === 0) setExpanded(false); }, [items.restOpen]);
 
   const finished = plan.status === 'done';
@@ -132,7 +158,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         onEditGoal={canEdit ? el => goalEdit.open(el as SVGElement) : undefined}
         onOpenTest={onOpenTest}
         onOpenJourney={onNavigate ? () => onNavigate('history') : undefined}
-        hidden={welcome.greeting || coatStep}
+        hidden={welcome.greeting || scoreStep}
       />
 
       <header className="tp-top">
@@ -159,8 +185,8 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
       )}
 
       <div className="tp-head" ref={headRef}>
-        {welcome.greeting || coatStep
-          ? <div className="tp-prog"><small className="tp-kick">{coatStep ? 'SÓC CỦA BẠN' : 'LẦN ĐẦU GẶP NHAU'}</small></div>
+        {welcome.greeting || scoreStep
+          ? <div className="tp-prog"><small className="tp-kick">{scoreStep ? `MỤC TIÊU ${target}` : 'LẦN ĐẦU GẶP NHAU'}</small></div>
           : welcome.lit && mode === 'ready'
             ? <div className="tp-prog"><small className="tp-kick">MỤC TIÊU {target}</small></div>
             : <div className="tp-prog">
@@ -171,7 +197,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
             ? (finished ? `ĐÃ CHẠM ${target}` : `BẬC ${climbing.currentIndex + 1}/${STAIR_COUNT}`)
             : `${STAIR_COUNT} BẬC ƯỚC LƯỢNG · ${road.steps[0].value} → ${shownTarget}`}</small>
         </div>}
-        {welcome.greeting ? <h1>Chào bạn!<br /><em>Mình là Sóc</em></h1> : coatStep ? <h1>Sóc của bạn<br /><em>trông thế nào?</em></h1> : climbing
+        {welcome.greeting || scoreStep ? <h1>Chào bạn!<br /><em>Mình là Sóc</em></h1> : climbing
           ? (finished
             ? <h1>Bạn đã<br /><em>chạm tay vào cúp</em></h1>
             : <><h1>Còn {target - climbing.best} điểm<br /><em>là chạm cúp</em></h1>{road.hint && !road.drop && !items.hero && <RoadSign text={road.hint} late={road.late} className="tp-sign" />}{road.drop && <DropNote phone score={road.drop.score} best={road.drop.best} onOpen={onNavigate ? () => onNavigate('history') : undefined} />}</>)
@@ -180,22 +206,31 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
             : <h1>Đường tới<br /><em>cúp {target}</em> đã sẵn sàng</h1>}
       </div>
 
-      {mode === 'choose' && coatStep ? (
-        <CoatPanel ref={panelRef} profile={profile} onUpdateProfile={onUpdateProfile} onDone={finishGoal} />
+      {mode === 'choose' && scoreStep ? (
+        <FirstScorePanel ref={panelRef} target={target} today={today}
+          onSave={session => { onSaveSession?.(session); finishGoal(); }} onSkip={finishGoal} />
       ) : mode === 'choose' ? (
         <section ref={panelRef} className="tp-panel" aria-label="Chọn mục tiêu">
           <h2 className="tp-gh">Mục tiêu điểm TOEIC</h2>
-          <div className="tp-presets" role="group" aria-label="Mục tiêu điểm">
-            {TARGET_PRESETS.map(v => (
-              <button key={v} type="button" aria-pressed={chosen && target === v} className={'tp-preset' + (chosen && target === v ? ' is-on' : '')}
-                onClick={() => onUpdateProfile(p => profileWithGoal(p, v))}>{v}</button>
-            ))}
+          <div className="tp-presets is-five" role="group" aria-label="Mục tiêu điểm">
+            {TARGET_PRESETS.map(v => {
+              const on = chosen && target === v && !other;
+              return <button key={v} type="button" aria-pressed={on} className={'tp-preset' + (on ? ' is-on' : '')}
+                onClick={() => { setOther(false); setDraft(''); setGoal(v); }}>{v}</button>;
+            })}
+            <button type="button" aria-pressed={other} className={'tp-preset is-other' + (other ? ' is-on' : '')} onClick={openOther}>Số khác</button>
           </div>
-          <button type="button" className="tp-go tp-go--wide" disabled={!chosen} onClick={() => (welcome.fresh ? setCoatStep(true) : finishGoal())}>{chosen ? `Xong, mục tiêu ${target}` : 'Chọn một mục tiêu'}</button>
-          <div className="tp-ft is-links">
-            <button type="button" className="tp-add" onClick={onOpenSettings}>Số khác trong Cài đặt</button>
-            <button type="button" className="tp-add" onClick={onOpenSessionLogger}>Ghi đề đã làm</button>
-          </div>
+          {other && <>
+            <div className="tp-num">
+              <button type="button" aria-label="Bớt 5 điểm" onClick={() => stepGoal(-5)}>−</button>
+              <input data-large-text inputMode="numeric" value={draft} aria-label={`Mục tiêu khác, từ ${MIN_TARGET} đến ${MAX_TARGET}`} aria-invalid={parseTargetInput(draft) === null}
+                onChange={e => { const text = e.target.value.replace(/\D/g, '').slice(0, 3); setDraft(text); const v = parseTargetInput(text); if (v !== null) setGoal(v); }} />
+              <span aria-hidden="true">điểm</span>
+              <button type="button" aria-label="Thêm 5 điểm" onClick={() => stepGoal(5)}>+</button>
+            </div>
+            <p className="tp-num-hint">{parseTargetInput(draft) === null ? `Số từ ${MIN_TARGET} đến ${MAX_TARGET}, tròn 5 (ví dụ 725)` : 'Bấm vào số để gõ · mỗi lần ± 5'}</p>
+          </>}
+          <button type="button" className="tp-go tp-go--wide" disabled={!chosen || (other && parseTargetInput(draft) === null)} onClick={() => (welcome.fresh ? setScoreStep(true) : finishGoal())}>{chosen ? `Xong, mục tiêu ${target}` : 'Chọn một mục tiêu'}</button>
         </section>
       ) : (
         <TaskPanel
@@ -210,9 +245,13 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
         />
       )}
 
-      {coatStep && <div className="tp-coat-stage" style={{ top: size.head + 6, bottom: size.panel + 12 }}><Soc state="hi" size={Math.min(190, Math.max(110, size.h - size.head - size.panel - 40))} /></div>}
+      {scoreStep && <div className="tp-coat-stage tp-ask-stage" style={{ top: size.head + 6, bottom: size.panel + 12 }}>
+        <SocBubble tail="down">Mục tiêu <b>{target}</b> nhé! Bạn đã có <b>điểm đề gần nhất</b> chưa?</SocBubble>
+        <Soc state="hi" size={Math.min(170, Math.max(96, size.h - size.head - size.panel - 120))} />
+      </div>}
+      {showCoat && <CoatReward className="tp-coat-reward" style={{ bottom: size.panel + 12 }} profile={profile} onUpdateProfile={onUpdateProfile} onDone={closeCoat} />}
       {welcome.greeting && <GreetSoc size={150} style={{ left: 0, right: 0, top: size.head + 6, bottom: size.panel + 12 }} />}
-      {welcome.leapBubble && mode === 'ready' && <SocBubble tail="down" className="tp-leap" style={{ bottom: size.panel + 120 }}>Ghi <b>đề đầu tiên</b> là mình leo bậc 1!</SocBubble>}
+      {welcome.leapBubble && mode === 'ready' && <SocBubble tail="down" className="tp-leap" style={{ bottom: size.panel + 120 }}>Bắt đầu bằng <b>1 câu sai</b> nhé, mình chỉ vì sao sai!</SocBubble>}
       {welcome.confetti && <Confetti style={{ top: size.head + 60 }} />}
       {goalEdit.said && <SocBubble tail="up" className="tp-said" style={{ top: size.head + 10 }}>{goalEdit.said}</SocBubble>}
 

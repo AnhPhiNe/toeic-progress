@@ -70,7 +70,7 @@ export function JourneyParts({ sessions, mistakes, onOpenNotebook, onPractice, o
       <div className="jp-pill">
         <h2><span className="jp-sr">Mất điểm ở đâu? </span>{partsHeadline(total, plan.numbered)}</h2>
         <label className="jp-dd">
-          <span>{ddmm(test.date)} · {test.testName}</span><i aria-hidden="true">▾</i>
+          <span>Đề {ddmm(test.date)}</span><i aria-hidden="true">▾</i>
           <select aria-label="Chọn đề" value={test.id} onChange={e => { setPickTest(e.target.value); setSel(null); setTip(null); }}>
             {withParts.map(s => <option key={s.id} value={s.id}>{ddmm(s.date)} · {s.testName}</option>)}
           </select>

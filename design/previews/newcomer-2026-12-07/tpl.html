@@ -1,0 +1,254 @@
+<!doctype html><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#2f3a33;--mut:#6b746e;--line:#e9e7e1;--g:#348442;--gd:#245c2e;--p:#d23a62;--b:#1879c0;--o:#e08a00;--v:#7c4fe0}
+body{font-family:Nunito,system-ui,sans-serif;background:#ece8e1;color:var(--ink);padding:28px}
+.page{display:none}.page.on{display:block}
+h1.t{font-size:24px;font-weight:900;margin-bottom:6px}
+p.lead{font-weight:800;color:var(--mut);margin-bottom:18px;font-size:14px}
+.row{display:flex;gap:26px;align-items:flex-start}
+figure{width:390px;flex:none}
+figcaption{font-weight:900;font-size:17px;margin-bottom:10px}
+figcaption small{font-weight:800;color:var(--mut);font-size:13px;margin-left:4px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.13);background:#fbfaf6}
+.bg{position:absolute;inset:0;background-size:390px 844px}
+.cap{width:390px;margin-top:14px;font-weight:800;font-size:13.5px;line-height:1.45}
+.cap li{list-style:none;margin-bottom:5px}.cap b{font-weight:900}
+.new{display:inline-block;background:#e9f6ec;color:var(--gd);border-radius:7px;padding:0 6px;font-size:12px;font-weight:900;margin-right:4px}
+/* landing */
+.soc{width:96px;height:100px;margin:22px auto 0;background:url(../final-audit-2026-12-07/new-phone-01-landing.png) -147px -36px/390px 844px}
+.l-h{text-align:center;font-size:29px;line-height:1.15;font-weight:900;margin-top:10px}
+.l-h em{font-style:normal;color:var(--o)}
+.l-s{text-align:center;font-weight:800;color:var(--mut);font-size:14.5px;line-height:1.45;margin:10px 28px 0}
+.steps{margin:18px 16px 0;display:flex;flex-direction:column;gap:8px}
+.st{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:11px 14px;box-shadow:0 2px 0 #eee9df}
+.st i{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;font-size:15px}
+.st b{display:block;font-size:15px;font-weight:900}.st small{display:block;font-size:12.5px;color:var(--mut);font-weight:800}
+.mini{margin:12px 16px 0;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 2px 0 #eee9df;font-size:13px;font-weight:800}
+.mini .q{font-weight:800}.mini .ab{display:flex;gap:6px;margin-top:6px}
+.mini .ab span{flex:1;border-radius:10px;padding:4px 8px;font-weight:900;font-size:12.5px}
+.btns{position:absolute;left:16px;right:16px;bottom:22px;display:flex;flex-direction:column;gap:9px}
+.btn{height:54px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:16.5px}
+.btn.go{background:var(--g);color:#fff;box-shadow:0 4px 0 var(--gd)}
+.btn.pk{background:var(--p);color:#fff;box-shadow:0 4px 0 #a52449}
+.btn.wh{background:#fff;color:var(--ink);box-shadow:0 3px 0 #e2ded5;border:2px solid #ece9e2}
+.btn.dis{background:#9cc3a3;color:#fff;box-shadow:0 4px 0 #84ad8b}
+.note{text-align:center;font-size:12px;font-weight:800;color:var(--mut)}
+/* goal sheet */
+.cover{position:absolute;left:0;right:0;background:#fbfaf6}
+.sheet{position:absolute;left:0;right:0;bottom:84px;background:#fbfaf6;border-radius:26px 26px 0 0;padding:18px 16px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.sheet h3{font-size:16px;font-weight:900;margin-bottom:10px}
+.sheet h3 small{font-weight:800;color:var(--mut);font-size:12.5px;margin-left:4px}
+.chipr{display:flex;gap:7px}
+.chip{flex:1;height:52px;border-radius:16px;background:#fff;border:2px solid #e7e3db;display:grid;place-items:center;font-weight:900;font-size:18px}
+.chip.on{border-color:var(--g);background:#e9f6ec;color:var(--gd)}
+.chip.oth{font-size:14px;color:var(--b);border-style:dashed;border-color:#9cc6e8}
+.chip.oth.on{border-style:solid;border-color:var(--b);background:#e4f1fb;color:var(--b)}
+.num{display:flex;align-items:center;gap:10px;margin-top:10px;background:#fff;border:2px solid var(--b);border-radius:18px;padding:8px 10px}
+.num .pm{width:44px;height:44px;border-radius:14px;background:#eef5fb;color:var(--b);display:grid;place-items:center;font-weight:900;font-size:22px}
+.num .v{flex:1;text-align:center;font-size:30px;font-weight:900;color:var(--b)}
+.num .v small{font-size:13px;color:var(--mut);margin-left:4px}
+.hint{font-size:12px;font-weight:800;color:var(--mut);margin-top:6px}
+.bub{position:absolute;left:40px;right:40px;background:#fff;border-radius:18px;padding:12px 14px;font-weight:800;font-size:15px;line-height:1.4;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.bub em{font-style:normal;color:var(--o);font-weight:900}
+.bub:after{content:"";position:absolute;left:40px;bottom:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.pick{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #e7e3db;border-radius:18px;padding:12px 14px}
+.opt i{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:20px}
+.opt b{display:block;font-size:16px;font-weight:900}.opt small{display:block;font-size:12.5px;color:var(--mut);font-weight:800}
+.opt .ch{margin-left:auto;font-weight:900;color:#b9b4aa;font-size:20px}
+.opt.on{border-color:var(--g);background:#f3faf4}
+.later{text-align:center;color:var(--b);font-weight:900;font-size:14px;margin-top:10px}
+.sc{display:flex;gap:8px}
+.sc .f{flex:1;background:#fff;border:2px solid #e7e3db;border-radius:16px;padding:8px 10px}
+.sc .f small{display:block;font-size:12px;font-weight:900}
+.sc .f b{display:block;font-size:26px;font-weight:900}
+.sc .f.l small{color:#1879c0}.sc .f.r small{color:#7c4fe0}
+.sc .eq{align-self:center;font-weight:900;font-size:22px;color:var(--g)}
+.sc .f.t{border-color:var(--g);background:#e9f6ec}.sc .f.t small{color:var(--gd)}.sc .f.t b{color:var(--gd)}
+.task{position:absolute;left:14px;right:14px;bottom:96px;background:var(--g);border-radius:22px;padding:14px 14px 14px 16px;color:#fff;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 var(--gd)}
+.task small{display:block;font-size:11px;font-weight:900;letter-spacing:.04em;opacity:.9}
+.task b{display:block;font-size:19px;font-weight:900;margin-top:2px}
+.task .go2{margin-left:auto;background:#fff;color:var(--gd);border-radius:14px;padding:11px 14px;font-weight:900;font-size:15px;white-space:nowrap}
+.toast{position:absolute;left:14px;right:14px;bottom:96px;background:#fff;border-radius:22px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.coats{display:flex;gap:10px;margin:10px 0 12px}
+.coats span{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+/* desktop */
+.dk{width:1280px;height:800px;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.13);transform:scale(.72);transform-origin:0 0;margin-bottom:-224px}
+.dk .bg{background-size:1280px 800px}
+.dcard{position:absolute;left:308px;top:30px;width:520px;background:#fffdf8;border-radius:26px;padding:22px 26px;box-shadow:0 6px 0 rgba(0,0,0,.05)}
+.lbl{font-size:12px;font-weight:900;color:#c08500;letter-spacing:.05em}
+.dcard h2{font-size:30px;font-weight:900;margin:4px 0 14px}.dcard h2 em{font-style:normal;color:var(--o)}
+.dcard h4{font-size:14.5px;font-weight:900;margin:12px 0 7px}
+.dcard h4 small{color:#c08500;font-weight:900;margin-left:6px;font-size:12.5px}
+.dcard .chip{height:46px;font-size:17px}
+.mini2{display:flex;gap:7px}.mini2 span{flex:1;height:40px;border-radius:13px;background:#fff;border:2px solid #e7e3db;display:grid;place-items:center;font-weight:900;font-size:14px}
+.mini2 span.on{border-color:#f2c84b;background:#fff7d6}
+</style>
+
+<div class="page on" id="phone">
+<h1 class="t">Người mới trên điện thoại · nhóm A</h1>
+<p class="lead">Lời hứa khớp cả app → mục tiêu nhập ngay tại chỗ → hỏi "đã có điểm chưa" thay vì giao đề 120 phút → màu Sóc thành phần thưởng sau.</p>
+<div class="row">
+
+<figure><figcaption>① Trang chào <small>A2</small></figcaption>
+<div class="ph">
+  <div class="soc"></div>
+  <div class="l-h">Lên điểm TOEIC<br><em>từ chính câu bạn sai</em></div>
+  <div class="l-s">Tự luyện đề ở sách hay web nào cũng được. Sóc ghi điểm, chỉ vì sao sai và nhắc ôn đúng lúc.</div>
+  <div class="steps">
+    <div class="st"><i style="background:#f2a516">1</i><span><b>Đặt mục tiêu</b><small>Ví dụ 550 để ra trường</small></span></div>
+    <div class="st"><i style="background:#e0517a">2</i><span><b>Ghi điểm, chụp câu sai</b><small>Sóc đọc ảnh, giải thích từng câu</small></span></div>
+    <div class="st"><i style="background:#7c4fe0">3</i><span><b>Ôn đúng lúc, thấy điểm lên</b><small>5 phút mỗi ngày</small></span></div>
+  </div>
+  <div class="mini"><div style="font-size:11px;font-weight:900;color:#2f8a3e;margin-bottom:4px">VÍ DỤ · PART 5</div><div class="q">The manager ______ the report before the meeting.</div>
+    <div class="ab"><span style="background:#ffe6ed;color:#b3284f">Bạn chọn (B) reviewing</span><span style="background:#e5f5e8;color:#24732f">Đáp án (C) reviewed</span></div>
+    <div style="margin-top:6px;background:#fff5dc;border-radius:10px;padding:6px 8px;font-size:12.5px">🐿️ Câu thiếu động từ chính — "reviewing" đứng một mình không làm được việc đó.</div></div>
+  <div class="btns">
+    <div class="btn go">Bắt đầu · đặt mục tiêu</div>
+    <div class="btn wh">Xem Sóc chữa thử một đề</div>
+    <div class="note">Không cần đăng nhập</div>
+  </div>
+</div>
+<ul class="cap">
+  <li><span class="new">MỚI</span>Câu chào nói về <b>lên điểm</b> — đúng cái app làm. Chụp câu sai thành bước 2.</li>
+  <li><span class="new">MỚI</span>3 bước hiện cả trên điện thoại (trước chỉ máy tính).</li>
+  <li>Nút chính xanh là <b>Bắt đầu</b>; xem thử thành nút phụ. Câu ví dụ Part 5 thu nhỏ, minh hoạ cho bước 2.</li>
+</ul></figure>
+
+<figure><figcaption>② Mục tiêu <small>A1 · bấm "Số khác"</small></figcaption>
+<div class="ph">
+  <div class="bg" style="background-image:url(../final-audit-2026-12-07/new-phone-02-goal.png)"></div>
+  <div class="sheet" style="top:436px">
+    <h3>Mục tiêu điểm TOEIC</h3>
+    <div class="chipr"><div class="chip">500</div><div class="chip">600</div><div class="chip">700</div><div class="chip">800</div><div class="chip oth on">Số khác</div></div>
+    <div class="num"><div class="pm">−</div><div class="v">550<small>điểm</small></div><div class="pm">+</div></div>
+    <div class="hint">Bấm vào số để gõ · mỗi lần ± 5 · từ 10 đến 990</div>
+    <div class="btn go" style="margin-top:12px">Xong, mục tiêu 550</div>
+  </div>
+</div>
+<ul class="cap">
+  <li><span class="new">MỚI</span>Chip <b>"Số khác"</b> mở ô số ngay trong khung, bàn phím số. Không còn đi sang Cài đặt.</li>
+  <li>Mốc đổi thành <b>500 · 600 · 700 · 800</b> (900 hiếm; 450–550 là nhóm đông nhất).</li>
+  <li>Bỏ 2 link "Số khác trong Cài đặt" và "Ghi đề đã làm" — bước sau đã hỏi.</li>
+</ul></figure>
+
+<figure><figcaption>③ Đã có điểm chưa? <small>A3</small></figcaption>
+<div class="ph">
+  <div class="bg" style="background-image:url(../final-audit-2026-12-07/new-phone-02-goal.png)"></div>
+  <div class="cover" style="top:206px;height:96px;background:transparent"></div>
+  <div class="bub" style="top:214px">Mục tiêu <em>550</em> nhé! Bạn đã có <em>điểm đề gần nhất</em> chưa?</div>
+  <div class="sheet" style="top:476px">
+    <div class="pick">
+      <div class="opt on"><i style="background:#fff3cf">📝</i><span><b>Có rồi</b><small>Nhập Nghe + Đọc · 30 giây</small></span><span class="ch">›</span></div>
+      <div class="opt"><i style="background:#ffe6ed">📷</i><span><b>Chưa làm đề nào</b><small>Bắt đầu bằng 1 câu sai · 2 phút</small></span><span class="ch">›</span></div>
+    </div>
+    <div class="later">Để sau</div>
+  </div>
+</div>
+<ul class="cap">
+  <li><span class="new">MỚI</span>Một câu hỏi thay cho việc giao luôn "Ghi đề · 120 phút".</li>
+  <li><b>Có rồi</b> → ô ④ · <b>Chưa</b> → Hôm nay với việc 2 phút (⑤).</li>
+  <li>Không còn bước chọn màu Sóc ở đây (A4).</li>
+</ul></figure>
+
+</div>
+<div class="row" style="margin-top:34px">
+
+<figure><figcaption>④ "Có rồi": nhập điểm <small>A3</small></figcaption>
+<div class="ph">
+  <div class="bg" style="background-image:url(../final-audit-2026-12-07/new-phone-02-goal.png)"></div>
+  <div class="bub" style="top:214px">Gõ <em>điểm gần nhất</em>, mình đặt bạn lên đúng bậc.</div>
+  <div class="sheet" style="top:420px">
+    <h3>Điểm đề gần nhất <small>không cần ảnh</small></h3>
+    <div class="sc"><div class="f l"><small>Nghe</small><b>285</b></div><div class="f r"><small>Đọc</small><b>230</b></div><div class="eq">=</div><div class="f t"><small>Tổng</small><b>515</b></div></div>
+    <h3 style="margin-top:12px">Làm khi nào?</h3>
+    <div class="mini2"><span class="on">Tuần này</span><span>Tháng này</span><span>Lâu hơn</span></div>
+    <div class="btn go" style="margin-top:12px">Lưu, lên đường tới 550</div>
+  </div>
+</div>
+<ul class="cap">
+  <li>Chỉ 2 số, không bắt chọn tên đề. Đường lên cúp bắt đầu từ <b>515</b> thật thay vì 450 đoán.</li>
+  <li>Muốn ghi đủ câu sai thì làm sau ở "Ghi điểm".</li>
+</ul></figure>
+
+<figure><figcaption>⑤ "Chưa": Hôm nay đầu tiên <small>A3</small></figcaption>
+<div class="ph">
+  <div class="bg" style="background-image:url(../final-audit-2026-12-07/new-phone-04b-today.png)"></div>
+  <div class="cover" style="top:500px;height:52px;left:10px;right:90px;background:transparent"></div>
+  <div class="bub" style="top:498px;left:16px;right:80px;font-size:14px">Chụp <em>1 câu sai</em> là mình leo bậc 1!</div>
+  <div class="cover" style="top:664px;height:96px"></div>
+  <div class="task"><span><small>VIỆC ĐẦU TIÊN · 2 PHÚT</small><b>Chụp 1 câu sai bất kỳ</b></span><span class="go2">📷 Chụp</span></div>
+</div>
+<ul class="cap">
+  <li>Việc đầu nhỏ, làm được ngay với sách đang có trong tay.</li>
+  <li>Làm đề full xuất hiện sau, khi đã quen app. (Ảnh nền còn ghi 700 vì chụp từ bản cũ — thật sẽ là mục tiêu bạn chọn.)</li>
+</ul></figure>
+
+<figure><figcaption>⑥ Xong việc đầu: chọn màu Sóc <small>A4</small></figcaption>
+<div class="ph">
+  <div class="bg" style="background-image:url(../final-audit-2026-12-07/new-phone-04b-today.png)"></div>
+  <div class="cover" style="top:664px;height:96px"></div>
+  <div class="toast" style="bottom:92px">
+    <b style="font-size:17px;font-weight:900">Xong việc đầu tiên! 🎉</b>
+    <div style="font-weight:800;color:var(--mut);font-size:13.5px;margin-top:3px">Sóc được thưởng bộ lông mới, chọn một màu nhé.</div>
+    <div class="coats"><span style="background:#f2a05a;outline:3px solid #f2c84b;outline-offset:2px"></span><span style="background:#a9b0b8"></span><span style="background:#ecd3a8"></span><span style="background:#9a6243"></span><span style="background:#f0a2b8"></span></div>
+    <div style="display:flex;gap:8px"><div class="btn go" style="flex:1;height:48px;font-size:15px">Chọn màu này</div><div class="btn wh" style="height:48px;font-size:14px;padding:0 14px">Để sau</div></div>
+  </div>
+</div>
+<ul class="cap">
+  <li>Màu Sóc thành <b>phần thưởng</b> sau việc đầu, không chặn đường lúc mới vào.</li>
+  <li>Đặt tên Sóc để trong Tủ đồ (không hỏi ở đây).</li>
+</ul></figure>
+
+</div></div>
+
+<div class="page" id="desk">
+<h1 class="t">Người mới trên máy tính · nhóm A</h1>
+<p class="lead">Cùng nội dung, gộp vào một khung: mục tiêu (có ô số) → câu hỏi điểm gần nhất. Cột phải chưa hiện phần thưởng / chuỗi cho tới khi có việc đầu.</p>
+
+<figcaption style="font-weight:900;font-size:17px;margin-bottom:10px">① Trang chào</figcaption>
+<div class="dk"><div class="bg" style="background-image:url(../final-audit-2026-12-07/new-desk-01-landing.png)"></div>
+  <div class="cover" style="left:90px;top:250px;width:560px;height:340px"></div>
+  <div style="position:absolute;left:97px;top:258px;width:560px">
+    <div style="font-size:50px;font-weight:900;line-height:1.1">Lên điểm TOEIC<br><span style="color:var(--o)">từ chính câu bạn sai</span></div>
+    <div style="font-weight:800;color:var(--mut);font-size:19px;line-height:1.45;margin-top:16px;width:470px">Tự luyện đề ở sách hay web nào cũng được. Sóc ghi điểm, chỉ vì sao sai và nhắc ôn đúng lúc.</div>
+    <div style="display:flex;gap:12px;margin-top:26px"><div class="btn go" style="padding:0 26px">Bắt đầu · đặt mục tiêu</div><div class="btn wh" style="padding:0 22px">Xem Sóc chữa thử một đề</div></div>
+    <div class="note" style="text-align:left;margin-top:10px">Không cần đăng nhập</div>
+  </div>
+  <div class="cover" style="left:704px;top:528px;width:480px;height:90px"></div>
+  <div style="position:absolute;left:706px;top:532px;width:474px;display:flex;gap:10px">
+    <div class="st" style="flex:1;flex-direction:column;align-items:flex-start;gap:6px"><i style="background:#f2a516">1</i><b>Đặt mục tiêu</b></div>
+    <div class="st" style="flex:1;flex-direction:column;align-items:flex-start;gap:6px"><i style="background:#e0517a">2</i><b>Ghi điểm, chụp câu sai</b></div>
+    <div class="st" style="flex:1;flex-direction:column;align-items:flex-start;gap:6px"><i style="background:#7c4fe0">3</i><b>Ôn đúng lúc, thấy điểm lên</b></div>
+  </div>
+</div>
+
+<figcaption style="font-weight:900;font-size:17px;margin:26px 0 10px">② Một khung: mục tiêu + điểm gần nhất</figcaption>
+<div class="dk"><div class="bg" style="background-image:url(../final-audit-2026-12-07/new-desk-02-goal.png)"></div>
+  <div class="cover" style="left:896px;top:14px;width:384px;height:650px;background:linear-gradient(#fde8d4,#fbe6d2 30%,#cfe9c4 55%,#a6d896)"></div>
+  <div style="position:absolute;left:910px;top:76px;width:344px;background:rgba(255,253,248,.92);border-radius:24px;padding:20px 22px;border:2px dashed #d9d2c4">
+    <div class="lbl" style="color:#2f8a3e">SAU BƯỚC NÀY</div>
+    <div style="font-size:20px;font-weight:900;margin:6px 0 8px">Việc đầu tiên hiện ở đây</div>
+    <div style="font-weight:800;color:var(--mut);font-size:14px;line-height:1.45">Có điểm → Sóc đặt bạn lên đúng bậc.<br>Chưa có → chụp 1 câu sai, 2 phút.</div>
+    <div style="font-weight:800;color:var(--mut);font-size:13px;margin-top:12px">Phần thưởng và chuỗi ngày hiện sau việc đầu.</div>
+  </div>
+  <div class="dcard">
+    <div class="lbl">LẦN ĐẦU GẶP NHAU</div>
+    <h2>Chào bạn! <em>Mình là Sóc</em></h2>
+    <h4>Mục tiêu</h4>
+    <div class="chipr"><div class="chip">500</div><div class="chip on">550</div><div class="chip">600</div><div class="chip">700</div><div class="chip">800</div><div class="chip oth">Số khác</div></div>
+    <h4>Điểm đề gần nhất <small>không bắt buộc</small></h4>
+    <div class="sc"><div class="f l"><small>Nghe</small><b style="font-size:22px">285</b></div><div class="f r"><small>Đọc</small><b style="font-size:22px">230</b></div><div class="eq">=</div><div class="f t"><small>Tổng</small><b style="font-size:22px">515</b></div></div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--mut);margin-top:6px">Chưa làm đề nào? Để trống — việc đầu sẽ là chụp 1 câu sai.</div>
+    <h4>Ngày thi <small>không bắt buộc</small></h4>
+    <div class="mini2"><span class="on">Chưa có</span><span>1 tháng</span><span>2 tháng</span><span>3 tháng</span><span>Chọn ngày</span></div>
+    <div class="btn go" style="margin-top:16px;width:260px;height:48px;font-size:16px">Lên đường tới 550</div>
+  </div>
+</div>
+<ul class="cap" style="width:900px;margin-top:14px">
+  <li><span class="new">MỚI</span>Máy tính hỏi điểm gần nhất ngay trong khung (có chỗ rộng); để trống thì việc đầu là chụp 1 câu sai.</li>
+  <li><span class="new">MỚI</span>Nút cuối là "Lên đường tới 550" thay vì "+ Ghi điểm đề đầu tiên".</li>
+  <li><span class="new">MỚI</span>Cột phải chỉ còn một thẻ báo việc đầu; thẻ "120 phút", phần thưởng và chuỗi ngày chờ tới sau việc đầu.</li><li>"Số khác" vẫn mở ô số như điện thoại. Chọn màu Sóc: sau việc đầu, như ⑥.</li>
+</ul>
+</div>

@@ -1,7 +1,8 @@
 import type { UserProfile } from '@/shared/types';
 import { estimateMilestones } from '@/shared/domain/milestones';
 
-export const TARGET_PRESETS = [600, 700, 800, 900] as const;
+/** 450–550 (graduation) is the largest group, 900 is rare (design/previews/newcomer-2026-12-07 ②). */
+export const TARGET_PRESETS = [500, 600, 700, 800] as const;
 export const MIN_TARGET = 10;
 export const MAX_TARGET = 990;
 /** The profile's untouched default; it does not tell us the learner picked a goal. */

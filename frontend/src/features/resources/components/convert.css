@@ -36,7 +36,7 @@
 .cv-pick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; min-height: 32px; }
 .cv-pick__lb { font-weight: 900; font-size: 12.5px; color: #a39a80; }
 .cv-pick__none { font-weight: 800; font-size: 12.5px; color: #b9ae90; }
-.cv-page .cv-chip { border: 0; border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 12.5px; background: #fff; color: var(--rd-ink); box-shadow: 0 0 0 2px #e6dcc4; cursor: pointer; max-width: 168px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; transition: box-shadow .15s, background .15s; }
+.cv-page .cv-chip { border: 0; border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 12.5px; background: #fff; color: var(--rd-ink); box-shadow: 0 0 0 2px #e6dcc4; cursor: pointer; max-width: 200px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; transition: box-shadow .15s, background .15s; }
 .cv-page .cv-chip > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cv-page .cv-chip:hover { box-shadow: 0 0 0 2px #cfc19a; }
 .cv-page .cv-chip[aria-pressed="true"], .cv-page .cv-chip.is-on { background: #e8fbf7; color: var(--teal-d); box-shadow: 0 0 0 2px var(--teal); }

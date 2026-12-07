@@ -40,11 +40,18 @@ function DemoCard({ card }: { card: SampleCard }) {
   );
 }
 
+/** What the app does, in order (design/previews/newcomer-2026-12-07 ①): the promise is the score, captures are step 2. */
+const STEPS = [
+  { title: 'Đặt mục tiêu', sub: 'Ví dụ 550 để ra trường' },
+  { title: 'Ghi điểm, chụp câu sai', sub: 'Sóc đọc ảnh, giải thích từng câu' },
+  { title: 'Ôn đúng lúc, thấy điểm lên', sub: '5 phút mỗi ngày' },
+] as const;
+
 export interface FirstVisitProps {
   view: 'home' | 'demo';
   onDemo: () => void;
   onBack: () => void;
-  /** "Đặt mục tiêu của mình": continues into the goal step of Hôm nay. */
+  /** "Bắt đầu · đặt mục tiêu": continues into the goal step of Hôm nay. */
   onGoal: () => void;
   /** "Chụp câu sai của bạn": the normal capture flow. */
   onCapture: () => void;
@@ -52,7 +59,8 @@ export interface FirstVisitProps {
 }
 
 /**
- * First visit of a brand-new guest, before any goal step (phone: mockup-entry A, desktop: mockup-dot3 F).
+ * First visit of a brand-new guest, before any goal step (design/previews/newcomer-2026-12-07: the promise is the score,
+ * three steps, a small example, "Bắt đầu" first).
  * "Xem Sóc chữa thử một đề" shows three static, already explained cards (mockup-dot3 E); nothing is saved.
  */
 export function FirstVisit({ view, onDemo, onBack, onGoal, onCapture, onSignIn }: FirstVisitProps) {
@@ -82,22 +90,20 @@ export function FirstVisit({ view, onDemo, onBack, onGoal, onCapture, onSignIn }
       </header>
       <div className="fv-main">
         <div className="fv-copy">
-          <div className="fv-hero-soc"><Soc state="hi" size={104} /></div>
-          <h1>Chụp câu sai,<br /><em>Sóc chỉ vì sao sai</em></h1>
-          <p>Cho bạn tự luyện đề TOEIC bằng sách hay web nào cũng được.</p>
+          <div className="fv-hero-soc"><Soc state="hi" size={84} /></div>
+          <h1>Lên điểm TOEIC<br /><em>từ chính câu bạn sai</em></h1>
+          <p>Tự luyện đề ở sách hay web nào cũng được. Sóc ghi điểm, chỉ vì sao sai và nhắc ôn đúng lúc.</p>
           <div className="fv-actions">
-            <button type="button" className="rd-btn rd-btn--pink fv-btn" onClick={onDemo}>Xem Sóc chữa thử một đề</button>
-            <button type="button" className="rd-btn rd-btn--white fv-btn" onClick={onGoal}>Đặt mục tiêu của mình</button>
-            <p className="fv-sm">Xem thử không cần đăng nhập</p>
+            <button type="button" className="rd-btn fv-btn" onClick={onGoal}>Bắt đầu · đặt mục tiêu</button>
+            <button type="button" className="rd-btn rd-btn--white fv-btn" onClick={onDemo}>Xem Sóc chữa thử một đề</button>
+            <p className="fv-sm">Không cần đăng nhập</p>
           </div>
         </div>
         <div className="fv-side">
           <div className="fv-peek"><Soc state="hi" size={96} /></div>
           <ExampleCard />
           <ol className="fv-steps">
-            <li><b>1</b>Chụp trang kết quả</li>
-            <li><b>2</b>Sóc chỉ vì sao sai</li>
-            <li><b>3</b>Ôn lại đúng lúc</li>
+            {STEPS.map((step, i) => <li key={step.title}><b>{i + 1}</b><span><strong>{step.title}</strong><small>{step.sub}</small></span></li>)}
           </ol>
         </div>
       </div>
