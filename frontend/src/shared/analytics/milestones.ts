@@ -10,7 +10,8 @@ import { cloud } from '@/shared/api/supabaseClient';
 
 export type Milestone =
   | 'first_open' | 'entry_seen' | 'demo_open' | 'goal_set' | 'test_logged' | 'capture_sent' | 'signed_in'
-  | 'first_card' | 'review_done' | 'open_d1' | 'open_d7' | 'quota_hit' | 'contact_tap' | 'in_app_sheet';
+  | 'first_card' | 'review_done' | 'open_d1' | 'open_d7' | 'quota_hit' | 'contact_tap' | 'in_app_sheet'
+  | 'pwa_installed';
 
 const DEVICE_KEY = 'toeic_device_id_v1';
 const SENT_KEY = 'toeic_milestones_sent_v1';

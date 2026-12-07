@@ -67,7 +67,7 @@ export function TodayCard({ tasks, today, week, goal, onStartTask, onSkipTask, o
   const doneCount = tasks.length - open.length + suggestions.filter(v => v.done).length;
   const allDone = !hero && !sugHero && total > 0 && doneCount === total;
   const firstCheer = useFirstDoneCheer(doneCount, today);
-  // "Phiên 5 phút" (and its first-capture invite) is a white card with the screen's one pink button.
+  // "Phiên 5 phút" (and its first-capture invite) keeps the green hero, with Sóc's trap chip and its own button label.
   const session = hero && (hero.kind === 'SESSION' || hero.kind === 'FIRST_CAPTURE');
 
   return (
@@ -80,7 +80,7 @@ export function TodayCard({ tasks, today, week, goal, onStartTask, onSkipTask, o
           <p>{hero.reason}</p>
           {hero.chip && <span className="td-trap">{hero.chip}</span>}
           <div className="td-acts">
-            <button type="button" className="rd-btn rd-btn--pink td-start" onClick={() => onStartTask(hero)}>{hero.cta ?? 'Bắt đầu'}</button>
+            <button type="button" className="td-go td-start" onClick={() => onStartTask(hero)}><span aria-hidden="true">▶ </span>{hero.cta ?? 'Bắt đầu'}</button>
             <button type="button" className="td-skip" onClick={() => open.length > 1 ? setSkip(s => s + 1) : onSkipTask(hero.id)}>{open.length > 1 ? 'Để sau' : 'Bỏ qua hôm nay'}</button>
           </div>
         </> : hero ? <>

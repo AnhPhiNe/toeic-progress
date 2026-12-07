@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { FeedbackHost } from '@/features/feedback/FeedbackDialog';
 import { PlanContactHost } from '@/features/plans/PlanContact';
+import { ReturnNudgeHost } from '@/features/nudges/components/ReturnNudgeHost';
 import { onOpenPlans } from '@/features/plans/lib/plans';
 import { askConfirm, ConfirmHost } from '@/shared/components/ConfirmDialog';
 import { PREVIEW_TARGET, hasChosenGoal, shownGoal } from '@/features/today/lib/goalSetup';
@@ -811,6 +812,7 @@ export const App: React.FC = () => {
 
       <FeedbackHost />
       <PlanContactHost />
+      <ReturnNudgeHost onToday={activeTab === 'dashboard' && !entryOn} held={tipsHeld || savedTest !== null} />
       <StreakCelebration streak={profile.currentStreak} studiedToday={hasStudiedToday} today={today} held={savedTest !== null || isSessionModalOpen || reviewCards !== null} />
       {/* Redesigned phone pages (and Hồ sơ của Sóc) have their own bottom nav; the old floating cue would cover it. */}
       {!(isPhone && (phonePageTab || activeTab === 'awards' || activeTab === 'league')) && <PageScrollCue activeTab={activeTab} />}

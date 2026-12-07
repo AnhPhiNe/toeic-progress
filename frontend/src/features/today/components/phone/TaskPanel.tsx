@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { Check, ChevronDown, ChevronUp, Flame, Play, Shield, X } from 'lucide-react';
 import { Soc } from '@/shared/ui/soc/Soc';
 import type { PhoneItem, PhoneItems } from '../../lib/phoneToday';
@@ -25,6 +25,8 @@ interface Props {
   onOpenStreak: () => void;
   /** Giải đấu tuần chip next to the streak (shown even before joining). */
   league?: { text: string; short: string; aria: string; onOpen: () => void };
+  /** Shown right under the next-task card (the Sunday / Monday week card). */
+  below?: ReactNode;
 }
 
 /** Fixed bottom panel: next-task card, ONE summary row (expandable in place), footer with streak chip, count and "+ Thêm việc". */
@@ -47,7 +49,7 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
           </div>
         </div>
       ) : hero?.task && (hero.task.kind === 'SESSION' || hero.task.kind === 'FIRST_CAPTURE') ? (
-        // "Phiên 5 phút" (design/previews/trap-twins-2026-12-06): a white card with the screen's one pink button.
+        // "Phiên 5 phút": the green hero like every other task, with Sóc and the trap chip.
         <div className="tp-next is-session" data-guide="today-next">
           <Soc state="idle" size={54} gear={p.gear} />
           <div className="tp-next__tx">
@@ -55,7 +57,7 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
             <small>{hero.task.reason}</small>
             {hero.task.chip && <span className="tp-trap">{hero.task.chip}</span>}
           </div>
-          <button type="button" className="rd-btn rd-btn--pink tp-start" onClick={() => p.onStartTask(hero.task!)}>{hero.task.cta ?? 'Bắt đầu'}</button>
+          <button type="button" className="tp-go tp-start" onClick={() => p.onStartTask(hero.task!)}><Play size={15} fill="currentColor" aria-hidden="true" />{hero.task.cta ?? 'Bắt đầu'}</button>
           {restOpen === 0 && (
             <button type="button" className="tp-skip" aria-label={`Bỏ qua "${hero.title}" hôm nay`} onClick={() => p.onSkipTask(hero.task!.id)}><X size={16} aria-hidden="true" /></button>
           )}
@@ -79,6 +81,8 @@ export const TaskPanel = forwardRef<HTMLElement, Props>(function TaskPanel(p, re
           )}
         </div>
       )}
+
+      {p.below}
 
       {!allDone && pinned.length > 0 && (
         <ul className="tp-list tp-pin">

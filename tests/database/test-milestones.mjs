@@ -18,6 +18,13 @@ try {
   assert.equal((await rows(phone)).length, 1);
   assert.equal(await log(phone, 'made_up'), false, 'Only the fixed list');
   assert.equal(await log(null, 'first_open'), false);
+  // 20261208000000_milestone_pwa_installed adds one milestone to the list (function and table check).
+  assert.equal(await log(phone, 'pwa_installed'), true);
+  assert.equal((await rows(phone)).length, 2);
+  await assert.rejects(db.query("insert into private.milestones(device_id, event) values ($1, 'made_up')", [phone]), /check/);
+  await db.query("delete from private.milestones where device_id=$1 and event='pwa_installed'", [phone]);
+  assert.equal(await value("select prosecdef from pg_proc where proname='log_milestone'"), true);
+  assert.deepEqual(await value("select proconfig from pg_proc where proname='log_milestone'"), ['search_path=""']);
 
   // Signing in later links the device's earlier rows' account only when it was unknown.
   await log(phone, 'signed_in', alice);

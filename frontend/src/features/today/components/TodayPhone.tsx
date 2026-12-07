@@ -25,6 +25,7 @@ import { useWelcome } from './welcome/useWelcome';
 import { CoatPanel } from './welcome/CoatStep';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { GoalSheet } from './goal/GoalEditor';
+import { WeekCard } from '@/features/nudges/components/WeekCard';
 import { useGoalEdit } from './goal/useGoalEdit';
 import './today.css';
 import './phone/todayPhone.css';
@@ -199,6 +200,7 @@ export function TodayPhone({ bundle, today, onStartTask, onStartSuggestion, onPr
           onToggleSuggestion={id => onUpdateProfile(p => toggleSuggestion(p, id, today))}
           onPracticeMore={onPracticeMore}
           onOpenStreak={() => setSheet('streak')}
+          below={<WeekCard bundle={bundle} today={today} />}
           league={shell.league ? { text: shell.league.chip, short: shell.league.chipShort, aria: shell.league.chipAria, onOpen: () => shell.goTab('league') } : undefined}
         />
       )}

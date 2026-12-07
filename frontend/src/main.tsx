@@ -1,4 +1,6 @@
 import '@/shared/domain/uuid';
+// Keeps Chrome's one-time install event for the "Cài vào màn hình chính" sheet; must run before anything else.
+import '@/features/nudges/lib/installPrompt';
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '@/app/App';

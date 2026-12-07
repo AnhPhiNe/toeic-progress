@@ -43,11 +43,11 @@ button.tp-cup { cursor: pointer; }
 /* bottom panel */
 .tp-panel { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; max-height: 72%; display: flex; flex-direction: column; background: #fbfaf7;
   border-radius: 28px 28px 0 0; box-shadow: 0 -8px 24px rgba(120, 70, 70, .12); padding: 14px 16px 10px; }
-.tp-next { position: relative; display: flex; align-items: center; gap: 12px; background: var(--rd-green-soft-bg); border-radius: 20px; padding: 12px 12px 12px 16px; color: var(--rd-green-soft-ink); box-shadow: 0 5px 0 var(--rd-green-soft-lip); flex: none; }
+.tp-next { position: relative; display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #3e9a4f, var(--rd-green-btn)); border-radius: 20px; padding: 12px 12px 12px 16px; color: #fff; box-shadow: 0 5px 0 var(--rd-green-btn-d); flex: none; }
 .tp-next__tx { min-width: 0; flex: 1; }
 .tp-next small { display: block; font-weight: 900; font-size: 11px; opacity: .88; letter-spacing: .3px; }
 .tp-next b { display: block; font-weight: 900; font-size: 20px; letter-spacing: -.3px; line-height: 1.15; overflow-wrap: anywhere; }
-.tp-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 44px; border: 0; border-radius: 14px; background: #fff; color: var(--rd-green-d);
+.tp-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 44px; border: 0; border-radius: 14px; background: #fff; color: var(--rd-green-btn);
   font-weight: 900; font-size: 15px; padding: 0 15px; white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .15); cursor: pointer; }
 .tp-go:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .15); }
 .tp-go:disabled { opacity: .55; cursor: default; }
@@ -186,10 +186,10 @@ button.tp-cup { cursor: pointer; }
 .tp-head .tp-sign::after { bottom: -14px; height: 10px; width: 5px; }
 
 /* "Phiên 5 phút" (design/previews/trap-twins-2026-12-06): white card, one pink button under the text. */
-.tp-next.is-session { flex-wrap: wrap; background: #fff; color: var(--rd-ink); box-shadow: 0 0 0 2px #f1efe9, 0 5px 0 #ece8e0; padding: 12px 14px 14px; }
+.tp-next.is-session { flex-wrap: wrap; padding: 12px 14px 14px; }
 .tp-next.is-session .soc { flex: none; }
 .tp-next.is-session b { font-size: 20px; }
-.tp-next.is-session small { font-size: 13px; font-weight: 800; color: var(--rd-mut); opacity: 1; letter-spacing: 0; margin-top: 2px; }
+.tp-next.is-session small { font-size: 13px; font-weight: 800; opacity: .95; letter-spacing: 0; margin-top: 2px; }
 .tp-trap { display: inline-block; margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 10px;
   background: var(--rd-violet-soft-bg); color: var(--rd-violet-soft-ink); padding: 4px 9px; font-weight: 900; font-size: 12.5px; }
 .tp-start { flex: 1 1 100%; min-height: 50px; border-radius: 16px; font-size: 16.5px; }

@@ -64,8 +64,8 @@ for (const layout of ['phone', 'desktop'] as const) {
     await expect(card).toContainText('Phiên 5 phút hôm nay');
     await expect(card).toContainText('2 câu bẫy · 1 từ · khoảng 5 phút');
     await expect(card).toContainText('Bẫy hay mắc: Từ loại');
-    // One pink primary on the screen.
-    await expect(page.locator('.rd-btn--pink:visible')).toHaveCount(1);
+    // The session sits in the green hero like every other task: no pink button on Hôm nay.
+    await expect(page.locator('.rd-btn--pink:visible')).toHaveCount(0);
     await shot(page, `today-${layout}`);
     await card.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
 

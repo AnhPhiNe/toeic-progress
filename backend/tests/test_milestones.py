@@ -95,3 +95,10 @@ def test_other_routes_still_need_a_session(api):
     client, _ = api(token=False)
     with client:
         assert client.post("/api/v1/feedback", json={"kind": "bug", "message": "x"}).status_code == 401
+
+
+def test_pwa_installed_is_a_known_milestone(api):
+    client, calls = api(token=False)
+    with client:
+        assert client.post("/api/v1/milestone", json={"deviceId": DEVICE, "event": "pwa_installed"}).status_code == 204
+    assert logged(calls) == [{"p_device_id": DEVICE, "p_event": "pwa_installed", "p_user_id": None}]
