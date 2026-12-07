@@ -14,6 +14,7 @@ from app.api.routes import account, ai, feedback, health, images, league, milest
 from app.core.config import Settings
 from app.core.middleware import BodyLimitMiddleware
 from app.core.runtime import RuntimeMiddleware, configure_logging
+from app.integrations import ai_trace
 from app.integrations.gateway import Gateway
 from app.services.explain_tickets import TicketUses
 
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
             app.state.readiness_lock = asyncio.Lock()
             app.state.readiness = None
             yield
+            await ai_trace.drain()  # send traces still in flight before the client closes
 
     app = FastAPI(
         title="TOEIC Progress API",

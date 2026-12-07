@@ -91,6 +91,10 @@ class Settings(BaseSettings):
     ai_provider_owner_day_limit_free: int = Field(default=60, ge=1, le=5000)
     ai_provider_minute_limit: int = Field(default=20, ge=1, le=500)
     ai_unlimited_emails: list[str] = Field(default_factory=list, max_length=100, repr=False)
+    # LangSmith tracing of every OpenAI call (prompt + answer, no images/emails). Off while the key is empty.
+    langsmith_api_key: SecretStr = Field(default=SecretStr(""), repr=False)
+    langsmith_project: str = "toeic-progress"
+    langsmith_endpoint: str = "https://api.smith.langchain.com"
 
     @field_validator(
         "openai_model",

@@ -14,6 +14,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.runtime import request_id_context
+from app.integrations import ai_trace
 from app.schemas.models import (
     RESULTS_OUTPUT_SCHEMA,
     MistakeDraft,
@@ -139,7 +140,12 @@ class OpenAIProvider:
 
     async def _record_usage(self, owner_id: str | None, endpoint: str, model: str, effort: str,
                             input_tokens: int, cached_tokens: int, output_tokens: int,
-                            duration_ms: int, status: str) -> None:
+                            duration_ms: int, status: str, *, payload: dict | None = None,
+                            output: str | None = None) -> None:
+        if payload is not None:
+            ai_trace.submit(self.settings, self.client, payload=payload, output=output, endpoint=endpoint,
+                            model=model, effort=effort, status=status, owner_id=owner_id, duration_ms=duration_ms,
+                            input_tokens=input_tokens, cached_tokens=cached_tokens, output_tokens=output_tokens)
         if self.usage_recorder is None:
             return
         try:
@@ -181,7 +187,7 @@ class OpenAIProvider:
                 "error_type": type(error).__name__, "duration_ms": duration_ms,
             }))
             await self._record_usage(owner_id, endpoint, model, effort, 0, 0, 0, int(duration_ms),
-                                     "timeout" if timed_out else "connection")
+                                     "timeout" if timed_out else "connection", payload=payload)
             # A timed-out request may already be generating a billed result.
             # Never automatically retry a possibly billed generation or change keys.
             message = (
@@ -198,7 +204,7 @@ class OpenAIProvider:
         }))
         if not response.is_success:
             await self._record_usage(owner_id, endpoint, model, effort, 0, 0, 0, int(duration_ms),
-                                     f"http_{response.status_code}")
+                                     f"http_{response.status_code}", payload=payload)
             if response.status_code == 429:
                 try:
                     quota = response.json().get("error", {})
@@ -237,7 +243,7 @@ class OpenAIProvider:
         }))
         if value.get("status") != "completed":
             await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                     int(duration_ms), "incomplete")
+                                     int(duration_ms), "incomplete", payload=payload)
             raise ValueError("Incomplete output")
         chunks = []
         for item in value.get("output", []):
@@ -245,21 +251,21 @@ class OpenAIProvider:
                 continue
             if item.get("status") != "completed":
                 await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                         int(duration_ms), "incomplete_message")
+                                         int(duration_ms), "incomplete_message", payload=payload)
                 raise ValueError("Incomplete message")
             for block in item.get("content", []):
                 if block.get("type") == "refusal":
                     await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                             int(duration_ms), "refused")
+                                             int(duration_ms), "refused", payload=payload)
                     raise ValueError("Refused output")
                 if block.get("type") == "output_text":
                     chunks.append(block["text"])
         if not chunks:
             await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                     int(duration_ms), "empty")
+                                     int(duration_ms), "empty", payload=payload)
             raise ValueError("Missing output")
         await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                 int(duration_ms), "ok")
+                                 int(duration_ms), "ok", payload=payload, output="".join(chunks))
         return "".join(chunks)
 
     async def generate(self, text: str, safety_identifier: str | None = None, *,
