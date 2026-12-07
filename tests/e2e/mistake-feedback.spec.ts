@@ -81,7 +81,7 @@ for (const width of [1280, 375]) test(`review completion reports actual results 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width, height: 812 });
   await seed(page);
-  await page.getByRole('button', { name: /^Ôn 2 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (2 câu|ngay)/ }).click();
   const review = page.getByRole('dialog', { name: 'Ôn câu sai', exact: true });
   await review.getByRole('button', { name: /^\(?B\)?\s*be/ }).click();
   await review.getByRole('button', { name: 'Hiểu rồi', exact: true }).click();
@@ -95,14 +95,14 @@ for (const width of [1280, 375]) test(`review completion reports actual results 
   await page.screenshot({ path: testInfo.outputPath(`review-completion-${width}.png`), fullPage: true });
   await done.getByRole('button', { name: 'Về Sổ tay', exact: true }).click();
   await seed(page, 1);
-  await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
   await review.getByRole('button', { name: /Thoát/ }).click();
   await expect(page.getByText(/^Xong \d+ câu/)).toHaveCount(0);
 });
 
 test('skipping an unavailable card does not celebrate or report a schedule update', async ({ page }) => {
   await seed(page, 1);
-  await page.getByRole('button', { name: /^Ôn 1 câu/ }).click();
+  await page.getByRole('button', { name: /^Ôn (1 câu|ngay)/ }).click();
   await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem('toeic_progress_bundle_v3')!);
     data.mistakes[0].deletedAt = new Date().toISOString();

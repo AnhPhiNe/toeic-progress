@@ -85,13 +85,15 @@ export interface OptionRowsProps {
   blind?: boolean;
   selfPick?: string | null;
   onSelfPick?: (letter: string) => void;
+  /** Phones (design/previews/phone-calm-2026-12-07): no "bạn chọn"/"đáp án" tag; the pink/green row says it. */
+  quiet?: boolean;
 }
 
 /**
  * A–D rows. The chosen and correct options show their one-line reason; the others keep it behind an explicit
  * "Vì sao" button. In `blind` mode before picking, all styling, tags and reasons are hidden until the learner picks A–D.
  */
-export function OptionRows({ rows, reasonOnly = false, showPos = false, blind = false, selfPick = null, onSelfPick }: OptionRowsProps) {
+export function OptionRows({ rows, reasonOnly = false, showPos = false, blind = false, selfPick = null, onSelfPick, quiet = false }: OptionRowsProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const id = useId();
   const testing = blind && !selfPick;
@@ -130,7 +132,7 @@ export function OptionRows({ rows, reasonOnly = false, showPos = false, blind = 
             <div className="cd-ot">
               <span className="cd-lt" aria-hidden="true">{row.letter}</span>
               <span className="cd-tx"><span className="sr-only">{row.letter}. </span>{row.text}{showPos && row.pos ? <em className="cd-pos">{row.pos}</em> : null}</span>
-              {tagText && <small className="cd-tag">{tagText}</small>}
+              {tagText && (quiet && !(blind && selfPick) ? <span className="sr-only">({tagText})</span> : <small className="cd-tag">{tagText}</small>)}
               {toggle && (
                 <button type="button" className="cd-ask" aria-expanded={open.has(row.letter)} aria-controls={whyId}
                   aria-label={`Vì sao ${row.letter}`}
@@ -200,7 +202,9 @@ export interface WordStatus { here?: 'unknown' | 'known'; known: boolean }
  * The vocabulary loop on a card (design/previews/vocab-loop ①): each word has two explicit buttons. "Chưa biết" sends
  * it to the daily word review (purple), "Biết rồi" fades it and it is never suggested again; both can be undone here.
  */
-export function WordPicker({ words, status, onDecide }: { words: KeyWord[]; status: (word: string) => WordStatus; onDecide: (word: string, decision: WordDecision) => void }) {
+export function WordPicker({ words, status, onDecide, single = false }: { words: KeyWord[]; status: (word: string) => WordStatus; onDecide: (word: string, decision: WordDecision) => void;
+  /** Phones: one "+ Ôn từ này" button per word; not tapping it means the learner knows the word. */
+  single?: boolean }) {
   return (
     <ul className="cd-pick" aria-label="Từ quyết định câu này">
       {words.map(item => {
@@ -216,7 +220,9 @@ export function WordPicker({ words, status, onDecide }: { words: KeyWord[]; stat
             </> : known ? <>
               <span className="cd-pick-s">Đã biết</span>
               {state.here === 'known' && <button type="button" className="cd-pick-undo" onClick={() => onDecide(item.word, 'clear')} aria-label={`Hoàn tác ${item.word}`}>Hoàn tác</button>}
-            </> : <>
+            </> : single ? (
+              <button type="button" className="cd-pick-b is-one" onClick={() => onDecide(item.word, 'unknown')} aria-label={`Ôn từ ${item.word}`}>+ Ôn từ này</button>
+            ) : <>
               <button type="button" className="cd-pick-b" onClick={() => onDecide(item.word, 'known')} aria-label={`Biết rồi: ${item.word}`}>Biết rồi</button>
               <button type="button" className="cd-pick-b is-new" onClick={() => onDecide(item.word, 'unknown')} aria-label={`Chưa biết: ${item.word}`}>Chưa biết</button>
             </>}

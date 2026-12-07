@@ -51,7 +51,7 @@ export function CaptureZone(props: CaptureZoneProps) {
       <div className="cz-h">
         {!phone && num && <em>{num}</em>}
         {!phone && <b>{title}</b>}
-        {phone && <b>{total} ảnh</b>}
+        {phone && total > 0 && <b>{total} ảnh</b>}
         {!phone && total > 0 && <span className="cz-cnt">{total} ảnh{hidden > 0 && <i>+{hidden} ảnh</i>}</span>}
         {phone && hidden > 0 && <span className="cz-cnt"><i>+{hidden} ảnh</i></span>}
         {headRight && <span className="cz-hr">{headRight}</span>}

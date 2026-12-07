@@ -20,9 +20,9 @@ test('Part 7 passage and stem stay separate across manual entry, phone card, rev
 
   await expect(page.locator('.pn-row')).toHaveCount(1);
   await openCard(page);
-  // One scroll: the question on top, the passage under "Toàn bài".
+  // One scroll: the question on top, the passage under "Bài đọc".
   await expect(page.locator('.cd-q')).toHaveText(question);
-  await expect(page.getByRole('region', { name: 'Toàn bài' }).getByText(passage, { exact: true })).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Bài đọc' }).getByText(passage, { exact: true })).toBeAttached();
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

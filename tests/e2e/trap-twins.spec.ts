@@ -123,6 +123,11 @@ for (const layout of ['phone', 'desktop'] as const) {
     await page.getByText('of the new software was delayed', { exact: false }).first().click();
     const section = page.getByRole('region', { name: 'Câu tương tự, 2 câu' });
     await expect(section).toBeVisible();
+    // Phones show one line until "Xem" (phone-calm-2026-12-07).
+    if (layout === 'phone') {
+      await expect(section).toContainText('2 câu tương tự');
+      await section.getByRole('button', { name: /2 câu tương tự/ }).click();
+    }
     await expect(section).toContainText('Câu 1: The company announced a');
     await expect(section).toContainText('Hôm nay');
     await expect(section).toContainText('Chưa tới lượt');

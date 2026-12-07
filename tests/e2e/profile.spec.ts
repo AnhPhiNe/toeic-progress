@@ -75,11 +75,13 @@ test.describe('Hồ sơ của Sóc', () => {
       await expect(page.getByRole('button', { name: 'Lưu bộ đồ' })).toHaveCount(0);
       await expect(page.locator('.pf-stage > svg')).toHaveCount(1);
       await expect(page.locator('.pf-pid .soc')).toHaveCount(0);
-      await page.getByRole('tab', { name: /Huy hiệu · \d+\/60/ }).click();
-      await expect(page.getByRole('button', { name: /^Cán mốc:/ })).toContainText('700/750 → Bạc');
-      await expect(page.getByRole('button', { name: 'Xem toàn bộ 20 huy hiệu' })).toBeVisible();
+      await page.getByRole('tab', { name: 'Huy hiệu', exact: true }).click();
+      // Phones: 3 near-next rows, the earned medals, then the full grid on request (phone-calm-2026-12-07).
+      await expect(page.locator('.pf-near')).toHaveCount(3);
+      await page.getByRole('button', { name: 'Xem cả 20 huy hiệu' }).click();
+      await expect(page.locator('.pf-cats').getByRole('button', { name: /^Cán mốc:/ })).toContainText('700/750 → Bạc');
       await labelsFit(page);
-      await page.getByRole('button', { name: /^Cán mốc:/ }).click();
+      await page.locator('.pf-cats').getByRole('button', { name: /^Cán mốc:/ }).click();
       const sheet = page.getByRole('dialog', { name: 'Cán mốc' });
       await expect(sheet).toContainText('Bậc hiện tại: Đồng');
       await expect(sheet).toContainText('700/750');

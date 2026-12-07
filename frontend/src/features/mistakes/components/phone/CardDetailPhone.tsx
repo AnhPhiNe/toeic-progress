@@ -1,45 +1,17 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { MistakeEntry } from '@/shared/types';
 import { Soc } from '@/shared/ui/soc/Soc';
 import { canReview } from '@/features/mistakes/lib/spacedRepetition';
-import { gapSentence, looseFind } from '@/features/mistakes/lib/cardDetail';
 import { AnswerDoubtNote } from '../AnswerDoubtNote';
 import { canExplain } from '../MistakeCard';
 import { EvidencePassage, OptionRows, QuestionHeading } from '../CardParts';
-import { ExplainBody, cardKind, cardTitle, categoryShort, useCardView, type CardNavProps, type CardView, type MistakeDetailActions } from '../MistakeDetail';
-
-/**
- * The evidence sentences under the verdict (reading cards whose passage sits at the end), each with its translation
- * and source, and "xem trong bài" scrolling to it in "Toàn bài".
- */
-function EvidenceList({ m, view, onJump }: { m: MistakeEntry; view: CardView; onJump: (index: number) => void }) {
-  const evidences = view.evidences.filter(item => item.text?.trim());
-  const gap = gapSentence(m);
-  const withGap = gap && !evidences.some(item => looseFind(item.text, gap.text) || looseFind(gap.text, item.text));
-  if (!evidences.length && !withGap) return null;
-  return (
-    <section className="cdp-evl" aria-label="Bằng chứng">
-      <p className="cdp-cap">Bằng chứng</p>
-      {withGap && <div className="cdp-evi"><p lang="en">{gap!.text}</p><p className="cdp-src">Câu có chỗ trống</p></div>}
-      {evidences.map((item, index) => (
-        <div className="cdp-evi" key={index}>
-          <p lang="en"><span className="cdp-u">{item.text}</span></p>
-          {item.translation && <p className="cdp-vi">{item.translation}</p>}
-          <p className="cdp-src">
-            {item.passageLabel ? `${item.passageLabel.replace(/\s+[—–-]\s+/, ' · ')} · ` : ''}
-            <button type="button" className="cdp-link" onClick={() => onJump(index)}>xem trong bài</button>
-          </p>
-        </div>
-      ))}
-    </section>
-  );
-}
+import { ExplainBody, cardKind, cardTitle, categoryShort, useCardView, type CardNavProps, type MistakeDetailActions } from '../MistakeDetail';
 
 /**
  * One mistake card on phones (design/previews/phone-onescreen/clean.html): one scroll, no tabs. Part 5 reads
- * question → picked/correct options → Sóc's verdict → words; Part 6 puts its short passage first; Part 7 adds the
- * evidence sentences under the verdict and the whole passage ("Toàn bài") at the end, with "↑ Kết luận" to come
- * back. Only the picked and the correct option show until "Xem cả 4 đáp án". The bar holds one button,
+ * question → picked/correct options → Sóc's verdict → words; Part 6 puts its short passage first; Part 7 puts the
+ * passage, evidence underlined, right under the verdict (design/previews/phone-calm-2026-12-07), with "↑ Kết luận"
+ * to come back. Only the picked and the correct option show until "Xem cả 4 đáp án". The bar holds one button,
  * "Hiểu rồi · Câu sau ›"; Tự làm lại, Ôn câu này, Sửa and Xoá wait in the ⋯ menu.
  */
 export function CardDetailPhone({
@@ -63,7 +35,6 @@ export function CardDetailPhone({
   const [selfPick, setSelfPick] = useState<string | null>(null);
   const [localBlind, setLocalBlind] = useState(false);
   const [allOptions, setAllOptions] = useState(false);
-  const [jumpTo, setJumpTo] = useState<number | null>(null);
   const [farDown, setFarDown] = useState(false);
   const [fullPsg, setFullPsg] = useState(false);
   const isBlind = onToggleBlind ? blind : localBlind;
@@ -91,14 +62,6 @@ export function CardDetailPhone({
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); };
   }, [menu]);
-
-  // "xem trong bài": scroll the card to that evidence inside "Toàn bài".
-  useLayoutEffect(() => {
-    if (jumpTo === null) return;
-    const box = body.current, mark = whole.current?.querySelector<HTMLElement>(`[data-ev="${jumpTo}"]`);
-    if (box && mark) box.scrollTop += mark.getBoundingClientRect().top - box.getBoundingClientRect().top - 72;
-    setJumpTo(null);
-  }, [jumpTo]);
 
   const withWhole = reading && !passageFirst;
   const onScroll = () => {
@@ -164,7 +127,7 @@ export function CardDetailPhone({
             </div>
             {view.question && <h3 className="cd-q">{view.question}</h3>}
             {plain}
-            <ExplainBody m={m} view={view} actions={actions} />
+            <ExplainBody m={m} view={view} actions={actions} quiet />
           </>
         ) : (
           <>
@@ -185,15 +148,20 @@ export function CardDetailPhone({
             )}
             {view.rows.length
               ? <div className="cdp-opts">
-                <OptionRows rows={compact ? view.rows.filter(row => row.role) : view.rows} reasonOnly={reading} showPos={view.showPos} blind={isBlind} selfPick={selfPick} onSelfPick={setSelfPick} />
+                <OptionRows rows={compact ? view.rows.filter(row => row.role) : view.rows} reasonOnly={reading} showPos={view.showPos} blind={isBlind} selfPick={selfPick} onSelfPick={setSelfPick} quiet />
                 {compact && <button type="button" className="cdp-link" onClick={() => setAllOptions(true)}>Xem cả {view.rows.length} đáp án ({hiddenLetters})</button>}
               </div>
               : plain}
-            {!hiddenMode && <ExplainBody m={m} view={view} actions={actions}
-              afterVerdict={withWhole ? <EvidenceList m={m} view={view} onJump={setJumpTo} /> : undefined} />}
-            {withWhole && (
-              <section className="cdp-whole" ref={whole} aria-label="Toàn bài">
-                <p className="cdp-cap is-ink">Toàn bài</p>
+            {!hiddenMode && <ExplainBody m={m} view={view} actions={actions} quiet
+              afterVerdict={withWhole ? (
+                <section className="cdp-whole" ref={whole} aria-label="Bài đọc">
+                  <p className="cdp-cap">Bài đọc · chỗ có đáp án</p>
+                  {passage}
+                </section>
+              ) : undefined} />}
+            {withWhole && hiddenMode && (
+              <section className="cdp-whole" ref={whole} aria-label="Bài đọc">
+                <p className="cdp-cap">Bài đọc</p>
                 {passage}
               </section>
             )}

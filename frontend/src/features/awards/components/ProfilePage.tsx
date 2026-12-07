@@ -121,7 +121,8 @@ export function ProfilePage({ bundle, today, owner, onUpdateProfile, rank, onGoT
     <div className="pf-lvl">
       <div className="pf-lvl__h"><b>Cấp {lvl} · {progress.level.name}</b><span><b>{progress.stars}</b>{progress.next ? `/${progress.next.stars}` : ''}★</span></div>
       <div className="pf-bar" role="progressbar" aria-label="Tiến độ lên cấp" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress.ratio * 100)}><i style={{ width: `${Math.round(progress.ratio * 100)}%` }} /></div>
-      <p>{progress.next ? `còn ${progress.toNext}★ lên Cấp ${progress.next.n}${nextGear ? `, mở khoá ${nextGear.label}` : ''}` : 'Cấp cao nhất rồi!'}</p>
+      {/* Phones keep this line for Tủ đồ, where the next gear is (design/previews/phone-calm-2026-12-07). */}
+      {!(isPhone && phoneTab === 'huyhieu') && <p>{progress.next ? `còn ${progress.toNext}★ lên Cấp ${progress.next.n}${nextGear ? `, mở khoá ${nextGear.label}` : ''}` : 'Cấp cao nhất rồi!'}</p>}
     </div>
   );
   const nameEditor = <SocName name={identity.name} onSave={name => onUpdateProfile(p => withSocName(p, name))} />;
@@ -142,13 +143,13 @@ export function ProfilePage({ bundle, today, owner, onUpdateProfile, rank, onGoT
         {phoneTab !== 'tudo' && <Soc state="idle" size={62} gear={saved} coat={identity.coat} />}
         <div className="pf-pid__body">{nameEditor}{levelCard}</div>
       </section>
-      <PhoneTabs tab={phoneTab} onTab={setPhoneTab} tiers={tiers} render={tab => tab === 'tudo' ? (
+      <PhoneTabs tab={phoneTab} onTab={setPhoneTab} render={tab => tab === 'tudo' ? (
         <>
           <div className="pf-stage" dangerouslySetInnerHTML={{ __html: roomScene(358, 150, 96, true, gear, coat) }} />
           {savedPill && <div className="pf-saved-row">{savedPill}</div>}
           {wardrobe}
         </>
-      ) : badgeGrid} />
+      ) : <PhoneBadges badges={badges} selected={open?.id} onOpen={setOpen} />} />
       {detail}{gift}
     </main>
   );
@@ -179,13 +180,13 @@ export function ProfilePage({ bundle, today, owner, onUpdateProfile, rank, onGoT
   );
 }
 
-function PhoneTabs({ tab, onTab, tiers, render }: { tab: 'tudo' | 'huyhieu'; onTab: (t: 'tudo' | 'huyhieu') => void; tiers: number; render: (tab: 'tudo' | 'huyhieu') => ReactNode }) {
+function PhoneTabs({ tab, onTab, render }: { tab: 'tudo' | 'huyhieu'; onTab: (t: 'tudo' | 'huyhieu') => void; render: (tab: 'tudo' | 'huyhieu') => ReactNode }) {
   const swipe = useTabSwipe(['tudo', 'huyhieu'] as const, tab, onTab);
   return (
     <>
       <div className="pf-seg" role="tablist" aria-label="Hồ sơ">
         <button type="button" role="tab" aria-selected={tab === 'tudo'} className={tab === 'tudo' ? 'is-on' : ''} onClick={() => onTab('tudo')}>Tủ đồ</button>
-        <button type="button" role="tab" aria-selected={tab === 'huyhieu'} className={tab === 'huyhieu' ? 'is-on' : ''} onClick={() => onTab('huyhieu')}>Huy hiệu · {tiers}/60</button>
+        <button type="button" role="tab" aria-selected={tab === 'huyhieu'} className={tab === 'huyhieu' ? 'is-on' : ''} onClick={() => onTab('huyhieu')}>Huy hiệu</button>
       </div>
       <div role="tabpanel" {...swipe}>{render(tab)}</div>
     </>
@@ -259,8 +260,50 @@ function BadgeButton({ b, selected, onOpen }: { b: TierBadge; selected?: string;
   );
 }
 
-function BadgeGrid({ badges, selected, onOpen }: { badges: TierBadge[]; selected?: string; onOpen: (b: TierBadge) => void }) {
-  const [showAll, setShowAll] = useState(false);
+/**
+ * Huy hiệu on phones (design/previews/phone-calm-2026-12-07): the 3 badges closest to their next tier as rows with a bar,
+ * then the earned medals alone (tap one for its name and tier), then the full grid on request.
+ */
+function PhoneBadges({ badges, selected, onOpen }: { badges: TierBadge[]; selected?: string; onOpen: (b: TierBadge) => void }) {
+  const [all, setAll] = useState(false);
+  const near = useMemo(() => badges.filter(b => b.tier < 3)
+    .map(b => ({ b, f: (segmentFill(b) as number[])[b.tier] ?? 0 }))
+    .sort((x, y) => y.f - x.f).slice(0, 3), [badges]);
+  const earned = badges.filter(b => b.tier > 0);
+  if (all) return (
+    <>
+      <BadgeGrid badges={badges} selected={selected} onOpen={onOpen} startAll />
+    </>
+  );
+  return (
+    <div className="pf-pb">
+      {near.length > 0 && <section aria-labelledby="pf-near-h">
+        <h3 id="pf-near-h" className="pf-pb__h">Sắp lên hạng</h3>
+        {near.map(({ b, f }) => (
+          <button key={b.id} type="button" className="pf-near" style={{ ['--cc' as string]: GROUP_COLOR[b.group] }} onClick={() => onOpen(b)} aria-label={`${b.name}: ${badgeLabel(b)}`}>
+            <Medal badge={b} size={46} />
+            <span className="pf-near__t"><b>{b.name}</b><i className="pf-near__bar"><u style={{ width: `${Math.round(f * 100)}%` }} /></i></span>
+            <small>{badgeLines(b)[1]}</small>
+          </button>
+        ))}
+      </section>}
+      {earned.length > 0 && <section className="pf-got" aria-labelledby="pf-got-h">
+        <h3 id="pf-got-h" className="pf-pb__h">Đã có · {earned.length} huy hiệu</h3>
+        <div className="pf-got__ms">
+          {earned.map(b => (
+            <button key={b.id} type="button" className={'pf-got__m' + (selected === b.id ? ' is-sel' : '')} onClick={() => onOpen(b)} aria-label={`${b.name}: ${badgeLabel(b)}`}>
+              <Medal badge={b} size={40} />
+            </button>
+          ))}
+        </div>
+      </section>}
+      <div className="pf-all-wrap"><button type="button" className="pf-all-btn" onClick={() => setAll(true)}>Xem cả {badges.length} huy hiệu</button></div>
+    </div>
+  );
+}
+
+function BadgeGrid({ badges, selected, onOpen, startAll = false }: { badges: TierBadge[]; selected?: string; onOpen: (b: TierBadge) => void; startAll?: boolean }) {
+  const [showAll, setShowAll] = useState(startAll);
   const featured = useMemo(() => {
     const earned = badges.filter(b => b.tier > 0);
     const needed = Math.max(3, 6 - earned.length);

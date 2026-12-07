@@ -253,19 +253,14 @@ span.cd-trap { padding-right: 12px; }
 /* reading parts: no frames */
 .cdp.is-one .cd-sign { background: none; box-shadow: none; padding: 0; }
 .cdp.is-one .cd-tip { background: none; padding: 0; }
-.cdp-evl { display: flex; flex-direction: column; gap: 12px; }
-.cdp-evl .cdp-cap { margin-bottom: -6px; }
-.cdp-evi p { font-weight: 700; font-size: 14.5px; line-height: 1.55; }
 .cdp-u { text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
-.cdp-vi { color: var(--rd-mut); font-size: 13.5px !important; line-height: 1.45 !important; margin-top: 3px; }
-.cdp-src { font-size: 12.5px !important; font-weight: 900 !important; color: var(--rd-mut); }
-.cdp-src .cdp-link { font-size: 12.5px !important; min-height: 28px; }
 .cdp-psg6 .cd-psg .psg-label { margin-top: 0; }
 .cdp-psg6 .cd-psg .psg-text, .cdp-whole .cd-psg .psg-text { font-size: 15px; line-height: 1.62; font-weight: 600; margin-bottom: 8px; }
 .cdp.is-one .cd-ev { background: none; box-shadow: none; border-bottom: 0; padding: 0; border-radius: 0;
   text-decoration: underline; text-decoration-color: #f0b429; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 .cdp.is-one .cd-ev-vi { border-left-width: 3px; background: none; padding: 2px 0 2px 10px; font-size: 13.5px; color: var(--rd-mut); }
-.cdp-whole { border-top: 2px solid var(--rd-line); padding-top: 14px; }
+.cdp-whole { padding-top: 2px; }
+.cdp-whole .cdp-cap { font-size: 12px; letter-spacing: .3px; text-transform: uppercase; }
 /* words: chips */
 .cdp.is-one .cd-block .cd-cap { display: block; }
 .cdp.is-one .cd-words { flex-direction: row; flex-wrap: wrap; gap: 8px; }
@@ -339,6 +334,7 @@ span.cd-trap { padding-right: 12px; }
 .cd-pick-w em { display: block; font-style: normal; font-weight: 700; font-size: 13px; color: var(--rd-mut); }
 .cd-pick-b { border: 0; border-radius: 12px; min-height: 38px; padding: 0 12px; font-weight: 900; font-size: 13px; background: #f1f3ef; color: #4d5850; white-space: nowrap; cursor: pointer; }
 .cd-pick-b.is-new { background: #f1ecff; color: #6a4fd0; }
+.cd-pick-b.is-one { border-radius: 99px; background: var(--rd-violet-btn); color: #fff; box-shadow: 0 3px 0 var(--rd-violet-btn-d); padding: 0 14px; }
 .cd-pick-b:hover { filter: brightness(.97); }
 .cd-pick li.is-learning { background: #f1ecff; box-shadow: none; }
 .cd-pick li.is-learning .cd-pick-w em { color: #6a5aa8; }

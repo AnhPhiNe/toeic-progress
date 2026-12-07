@@ -19,14 +19,14 @@ test('phone notebook splits cards by status, keeps review above the bottom bar a
 
   // Status tabs replace the old grouped sections: "Cần ôn" (due) opens first, "Đã thuộc" holds the mastered card.
   const tabs = page.getByRole('group', { name: 'Lọc theo trạng thái' });
-  await expect(tabs.getByRole('button', { name: /^Cần ôn\s*2$/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(tabs.getByRole('button', { name: /^Cần ôn$/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.pn-row')).toHaveCount(2);
   await tabs.getByRole('button', { name: /^Đã thuộc\s*1$/ }).click();
   await expect(page.locator('.pn-row')).toHaveCount(1);
   await tabs.getByRole('button', { name: /^Cần ôn/ }).click();
   await expect(page.getByRole('button', { name: 'Thêm câu sai', exact: true })).toHaveCount(0);
 
-  const review = page.getByRole('button', { name: /^Ôn 2 câu$/ });
+  const review = page.getByRole('button', { name: /^Ôn ngay$/ });
   const nav = page.getByRole('navigation', { name: 'Điều hướng chính', exact: true });
   const reviewBox = (await review.boundingBox())!, navBox = (await nav.boundingBox())!;
   expect(reviewBox.y + reviewBox.height).toBeLessThanOrEqual(navBox.y);

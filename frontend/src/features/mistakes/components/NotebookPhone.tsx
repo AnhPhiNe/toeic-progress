@@ -250,19 +250,19 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
           <div className="pn-flt-body">
             <h5>ĐỀ</h5>
             <div className="pn-flt-cs">
-              <button type="button" aria-pressed={testKey === null} onClick={() => { setTestKey(null); setShown(STEP); }}>Tất cả</button>
+              <button type="button" aria-pressed={testKey === null} onClick={() => { setTestKey(null); setShown(STEP); }}>Mọi đề</button>
               {initialSourceNames && initialSourceNames.length > 1 && <button type="button" aria-pressed={testKey === 'SCOPE'} onClick={() => { setTestKey('SCOPE'); setShown(STEP); }}>Các đề đang xem</button>}
               {filterSourceNames.map(name => { const key = testNameKey(name); return <button key={name} type="button" aria-pressed={testKey === key} onClick={() => { setTestKey(key); setShown(STEP); }}>{name}</button>; })}
               <button type="button" aria-pressed={testKey === 'NONE'} onClick={() => { setTestKey('NONE'); setShown(STEP); }}>Chưa gắn đề</button>
             </div>
             <h5>PART</h5>
             <div className="pn-flt-cs">
-              <button type="button" aria-pressed={part === null} onClick={() => { setPart(null); setShown(STEP); }}>Tất cả</button>
+              <button type="button" aria-pressed={part === null} onClick={() => { setPart(null); setShown(STEP); }}>Mọi Part</button>
               {partsPresent.map(n => <button key={n} type="button" aria-pressed={part === n} onClick={() => { setPart(n); setShown(STEP); }}>Part {n}</button>)}
             </div>
             <h5>LÝ DO SAI</h5>
             <div className="pn-flt-cs">
-              <button type="button" aria-pressed={category === null} onClick={() => { setCategory(null); setShown(STEP); }}>Tất cả</button>
+              <button type="button" aria-pressed={category === null} onClick={() => { setCategory(null); setShown(STEP); }}>Mọi lý do</button>
               {(Object.keys(ERROR_CATEGORY_LABELS) as ErrorCategory[]).map(c => (
                 <button key={c} type="button" aria-pressed={category === c} onClick={() => { setCategory(c); setShown(STEP); }}>{categoryShort(c)}</button>
               ))}
@@ -358,7 +358,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
   }
 
   const empty = mistakes.length === 0;
-  const testLabel = testKey === 'SCOPE' ? 'Đề đang xem' : testKey ? sourced.find(m => testNameKey(m.sourceTestName) === testKey)?.sourceTestName ?? '' : '';
+  const testLabel = testKey === 'SCOPE' ? 'đang xem' : testKey ? sourced.find(m => testNameKey(m.sourceTestName) === testKey)?.sourceTestName ?? '' : '';
   const tabs: Array<[Tab, string, number]> = [
     ['due', 'Cần ôn', due.length],
     ['mastered', 'Đã thuộc', mastered.length],
@@ -382,10 +382,9 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
           <section className={'pn-due' + (reviewCount > 0 ? '' : ' is-none')}>
             <div>
               {reviewCount > 0 ? <>
-                <h2>{reviewCount} câu đến hạn<br />ôn hôm nay</h2>
-                <p>{summary.topPart ? `Nhiều nhất Part ${summary.topPart} · ` : ''}khoảng {Math.max(1, Math.round(batch.count * 0.8))} phút</p>
+                <h2>{reviewCount} câu cần ôn<br />hôm nay</h2>
                 <button type="button" className="pn-go" data-guide="notebook-review" onClick={() => onStartReview(filtered ? due.map(m => m.id) : undefined, batch.count)}>
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 12 7 3 12.5z" fill="currentColor" /></svg> Ôn {batch.count} câu{batch.rest ? ` · còn ${batch.rest}` : ''}</button>
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 12 7 3 12.5z" fill="currentColor" /></svg> {batch.rest ? `Ôn ${batch.count} câu trước` : 'Ôn ngay'}</button>
               </> : <>
                 <h2>Hôm nay chưa có câu nào đến hạn</h2>
                 <p>Sóc sẽ nhắc khi tới lúc ôn lại. Có trang chữa bài mới thì chụp vào đây nhé.</p>
@@ -398,7 +397,7 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
 
           <div className="pn-tabs" role="group" aria-label="Lọc theo trạng thái">
             {tabs.map(([id, label, count]) => (
-              <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => { setTab(id); setShown(STEP); }}>{label}<b>{count}</b></button>
+              <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => { setTab(id); setShown(STEP); }}>{label}{id !== 'due' && <b>{count}</b>}</button>
             ))}
             <button type="button" className={'pn-flt' + (pickedFilterCount > 0 ? ' is-on' : '')} aria-label="Lọc theo đề, Part, lý do" aria-haspopup="dialog" onClick={() => setFilterOpen(true)}>
               <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2 H15 M4 7 H12 M6.5 12 H9.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
@@ -424,7 +423,9 @@ export function NotebookPhone({ mistakes, sessions = [], initialSourceNames, ini
           ) : rows.length ? (
             <ul className="pn-rows">
               {rows.slice(0, shown).map(m => {
-                const label = rowReviewLabel(m), chip = categoryChip(m.category);
+                // Only Tất cả mixes due and not-due cards, so only there a due card says "Cần ôn" (phone-calm-2026-12-07).
+                const label = activeTab === 'all' && rowReviewLabel(m).due ? { text: 'Cần ôn', due: true } : { text: '', due: false };
+                const chip = categoryChip(m.category);
                 return (
                   <li key={m.id}>
                     <button type="button" className="pn-row" onClick={() => setDetailId(m.id)} aria-label={[m.questionNumber ? `Câu ${m.questionNumber}` : '', questionSnippet(m), `Part ${m.part}`, chip ? categoryShort(m.category) : '', label.text].filter(Boolean).join(', ')}>
