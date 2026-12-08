@@ -350,9 +350,10 @@ class OpenAIProvider:
             payload["safety_identifier"] = safety_identifier
         phase = "response"
         try:
-            text_output = await self._respond(key, payload, self.settings.openai_timeout_seconds,
-                                              endpoint=endpoint, owner_id=owner_id, plan=plan,
-                                              cost=explanation_cost(source.get("part"), bool(images)))
+            with ai_trace.tag_parts(source.get("part")):
+                text_output = await self._respond(key, payload, self.settings.openai_timeout_seconds,
+                                                  endpoint=endpoint, owner_id=owner_id, plan=plan,
+                                                  cost=explanation_cost(source.get("part"), bool(images)))
             phase = "schema"
             output = output_model.model_validate_json(text_output)
             for name in ("question", "correctAnswer", "ownAnswer"):
@@ -505,8 +506,9 @@ class OpenAIProvider:
                                            model=model, effort=effort, safety_identifier=safety_identifier)
         phase = "response"
         try:
-            text_output = await self._respond(key, payload, self.settings.openai_page_timeout_seconds,
-                                              endpoint="extract_page", owner_id=owner_id, plan=plan)
+            with ai_trace.tag_parts(*(question.get("part") for question in questions)):
+                text_output = await self._respond(key, payload, self.settings.openai_page_timeout_seconds,
+                                                  endpoint="extract_page", owner_id=owner_id, plan=plan)
             phase = "schema"
             output = OpenAIPageOutput.model_validate_json(text_output)
         except (ValueError, KeyError, TypeError, AttributeError) as error:

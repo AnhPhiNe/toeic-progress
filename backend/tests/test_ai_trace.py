@@ -83,3 +83,28 @@ def test_images_are_never_sent_to_langsmith():
         {"type": "input_image", "image_url": "data:image/png;base64,AAAA", "detail": "high"},
     ]}]})
     assert "AAAA" not in json.dumps(cleaned) and "Câu 147" in json.dumps(cleaned, ensure_ascii=False)
+
+
+def test_traces_are_labelled_with_the_part():
+    text = json.dumps({"part": 7, "question": "Why?", "options": ["(A) a", "(B) b"]})
+    async def go():
+        calls = []
+        def transport(request):
+            calls.append(request)
+            return httpx.Response(202 if str(request.url) == TRACE_URL else 200, json=completed())
+        config = Settings(_env_file=None, openai_api_key="k", langsmith_api_key="ls-key")
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+            try:
+                await OpenAIProvider(config, client).generate(text, "opaque", owner_id="u")
+            except Exception:  # noqa: BLE001 - grounding may reject the fake draft; the trace is what matters
+                pass
+            await ai_trace.drain()
+        return calls
+    [trace] = traces(asyncio.run(go()))
+    assert "part7" in trace["tags"] and trace["extra"]["metadata"]["parts"] == [7]
+
+
+def test_part_label_does_not_leak_past_its_block():
+    with ai_trace.tag_parts(5, 6, 5, None, True):
+        assert ai_trace._parts.get() == (5, 6)
+    assert ai_trace._parts.get() == ()

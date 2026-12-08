@@ -10,6 +10,8 @@ import hmac
 import json
 import logging
 import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -20,6 +22,18 @@ from app.core.runtime import request_id_context
 logger = logging.getLogger(__name__)
 _pending: set[asyncio.Task] = set()
 _TEXT_LIMIT = 20_000
+_parts: ContextVar[tuple[int, ...]] = ContextVar("ai_trace_parts", default=())
+
+
+@contextmanager
+def tag_parts(*parts):
+    """Label traces sent inside this block with their TOEIC Part(s), e.g. part7, for filtering in LangSmith."""
+    clean = tuple(sorted({part for part in parts if isinstance(part, int) and not isinstance(part, bool)}))
+    token = _parts.set(clean)
+    try:
+        yield
+    finally:
+        _parts.reset(token)
 
 
 def user_tag(settings: Settings, owner_id: str | None) -> str | None:
@@ -70,6 +84,7 @@ def submit(settings: Settings, client: httpx.AsyncClient, *, payload: dict, outp
         return
     try:
         ended = datetime.now(timezone.utc)
+        parts = _parts.get()
         body = {
             "id": str(uuid.uuid4()),
             "name": endpoint,
@@ -80,9 +95,9 @@ def submit(settings: Settings, client: httpx.AsyncClient, *, payload: dict, outp
             "inputs": _inputs(payload),
             "outputs": _outputs(output),
             "error": None if status == "ok" else status,
-            "tags": [endpoint, model, status],
+            "tags": [endpoint, model, status, *(f"part{part}" for part in parts)],
             "extra": {"metadata": {
-                "ls_provider": "openai", "ls_model_name": model, "effort": effort, "status": status,
+                "ls_provider": "openai", "ls_model_name": model, "effort": effort, "status": status, "parts": list(parts),
                 "user": user_tag(settings, owner_id), "request_id": request_id_context.get(),
                 "usage_metadata": {"input_tokens": input_tokens, "output_tokens": output_tokens,
                                    "total_tokens": input_tokens + output_tokens,
