@@ -30,6 +30,7 @@ from app.schemas.models import (
     part_of_question,
 )
 from app.services.ai_grounding import ground_draft, ground_evidences, ground_pasted_draft
+from app.services.question_bank import bank_record
 from app.services.toeic_prompt import (
     FREEFORM_INPUT_INSTRUCTIONS,
     OPENAI_TOEIC_PROMPT,
@@ -129,14 +130,25 @@ class PrepaidBudget:
         return False
 
 
+_bank_tasks: set[asyncio.Task] = set()
+
+
+async def drain_question_bank() -> None:
+    """Wait for question-bank writes still in flight (tests and shutdown)."""
+    while _bank_tasks:
+        await asyncio.gather(*list(_bank_tasks), return_exceptions=True)
+
+
 prepaid_budget: ContextVar[PrepaidBudget | None] = ContextVar("prepaid_provider_budget", default=None)
 
 
 class OpenAIProvider:
-    def __init__(self, settings: Settings, client: httpx.AsyncClient, *, budget_guard=None, usage_recorder=None):
+    def __init__(self, settings: Settings, client: httpx.AsyncClient, *, budget_guard=None, usage_recorder=None,
+                 question_recorder=None):
         self.settings, self.client = settings, client
         self.budget_guard = budget_guard
         self.usage_recorder = usage_recorder
+        self.question_recorder = question_recorder
 
     async def _record_usage(self, owner_id: str | None, endpoint: str, model: str, effort: str,
                             input_tokens: int, cached_tokens: int, output_tokens: int,
@@ -272,6 +284,38 @@ class OpenAIProvider:
                        source_options: list[str] | None = None, source_answer: str | None = None,
                        images: list[str] | None = None, persistent_images: bool = False, pin_question: bool = False,
                        endpoint: str = "extract", owner_id: str | None = None, plan: str | None = None) -> MistakeDraft:
+        draft = await self._generate_draft(text, safety_identifier, source_options=source_options, source_answer=source_answer,
+                                           images=images, persistent_images=persistent_images, pin_question=pin_question,
+                                           endpoint=endpoint, owner_id=owner_id, plan=plan)
+        if self.question_recorder is not None:
+            try:
+                source = json.loads(text)
+            except ValueError:
+                source = {}
+            part = source.get("part") if isinstance(source, dict) else None
+            heavy = explanation_cost(part, bool(images)) == 2
+            record = bank_record(
+                draft, source_answer=source_answer,
+                model=self.settings.openai_part7_model if heavy else self.settings.openai_model,
+                effort=self.settings.openai_part7_effort if heavy else self.settings.openai_reasoning_effort,
+                endpoint=endpoint, has_images=bool(images),
+            )
+            if record is not None:
+                task = asyncio.get_running_loop().create_task(self._bank(record))
+                _bank_tasks.add(task)
+                task.add_done_callback(_bank_tasks.discard)
+        return draft
+
+    async def _bank(self, record: dict) -> None:
+        try:
+            await self.question_recorder(record)
+        except Exception as error:  # noqa: BLE001 - the question bank is strictly best-effort
+            logger.warning(json.dumps({"event": "question_bank_failed", "error_type": type(error).__name__}))
+
+    async def _generate_draft(self, text: str, safety_identifier: str | None = None, *,
+                              source_options: list[str] | None = None, source_answer: str | None = None,
+                              images: list[str] | None = None, persistent_images: bool = False, pin_question: bool = False,
+                              endpoint: str = "extract", owner_id: str | None = None, plan: str | None = None) -> MistakeDraft:
         key = self.settings.openai_api_key.get_secret_value().strip()
         if not key:
             raise HTTPException(503, "AI chưa có key OpenAI được cấu hình.")
