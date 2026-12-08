@@ -12,6 +12,7 @@ from collections import OrderedDict
 
 from fastapi import HTTPException
 
+from app.integrations import ai_trace
 from app.schemas.models import TRAP_CODES
 
 LETTERS = ("A", "B", "C", "D")
@@ -213,10 +214,11 @@ def only_key_fits(item, answer: str) -> bool:
     return sum(fits) == 1 and fits[LETTERS.index(answer)]
 
 
-async def _ask(provider, api_key: str, payload: dict, endpoint: str, owner_id, plan) -> dict:
+async def _ask(provider, api_key: str, payload: dict, endpoint: str, owner_id, plan, part=None) -> dict:
     try:
-        raw = json.loads(await provider._respond(api_key, payload, 40, endpoint=endpoint, owner_id=owner_id,
-                                                 plan=plan, cost=1))
+        with ai_trace.tag_parts(part):
+            raw = json.loads(await provider._respond(api_key, payload, 40, endpoint=endpoint, owner_id=owner_id,
+                                                     plan=plan, cost=1))
     except ValueError as error:
         raise HTTPException(503, "Sóc chưa soạn được câu tương tự. Thử lại sau nhé.") from error
     return raw if isinstance(raw, dict) else {}
@@ -235,7 +237,7 @@ async def make_twins(provider, *, card_id: str, part: int, trap: str, question: 
     source = {"part": part, "trap": trap, "trapDescription": TRAP_HINTS[trap], "question": question,
               "options": dict(zip(LETTERS, options, strict=True)), "correctAnswer": correct, "whyWrong": verdict}
     written = await _ask(provider, api_key, _payload(provider, PROMPT, source, "trap_twins", SCHEMA, 1600),
-                         "twins", owner_id, plan)
+                         "twins", owner_id, plan, part)
     rng = rng or random.Random()
     candidates = [shuffle(twin, rng) for twin in screen(written.get("twins"), question, options)]
     if not candidates:
@@ -243,7 +245,7 @@ async def make_twins(provider, *, card_id: str, part: int, trap: str, question: 
     blind = {"questions": [{"sentence": twin["sentence"], "options": dict(zip(LETTERS, twin["options"], strict=True))}
                            for twin in candidates]}
     solved = await _ask(provider, api_key, _payload(provider, SOLVE_PROMPT, blind, "trap_twins_check", SOLVE_SCHEMA, 1200),
-                        "twins_check", owner_id, plan)
+                        "twins_check", owner_id, plan, part)
     checked = solved.get("questions")
     if not isinstance(checked, list) or len(checked) != len(candidates):
         return []

@@ -14,6 +14,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.runtime import request_id_context
+from app.integrations import ai_trace
 from app.schemas.models import (
     RESULTS_OUTPUT_SCHEMA,
     MistakeDraft,
@@ -29,6 +30,7 @@ from app.schemas.models import (
     part_of_question,
 )
 from app.services.ai_grounding import ground_draft, ground_evidences, ground_pasted_draft
+from app.services.question_bank import bank_record
 from app.services.toeic_prompt import (
     FREEFORM_INPUT_INSTRUCTIONS,
     OPENAI_TOEIC_PROMPT,
@@ -128,18 +130,34 @@ class PrepaidBudget:
         return False
 
 
+_bank_tasks: set[asyncio.Task] = set()
+
+
+async def drain_question_bank() -> None:
+    """Wait for question-bank writes still in flight (tests and shutdown)."""
+    while _bank_tasks:
+        await asyncio.gather(*list(_bank_tasks), return_exceptions=True)
+
+
 prepaid_budget: ContextVar[PrepaidBudget | None] = ContextVar("prepaid_provider_budget", default=None)
 
 
 class OpenAIProvider:
-    def __init__(self, settings: Settings, client: httpx.AsyncClient, *, budget_guard=None, usage_recorder=None):
+    def __init__(self, settings: Settings, client: httpx.AsyncClient, *, budget_guard=None, usage_recorder=None,
+                 question_recorder=None):
         self.settings, self.client = settings, client
         self.budget_guard = budget_guard
         self.usage_recorder = usage_recorder
+        self.question_recorder = question_recorder
 
     async def _record_usage(self, owner_id: str | None, endpoint: str, model: str, effort: str,
                             input_tokens: int, cached_tokens: int, output_tokens: int,
-                            duration_ms: int, status: str) -> None:
+                            duration_ms: int, status: str, *, payload: dict | None = None,
+                            output: str | None = None) -> None:
+        if payload is not None:
+            ai_trace.submit(self.settings, self.client, payload=payload, output=output, endpoint=endpoint,
+                            model=model, effort=effort, status=status, owner_id=owner_id, duration_ms=duration_ms,
+                            input_tokens=input_tokens, cached_tokens=cached_tokens, output_tokens=output_tokens)
         if self.usage_recorder is None:
             return
         try:
@@ -181,7 +199,7 @@ class OpenAIProvider:
                 "error_type": type(error).__name__, "duration_ms": duration_ms,
             }))
             await self._record_usage(owner_id, endpoint, model, effort, 0, 0, 0, int(duration_ms),
-                                     "timeout" if timed_out else "connection")
+                                     "timeout" if timed_out else "connection", payload=payload)
             # A timed-out request may already be generating a billed result.
             # Never automatically retry a possibly billed generation or change keys.
             message = (
@@ -198,7 +216,7 @@ class OpenAIProvider:
         }))
         if not response.is_success:
             await self._record_usage(owner_id, endpoint, model, effort, 0, 0, 0, int(duration_ms),
-                                     f"http_{response.status_code}")
+                                     f"http_{response.status_code}", payload=payload)
             if response.status_code == 429:
                 try:
                     quota = response.json().get("error", {})
@@ -237,7 +255,7 @@ class OpenAIProvider:
         }))
         if value.get("status") != "completed":
             await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                     int(duration_ms), "incomplete")
+                                     int(duration_ms), "incomplete", payload=payload)
             raise ValueError("Incomplete output")
         chunks = []
         for item in value.get("output", []):
@@ -245,27 +263,59 @@ class OpenAIProvider:
                 continue
             if item.get("status") != "completed":
                 await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                         int(duration_ms), "incomplete_message")
+                                         int(duration_ms), "incomplete_message", payload=payload)
                 raise ValueError("Incomplete message")
             for block in item.get("content", []):
                 if block.get("type") == "refusal":
                     await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                             int(duration_ms), "refused")
+                                             int(duration_ms), "refused", payload=payload)
                     raise ValueError("Refused output")
                 if block.get("type") == "output_text":
                     chunks.append(block["text"])
         if not chunks:
             await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                     int(duration_ms), "empty")
+                                     int(duration_ms), "empty", payload=payload)
             raise ValueError("Missing output")
         await self._record_usage(owner_id, endpoint, model, effort, input_tokens, cached_tokens, output_tokens,
-                                 int(duration_ms), "ok")
+                                 int(duration_ms), "ok", payload=payload, output="".join(chunks))
         return "".join(chunks)
 
     async def generate(self, text: str, safety_identifier: str | None = None, *,
                        source_options: list[str] | None = None, source_answer: str | None = None,
                        images: list[str] | None = None, persistent_images: bool = False, pin_question: bool = False,
                        endpoint: str = "extract", owner_id: str | None = None, plan: str | None = None) -> MistakeDraft:
+        draft = await self._generate_draft(text, safety_identifier, source_options=source_options, source_answer=source_answer,
+                                           images=images, persistent_images=persistent_images, pin_question=pin_question,
+                                           endpoint=endpoint, owner_id=owner_id, plan=plan)
+        if self.question_recorder is not None:
+            try:
+                source = json.loads(text)
+            except ValueError:
+                source = {}
+            part = source.get("part") if isinstance(source, dict) else None
+            heavy = explanation_cost(part, bool(images)) == 2
+            record = bank_record(
+                draft, source_answer=source_answer,
+                model=self.settings.openai_part7_model if heavy else self.settings.openai_model,
+                effort=self.settings.openai_part7_effort if heavy else self.settings.openai_reasoning_effort,
+                endpoint=endpoint, has_images=bool(images),
+            )
+            if record is not None:
+                task = asyncio.get_running_loop().create_task(self._bank(record))
+                _bank_tasks.add(task)
+                task.add_done_callback(_bank_tasks.discard)
+        return draft
+
+    async def _bank(self, record: dict) -> None:
+        try:
+            await self.question_recorder(record)
+        except Exception as error:  # noqa: BLE001 - the question bank is strictly best-effort
+            logger.warning(json.dumps({"event": "question_bank_failed", "error_type": type(error).__name__}))
+
+    async def _generate_draft(self, text: str, safety_identifier: str | None = None, *,
+                              source_options: list[str] | None = None, source_answer: str | None = None,
+                              images: list[str] | None = None, persistent_images: bool = False, pin_question: bool = False,
+                              endpoint: str = "extract", owner_id: str | None = None, plan: str | None = None) -> MistakeDraft:
         key = self.settings.openai_api_key.get_secret_value().strip()
         if not key:
             raise HTTPException(503, "AI chưa có key OpenAI được cấu hình.")
@@ -283,6 +333,16 @@ class OpenAIProvider:
             else OpenAIDraftOutput
         )
         schema = output_model.ai_schema()
+        restore: dict[str, str] = {}
+
+        def literal(text: str) -> str:
+            """Schema enums pin source text, but strict outputs refuse '"', newlines and tabs in literals.
+            Pin a safe copy (whitespace folded, '"' -> '”') and map the model's pick back to the source text."""
+            folded = " ".join(text.split())
+            safe = folded.replace('"', "”")
+            restore[safe] = folded
+            return safe
+
         if source_options is not None or freeform:
             if isinstance(source, dict) and isinstance(source.get("part"), int) and not isinstance(source["part"], bool) and 1 <= source["part"] <= 7:
                 schema["properties"]["part"] = {"type": "integer", "enum": [source["part"]]}
@@ -293,7 +353,7 @@ class OpenAIProvider:
             # Empty remains available when the question lacks decisive context.
             # Strict output string literals cannot contain newlines/tabs. Fold
             # formatting whitespace; grounding restores the original source option.
-            schema["properties"]["correctAnswer"]["enum"] = ["", *(" ".join(option.split()) for option in source_options)]
+            schema["properties"]["correctAnswer"]["enum"] = ["", *(literal(option) for option in source_options)]
             schema["properties"]["ownAnswer"]["enum"] = schema["properties"]["correctAnswer"]["enum"]
         if images:
             if source.get("part") not in (1, 6, 7) or (source.get("part") == 1 and len(images) != 1):
@@ -301,10 +361,10 @@ class OpenAIProvider:
             if not freeform and (source_options is None or len(source_options) != 4 or not isinstance(source.get("question"), str) or not source["question"].strip()):
                 raise HTTPException(422, "Dán câu hỏi và đủ A–D; ảnh chỉ cung cấp ngữ cảnh.")
             if not freeform:
-                schema["properties"]["question"]["enum"] = [" ".join(source["question"].split())]
+                schema["properties"]["question"]["enum"] = [literal(source["question"])]
         if pin_question and not freeform and isinstance(source.get("question"), str) and source["question"].strip():
             # The question was already read exactly (from a screenshot); the explanation must not retype it.
-            schema["properties"]["question"]["enum"] = [" ".join(source["question"].split())]
+            schema["properties"]["question"]["enum"] = [literal(source["question"])]
             # The passage was already read from the screenshot: retain its full
             # text rather than asking the model to summarize or retype it.
             schema["properties"]["context"]["enum"] = [""]
@@ -334,11 +394,16 @@ class OpenAIProvider:
             payload["safety_identifier"] = safety_identifier
         phase = "response"
         try:
-            text_output = await self._respond(key, payload, self.settings.openai_timeout_seconds,
-                                              endpoint=endpoint, owner_id=owner_id, plan=plan,
-                                              cost=explanation_cost(source.get("part"), bool(images)))
+            with ai_trace.tag_parts(source.get("part")):
+                text_output = await self._respond(key, payload, self.settings.openai_timeout_seconds,
+                                                  endpoint=endpoint, owner_id=owner_id, plan=plan,
+                                                  cost=explanation_cost(source.get("part"), bool(images)))
             phase = "schema"
             output = output_model.model_validate_json(text_output)
+            for name in ("question", "correctAnswer", "ownAnswer"):
+                value = getattr(output, name, None)
+                if isinstance(value, str) and value in restore:
+                    setattr(output, name, restore[value])
             if isinstance(output, OpenAIPasteOutput) and output.inputIssue:
                 message = {
                     "MULTIPLE_QUESTIONS": "Nội dung có nhiều câu hỏi. Giữ lại một câu cần ghi lỗi rồi phân tích lại.",
@@ -485,8 +550,9 @@ class OpenAIProvider:
                                            model=model, effort=effort, safety_identifier=safety_identifier)
         phase = "response"
         try:
-            text_output = await self._respond(key, payload, self.settings.openai_page_timeout_seconds,
-                                              endpoint="extract_page", owner_id=owner_id, plan=plan)
+            with ai_trace.tag_parts(*(question.get("part") for question in questions)):
+                text_output = await self._respond(key, payload, self.settings.openai_page_timeout_seconds,
+                                                  endpoint="extract_page", owner_id=owner_id, plan=plan)
             phase = "schema"
             output = OpenAIPageOutput.model_validate_json(text_output)
         except (ValueError, KeyError, TypeError, AttributeError) as error:

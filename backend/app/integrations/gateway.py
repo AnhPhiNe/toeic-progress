@@ -67,6 +67,7 @@ class Gateway:
             client,
             budget_guard=self.reserve_provider_budget,
             usage_recorder=self.record_ai_usage,
+            question_recorder=self.bank_question,
         )
         self.source_images = SourceImages(self)
 
@@ -329,6 +330,18 @@ class Gateway:
                     "p_duration_ms": duration_ms,
                     "p_status": status,
                 },
+            )
+        except (httpx.HTTPError, ValueError, TypeError):
+            pass
+
+    async def bank_question(self, record: dict) -> None:
+        """Best-effort anonymous question-bank row (no account, choice or reason)."""
+        if not self.settings.question_bank_enabled or not self.settings.database_ready:
+            return
+        try:
+            await self.client.post(
+                f"{self.settings.supabase_url.rstrip('/')}/rest/v1/rpc/bank_ai_question",
+                headers=self.admin_headers(), timeout=3, json={"p": record},
             )
         except (httpx.HTTPError, ValueError, TypeError):
             pass

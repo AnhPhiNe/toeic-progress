@@ -210,3 +210,39 @@ def test_context_images_cannot_override_the_pasted_stem_even_with_valid_image_co
     with pytest.raises(ValueError, match="source question"):
         ground_draft(source, draft(part=7, question="A different question?", context="A real passage.", options=options),
                      source_options=options, source_answer="", image_source=True)
+
+
+def test_an_empty_question_from_the_model_becomes_missing_not_a_format_error():
+    # A Part 6 sentence insertion pasted without its passage: the model has no question to pin down.
+    empty = MistakeDraft(part=6, category="OTHER", question="", context="", userMistake="", trapTip="", tags=[],
+                         missingInformation=[], correctAnswer="(B) Tickets are available online.",
+                         options=["(A) The event has been postponed.", "(B) Tickets are available online."], answerSource="AI_PROPOSED")
+    grounded = ground_draft("Part 6 câu 143, chọn câu phù hợp.", empty, allow_ai_answer=True)
+    assert (grounded.correctAnswer, grounded.answerSource) == ("", "MISSING")
+    assert any("đoạn văn" in note for note in grounded.missingInformation)
+
+
+def test_pasted_copy_noise_is_not_a_changed_question():
+    # Live 2026-12-08: the model tidied "change ." to "change." and the whole explanation was thrown away.
+    from app.services.ai_grounding import ground_pasted_draft
+    raw = "Câu 112:   Neither the sales team _____ the accounting department   was informed of the schedule change .\nA. or     B. nor\nC. and     D. but"
+    tidy = MistakeDraft(part=5, category="OTHER", question="Neither the sales team ______ the accounting department was informed of the schedule change.",
+                        context="", userMistake="", trapTip="", tags=[], missingInformation=[], correctAnswer="(B) nor",
+                        options=["(A) or", "(B) nor", "(C) and", "(D) but"], answerSource="AI_PROPOSED", userChoice="A")
+    grounded = ground_pasted_draft({"part": 5, "rawText": raw, "context": ""}, tidy, image_source=False, persistent_images=False)
+    assert grounded.correctAnswer == "(B) nor"
+    changed = tidy.model_copy(update={"question": "Neither the sales team ______ the finance department was informed of the schedule change."})
+    with pytest.raises(ValueError):
+        ground_pasted_draft({"part": 5, "rawText": raw, "context": ""}, changed, image_source=False, persistent_images=False)
+
+
+def test_manual_part6_passage_with_numbered_blanks_is_context_not_a_second_question():
+    from app.schemas.models import MistakeInput
+    item = MistakeInput(part=6, question="The library's online catalog will remain ______ throughout the closure.",
+                        options=["(A) access", "(B) accessible", "(C) accessing", "(D) accessibly"],
+                        context="131. All borrowed items may be returned ______ the drop box.\n132. The catalog will remain ______.\n(A) Note one (B) Note two\n(A) Note three (B) Note four",
+                        userChoiceState="CHOSEN", userChoice="A")
+    assert item.context.startswith("131.")
+    with pytest.raises(ValueError):
+        MistakeInput(part=5, question="101. Reports are ____.\n102. Please ____ the form.", options=["(A) due", "(B) dues"],
+                     userChoiceState="UNKNOWN")
