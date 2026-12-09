@@ -225,7 +225,8 @@ for (const [label, viewport] of [['desktop', DESKTOP], ['phone', PHONE]] as cons
       await openManualEntry(page, modal);
       await modal.getByLabel(/^Tên (đề|Đề Thi \/ Nguồn)$/).fill('Advice Test 9');
       await usePartCounts(modal);
-      await modal.getByRole('button', { name: 'Lưu kết quả', exact: true }).click();
+      await modal.getByLabel('Số câu đúng Part 5', { exact: true }).fill('20');
+      await modal.getByRole('button', { name: 'Lưu điểm', exact: true }).click();
     }
     await page.getByRole('button', { name: 'Nhờ Sóc xem đề này' }).click();
     await expect(page).toHaveURL(/\/lich-su$/);

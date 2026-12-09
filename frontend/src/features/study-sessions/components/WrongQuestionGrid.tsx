@@ -168,7 +168,8 @@ export function ResultImageButton({
   phone = false,
   compactPhone = false,
   phoneCard,
-  onQuota
+  onQuota,
+  costTag
 }: {
   onRead: (numbers: number[]) => void;
   marks: number[];
@@ -189,6 +190,8 @@ export function ResultImageButton({
   compactPhone?: boolean;
   phoneCard?: ReactNode;
   onQuota?: () => void;
+  /** Ghi điểm desktop: the price of a read ("1 lượt · còn 3") under the paste area's title. */
+  costTag?: ReactNode;
   onScores?: (score: AppliedResultScore) => void;
   onScoresPending?: (pending: boolean) => void;
   scoreStore?: ResultScoreStore;
@@ -590,6 +593,7 @@ export function ResultImageButton({
               <b>Chụp trang kết quả</b>
               <span>Sóc đọc điểm và các câu bạn sai, bạn khỏi gõ tay.</span>
               <p className="rdl-drop-hint">{dragOver ? 'Thả ảnh vào đây để Sóc đọc ngay!' : 'Kéo thả ảnh vào đây, dán Ctrl+V hoặc bấm để chọn'}</p>
+              {costTag}
             </div>
           </div>
         </div>

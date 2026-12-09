@@ -15,10 +15,11 @@ import { PartTimingModal } from '../PartTimingModal';
 import type { AppliedResultScore, ResultScoreStore } from '../ResultScoreReview';
 import type { WrongNumberDraft } from '../../lib/wrongNumberDraft';
 import { WheelPicker } from './WheelPicker';
+import { QuickPartEntry, useShootCost } from '../QuickPartEntry';
 import { chipNames, clamp, countFromScaled, dayLabel, lastPracticeCorrect, percent, previousDay, previousScored, recentTestNames, scaledFromCount } from './phoneLogLib';
 import './phoneLog.css';
 
-export type PhoneStep = 'pick' | 'manual' | 'wrong';
+export type PhoneStep = 'pick' | 'quick' | 'manual' | 'wrong';
 type PartNumber = PracticePartResult['part'];
 const partMax = (part: PartNumber) => PART_MAX_QUESTIONS[`part${part}` as keyof LRPartScore];
 
@@ -49,6 +50,12 @@ export interface PhoneLoggerProps {
   /** Same test already logged that day: shown above the save button, which then saves anyway. */
   duplicateNotice?: ReactNode;
   practiceRows: PracticePartResult[]; setPracticeRows: (rows: PracticePartResult[]) => void;
+  /** "Nhập nhanh": the seven per-Part counts (design/previews/score-manual-2026-12-09 ②). */
+  partScores: LRPartScore; onPart: (key: keyof LRPartScore, value: number) => void;
+  onQuick: () => void; onLeaveQuick: () => void;
+  /** Nothing typed in "Nhập nhanh" yet. */
+  quickEmpty: boolean;
+  quickPreview?: { totalScore?: number; scaledListening?: number; scaledReading?: number } | null;
 }
 
 function Header({ title, right, onClose }: { title: string; right?: ReactNode; onClose: () => void }) {
@@ -115,6 +122,7 @@ export function PhoneLogger(props: PhoneLoggerProps) {
   /** Sóc's monthly uses ran out while reading the result photo. */
   const [quotaOut, setQuotaOut] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const cost = useShootCost();
   useEffect(() => { let off = false; void getAIConfiguration().then(c => { if (!off) setAiOn(c.resultImages !== false); }).catch(() => {}); return () => { off = true; }; }, []);
 
   const listening = Number(props.manualListening) || 0;
@@ -148,6 +156,26 @@ export function PhoneLogger(props: PhoneLoggerProps) {
     setMode(next);
   };
 
+  const openQuick = () => { setQuotaOut(false); props.onQuick(); setStep('quick'); };
+  const timeLabel = props.duration > 0 ? `${Math.round(props.duration * 100) / 100} phút` : 'Chưa ghi';
+  const timeRow = (
+    <button type="button" className="pl-row pl-row--btn" onClick={() => setTimeOpen(true)}>
+      <div><b>Thời gian làm</b><small>{timeLabel} · chia theo Part</small></div>
+      <span className="pl-act">Sửa ›</span>
+    </button>
+  );
+  const timeSheets = <>
+    {timeOpen && (
+      <PhoneSheet title="Thời gian làm" onClose={() => setTimeOpen(false)}>
+        <Stepper title="Phút" sub="cả bài thi" value={Math.round(props.duration) || 0} min={1} max={1440} label="Thời gian làm (phút)" onChange={props.setDuration} />
+        <button type="button" className="pl-row pl-row--btn" onClick={() => setPartTimeOpen(true)}>
+          <div><b>Chia theo Part</b><small>Part 5 – 7, không bắt buộc</small></div><span className="pl-act">Mở ›</span>
+        </button>
+        <button type="button" className="pl-save pl-save--green pl-save--sheet" onClick={() => setTimeOpen(false)}>Xong</button>
+      </PhoneSheet>
+    )}
+    <PartTimingModal isOpen={partTimeOpen} onClose={() => setPartTimeOpen(false)} value={props.partDurations} onChange={props.onPartDurationsChange} />
+  </>;
   const err = props.scoreError ? <p role="alert" className="pl-err">{props.scoreError}</p> : null;
   const saveBtn = (label: string, tone: 'green' | 'violet' | 'blue') => (
     <footer className="pl-foot">
@@ -203,24 +231,12 @@ export function PhoneLogger(props: PhoneLoggerProps) {
     const openOther = () => pickerRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')?.click();
     return (
       <div className="pl" key="pick">
-        <Header title="Ghi điểm đề" right="1/2" onClose={props.onClose} />
+        <Header title="Ghi điểm đề" onClose={props.onClose} />
         <div className="pl-body">
-          <div className="pl-hero">
-            <div className="pl-hero-art" aria-hidden="true"><Soc state="focus" size={120} /></div>
-            <h3>Chụp trang kết quả</h3>
-            <p>Sóc đọc điểm và các câu bạn sai.</p>
+          <div className="pl-ask">
+            <Soc state="hi" size={74} />
+            <div><h3>Bạn vừa làm đề nào?</h3><p>Chọn đề, rồi chọn cách ghi.</p></div>
           </div>
-          <label className={'pl-shoot' + (aiOn ? '' : ' is-off')}>
-            <span><i aria-hidden="true">📷</i>{aiOn ? 'Chụp hoặc chọn ảnh' : 'Chưa dùng được lúc này'}</span>
-            <input type="file" accept="image/*" multiple disabled={!aiOn} aria-label="Chụp màn kết quả"
-              onChange={event => {
-                const files = [...(event.target.files ?? [])];
-                event.target.value = '';
-                if (!files.length) return;
-                setWrongFrom('pick'); props.setInitialFiles(files); setStep('wrong');
-              }} />
-          </label>
-          <button type="button" className="pl-alt" onClick={() => { setWrongFrom('pick'); setStep('wrong'); }}>✎ Tự chọn câu sai</button>
           <p className="pl-lab pl-lab--gap">ĐỀ NÀO?</p>
           <div className="pl-chips" role="group" aria-label="Đề">
             {chips.map(name => <button key={name} type="button" aria-pressed={name === props.testName} className={'pl-chip' + (name === props.testName ? ' is-on' : '')} onClick={() => props.setTestName(name)}>{name}</button>)}
@@ -238,6 +254,31 @@ export function PhoneLogger(props: PhoneLoggerProps) {
               <input type="date" required max={today} value={props.date} aria-label="Chọn ngày" onChange={event => event.target.value && props.setDate(event.target.value)} />
             </label>
           </div>
+          <div className="lw-ways pl-ways">
+            <button type="button" className="lw-way is-quick" onClick={openQuick}>
+              <i className="lw-ic" aria-hidden="true">✎</i>
+              <b>Nhập nhanh</b>
+              <p>Gõ số câu đúng từng Part, điểm tự tính.</p>
+              <span className="lw-tag">Miễn phí · 20 giây</span>
+            </button>
+            <label className={'lw-way is-shoot' + (!aiOn ? ' is-off' : cost.out ? ' is-out' : '')}>
+              <i className="lw-ic" aria-hidden="true">📷</i>
+              <b>Chụp kết quả</b>
+              <p>{aiOn ? 'Sóc đọc điểm và cả các câu bạn sai.' : 'Chưa dùng được lúc này.'}</p>
+              <span className="lw-tag">{cost.label}</span>
+              <input type="file" accept="image/*" multiple disabled={!aiOn} aria-label="Chụp màn kết quả"
+                onChange={event => {
+                  const files = [...(event.target.files ?? [])];
+                  event.target.value = '';
+                  if (!files.length) return;
+                  setWrongFrom('pick'); props.setInitialFiles(files); setStep('wrong');
+                }} />
+            </label>
+          </div>
+          <p className="lw-more">
+            Hoặc <button type="button" onClick={() => { setWrongFrom('pick'); setStep('wrong'); }}>chọn câu sai trên đề</button>
+            {' · '}<button type="button" onClick={goManual}>nhập điểm Nghe/Đọc</button>
+          </p>
         </div>
         {inApp && <InAppBrowserSheet onClose={closeInApp} onStay={() => { closeInApp(); setWrongFrom('pick'); setStep('wrong'); }} />}
       </div>
@@ -250,9 +291,9 @@ export function PhoneLogger(props: PhoneLoggerProps) {
       <div className="pl" key="quota">
         <Header title="Ghi điểm đề" onClose={props.onClose} />
         <div className="pl-body pl-body--fill">
-          <QuotaOut line="Vẫn ghi được câu sai như thường. Chọn từ đề, hoặc nhập điểm tay."
-            primary={{ label: '✎ Tự chọn câu sai', onClick: () => setQuotaOut(false) }}
-            secondary={{ label: 'Nhập điểm tay', onClick: () => { setQuotaOut(false); goManual(); } }} />
+          <QuotaOut line="Vẫn ghi điểm như thường: gõ số câu đúng từng Part, hoặc chọn câu sai trên đề."
+            primary={{ label: '✎ Nhập nhanh theo Part', onClick: openQuick }}
+            secondary={{ label: 'Chọn câu sai trên đề', onClick: () => setQuotaOut(false) }} />
         </div>
       </div>
     );
@@ -291,9 +332,24 @@ export function PhoneLogger(props: PhoneLoggerProps) {
     );
   }
 
+  /* ---------- Full test: quick per-Part counts ---------- */
+  if (step === 'quick') {
+    return (
+      <div className="pl" key="quick">
+        <Header title={props.testName || 'Ghi điểm đề'} onClose={props.onClose}
+          right={props.isEditing ? undefined : <button type="button" className="pl-link" onClick={() => { props.onLeaveQuick(); setStep('pick'); }}>‹ Bước 1</button>} />
+        <div className="pl-body">
+          <QuickPartEntry layout="phone" parts={props.partScores} onPart={props.onPart} previousTotal={prev?.totalScore} preview={props.quickPreview} />
+          <div className="pl-quick-time">{timeRow}</div>
+        </div>
+        {saveBtn(props.quickEmpty ? 'Lưu điểm' : `Lưu điểm${props.totalPreview ? ' ' + props.totalPreview : ''}`, 'green')}
+        {timeSheets}
+      </div>
+    );
+  }
+
   /* ---------- Full test: manual score ---------- */
   const isScore = mode === 'score';
-  const timeLabel = props.duration > 0 ? `${Math.round(props.duration * 100) / 100} phút` : 'Chưa ghi';
   return (
     <div className="pl" key="manual">
       <Header title={props.testName || 'Ghi điểm đề'} onClose={props.onClose}
@@ -319,22 +375,10 @@ export function PhoneLogger(props: PhoneLoggerProps) {
           <div><b>Câu sai</b><small>{props.wrongQuestions.length ? `${props.wrongQuestions.length} câu đã chọn` : 'Thêm số câu để ôn trong Sổ tay'}</small></div>
           <span className="pl-act pl-act--pink">{props.wrongQuestions.length ? 'Sửa ›' : '+ Chọn câu ›'}</span>
         </button>
-        <button type="button" className="pl-row pl-row--btn" onClick={() => setTimeOpen(true)}>
-          <div><b>Thời gian làm</b><small>{timeLabel} · chia theo Part</small></div>
-          <span className="pl-act">Sửa ›</span>
-        </button>
+        {timeRow}
       </div>
       {saveBtn(props.isEditing ? 'Lưu thay đổi' : `Lưu điểm ${total}`, 'green')}
-      {timeOpen && (
-        <PhoneSheet title="Thời gian làm" onClose={() => setTimeOpen(false)}>
-          <Stepper title="Phút" sub="cả bài thi" value={Math.round(props.duration) || 0} min={1} max={1440} label="Thời gian làm (phút)" onChange={props.setDuration} />
-          <button type="button" className="pl-row pl-row--btn" onClick={() => setPartTimeOpen(true)}>
-            <div><b>Chia theo Part</b><small>Part 5 – 7, không bắt buộc</small></div><span className="pl-act">Mở ›</span>
-          </button>
-          <button type="button" className="pl-save pl-save--green pl-save--sheet" onClick={() => setTimeOpen(false)}>Xong</button>
-        </PhoneSheet>
-      )}
-      <PartTimingModal isOpen={partTimeOpen} onClose={() => setPartTimeOpen(false)} value={props.partDurations} onChange={props.onPartDurationsChange} />
+      {timeSheets}
     </div>
   );
 }

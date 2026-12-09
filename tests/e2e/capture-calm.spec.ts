@@ -170,7 +170,7 @@ test('Ghi điểm: "Lưu điểm" appears only after Sóc has read the photo; qu
   await expect(form.getByRole('button', { name: 'Lưu điểm', exact: true })).toHaveCount(0);
   await shot(page, '6a-ghi-diem-desktop');
   await expect(form.getByRole('switch', { name: /Tự lấy ảnh chụp màn hình/ })).toBeVisible();
-  await expect(form.getByRole('button', { name: /^Không có ảnh\? Tự nhập tay/ })).toBeVisible();
+  await expect(form.getByRole('button', { name: /^Đánh dấu từng câu sai/ })).toBeVisible();
   await expect(form.getByRole('button', { name: /^Phiếu tô giấy/ })).toHaveCount(0);
   await shot(page, '6b-ghi-diem-cach-khac-desktop');
   await form.getByLabel('Ảnh kết quả', { exact: true }).setInputFiles(pageTopPng());

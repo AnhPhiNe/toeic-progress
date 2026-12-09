@@ -75,28 +75,27 @@ test.describe('in-app browser sheet (B)', () => {
     await page.setViewportSize(PHONE);
     await page.goto('/lich-su');
     await openRecordSheet(page, 'score');
-    await expect(phoneLogger(page).getByRole('button', { name: /^✎ Tự chọn câu sai/ })).toBeVisible();
+    await expect(phoneLogger(page).getByRole('button', { name: /^chọn câu sai trên đề/ })).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Mở bằng Safari hoặc Chrome', exact: true })).toHaveCount(0);
   });
 });
 
 test.describe('manual paths as real buttons (G1, G2)', () => {
-  test('G1: "Tự chọn câu sai" is a white button right under the photo button', async ({ page }) => {
+  test('G1: step 1 offers "Nhập nhanh" beside the photo, and the wrong-question grid stays one tap away', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto('/lich-su');
     await openRecordSheet(page, 'score');
     const dialog = phoneLogger(page);
-    const shoot = dialog.locator('.pl-shoot');
-    const manual = dialog.getByRole('button', { name: '✎ Tự chọn câu sai', exact: true });
-    await expect(manual).toBeVisible();
+    const quick = dialog.getByRole('button', { name: /^Nhập nhanh/ });
+    const shoot = dialog.locator('.lw-way.is-shoot');
+    await expect(quick).toBeVisible();
+    await expect(shoot).toContainText('Chụp kết quả');
     await page.waitForTimeout(600); // the sheet slides in
     await shot(page, 'G1-score-pick');
-    const [a, b] = [await shoot.boundingBox(), await manual.boundingBox()];
-    expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height);
-    expect(b!.y - (a!.y + a!.height)).toBeLessThan(24);
-    expect(b!.height).toBeGreaterThanOrEqual(50);
-    expect(await manual.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 255, 255)');
-    await manual.click();
+    const [a, b] = [await quick.boundingBox(), await shoot.boundingBox()];
+    expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
+    expect(Math.abs(a!.height - b!.height)).toBeLessThan(2);
+    await dialog.getByRole('button', { name: 'chọn câu sai trên đề', exact: true }).click();
     await expect(dialog.getByRole('button', { name: 'Câu 1', exact: true })).toBeVisible();
   });
 
@@ -109,15 +108,15 @@ test.describe('manual paths as real buttons (G1, G2)', () => {
     await dialog.getByLabel('Chụp màn kết quả').setInputFiles(resolve('tests/fixtures/part7-notice.png'));
     const screen = dialog.getByRole('alert');
     await expect(screen.getByRole('heading', { name: 'Bạn đã dùng hết lượt Sóc tháng này' })).toBeVisible();
-    await expect(screen.getByRole('button', { name: '✎ Tự chọn câu sai', exact: true })).toBeVisible();
-    await expect(screen.getByRole('button', { name: 'Nhập điểm tay', exact: true })).toBeVisible();
+    await expect(screen.getByRole('button', { name: '✎ Nhập nhanh theo Part', exact: true })).toBeVisible();
+    await expect(screen.getByRole('button', { name: 'Chọn câu sai trên đề', exact: true })).toBeVisible();
     await page.waitForTimeout(300);
     await shot(page, 'G2-score-quota');
     await screen.getByRole('button', { name: 'Xin thêm lượt', exact: true }).click();
     await expect(page.getByText('Thêm lượt dùng thử').first()).toBeVisible();
     await page.keyboard.press('Escape');
-    await screen.getByRole('button', { name: '✎ Tự chọn câu sai', exact: true }).click();
-    await expect(dialog.getByRole('button', { name: 'Câu 1', exact: true })).toBeVisible();
+    await screen.getByRole('button', { name: '✎ Nhập nhanh theo Part', exact: true }).click();
+    await expect(dialog.getByLabel('Số câu đúng Part 7', { exact: true })).toBeVisible();
   });
 
   test('G2 (capture): the photo is kept, typing a question is the main button', async ({ page }) => {

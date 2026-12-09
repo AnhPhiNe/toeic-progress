@@ -11,6 +11,8 @@ import { resultFacts } from './phoneLogLib';
 import { isFirstFullTest } from '../../lib/firstStake';
 import { FirstStakeCard } from '../FirstStakeCard';
 import { AskAdviceRow } from '../AskAdviceRow';
+import { PartCompareCard } from '../PartCompareCard';
+import { comparePartScores } from '../../lib/partCompare';
 import './phoneResult.css';
 
 interface Props {
@@ -32,6 +34,8 @@ export function PhoneSessionResult({ session, sessions, mistakes, targetScore, o
   const facts = useMemo(() => resultFacts(session, sessions, targetScore), [session, sessions, targetScore]);
   const dialogRef = useModalA11y(true, onClose);
   const firstTest = useMemo(() => isFirstFullTest(sessions), [sessions]);
+  // Part detail known (typed counts or marked questions): the per-Part block replaces the big Sóc.
+  const compare = useMemo(() => firstTest ? null : comparePartScores(session, sessions), [firstTest, session, sessions]);
   const delta = facts.delta;
   const shownScore = useCountUp(typeof facts.score === 'number' ? facts.score : result.score, 600);
   useEffect(() => {
@@ -51,7 +55,7 @@ export function PhoneSessionResult({ session, sessions, mistakes, targetScore, o
     : null;
 
   return (
-    <div className="rd plr" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="session-result-title" tabIndex={-1}>
+    <div className={'rd plr' + (compare ? ' has-pc' : '')} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="session-result-title" tabIndex={-1}>
       <span className="plr-rays" aria-hidden="true" />
       {firstTest ? (
         <div className="plr-first">
@@ -63,7 +67,7 @@ export function PhoneSessionResult({ session, sessions, mistakes, targetScore, o
         <h2 id="session-result-title" className="plr-score">{typeof facts.score === 'number' ? shownScore : facts.score}<span className="sr-only"> điểm</span></h2>
         {line && <p className="plr-line">{line}</p>}
       </div>
-      <Soc state={facts.record ? 'proud' : 'idle'} size={150} className="plr-soc" />
+      {!compare && <Soc state={facts.record ? 'proud' : 'idle'} size={150} className="plr-soc" />}
       <div className="plr-card">
         <p className="plr-row">
           {result.listening !== undefined && <span>Nghe {result.listening}</span>}
@@ -74,6 +78,7 @@ export function PhoneSessionResult({ session, sessions, mistakes, targetScore, o
           ? <p className="plr-goal">{facts.remaining > 0 ? `Còn ${facts.remaining} điểm nữa là chạm cúp ${targetScore}.` : `Bạn đã chạm cúp ${targetScore}!`}</p>
           : null}
       </div>
+      {compare && <div className="plr-pc"><PartCompareCard compare={compare} soc /></div>}
       </>}
       {onAskAdvice && <AskAdviceRow onClick={onAskAdvice} className="plr-ask" />}
       <ShareCardButton data={{ total: result.score, listening: result.listening, reading: result.reading, testName: session.testName, subtitle: facts.record ? 'Kỷ lục mới' : undefined }} className="plr-share" />

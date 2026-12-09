@@ -31,7 +31,8 @@ import { assertWriteOwner, getActiveAccountId, runAsOwner } from '@/shared/data/
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { PhoneFullTestBody, PhonePracticeBody } from './PhoneSessionBody';
 import { PhoneLogger, type PhoneStep } from './phone/PhoneLogger';
-import { lastPracticeCorrect } from './phone/phoneLogLib';
+import { lastPracticeCorrect, previousScored } from './phone/phoneLogLib';
+import { QuickPartEntry, partsEmpty } from './QuickPartEntry';
 import { EMPTY_WRONG_NUMBER_DRAFT, type WrongNumberDraft } from '../lib/wrongNumberDraft';
 import { parseQuestionList } from '@/shared/domain/questionNumbers';
 import { hasResultTiming, formatElapsed, parseElapsed } from '@/shared/domain/resultTiming';
@@ -354,7 +355,7 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
       setSessionType(nextType); setTestName(value.testName); setDate(value.date); setDurationMinutes(value.durationMinutes);
       markDurationEdited(value.durationEdited || value.resultTiming?.totalSeconds != null);
       setNotes(value.notes);
-      setPhoneStep(value.scoreSource !== 'ESTIMATED' || value.sourceScorePending ? 'manual' : value.wrongQuestions.length > 0 ? 'wrong' : 'pick'); setScoreSource(value.scoreSource); setManualMode(value.manualMode);
+      setPhoneStep(value.scoreSource !== 'ESTIMATED' || value.sourceScorePending ? 'manual' : value.entry === 'counts' ? 'quick' : value.wrongQuestions.length > 0 ? 'wrong' : 'pick'); setScoreSource(value.scoreSource); setManualMode(value.manualMode);
       setManualListening(value.manualListening); setManualReading(value.manualReading); setManualTotal(value.manualTotal);
       setIncludePartDetails(value.includePartDetails); setEntry(value.entry); setWrongQuestions(value.wrongQuestions); setPartScores(value.partScores);
       setWrongNumberDraft(value.wrongNumberDraft); setPartDurations(value.partDurations);
@@ -450,6 +451,16 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
     }
     setEntry(mode);
   };
+  // "Nhập nhanh" (design/previews/score-manual-2026-12-09 ②): the estimate comes from the seven typed per-Part counts.
+  const startQuick = () => {
+    setScoreSource('ESTIMATED'); setManualListening(''); setManualReading(''); setManualTotal('');
+    setIncludePartDetails(true);
+    changeEntry('counts');
+    setScoreError('');
+  };
+  const leaveQuick = () => { changeEntry('wrong'); setScoreError(''); };
+  const previousTotal = previousScored(sessions ?? [], editingSession?.id)?.totalScore;
+  const quickEmpty = !wrongEntry && scoreSource === 'ESTIMATED' && partsEmpty(partScores);
   // Official scores keep the marked questions as per-Part detail.
   const switchManual = (on: boolean) => {
     setSourceScorePending(false);
@@ -576,6 +587,7 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
           setWrongNumberDraft(EMPTY_WRONG_NUMBER_DRAFT);
         }
         if (sourceScorePending) { setScoreError('Kiểm tra và áp dụng điểm từ đề, hoặc chọn “Dùng điểm ước tính” trước khi lưu.'); return; }
+        if (quickEmpty) { setScoreError('Nhập số câu đúng từng Part trước khi lưu.'); return; }
         if (wrongEntry && scoreSource === 'ESTIMATED' && !finalWrong.length) {
           confirmingSubmit.current = true;
           let ok = false;
@@ -704,7 +716,8 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
               scoreStore={sourceScoreStore} onRevertScore={revertSourceScore}
               initialFiles={pendingInitialFiles} setInitialFiles={setPendingInitialFiles}
               timingNotice={timingNotice} scoreError={scoreError} duplicateNotice={duplicateNotice}
-              practiceRows={practiceRows} setPracticeRows={setPracticeRows} />
+              practiceRows={practiceRows} setPracticeRows={setPracticeRows}
+              partScores={partScores} onPart={handlePartScoreChange} onQuick={startQuick} onLeaveQuick={leaveQuick} quickEmpty={quickEmpty} quickPreview={scorePreview} />
           </form>
         </div>
       </div>
@@ -934,6 +947,7 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
               manualTotal={manualTotal}
               onRevertScore={revertSourceScore}
               onCounts={() => { setManualViewOverride(true); changeEntry('counts'); }}
+              onQuick={isEditing ? undefined : () => { startQuick(); setFullTestManual(true); }}
               onOfficial={() => { setManualViewOverride(true); switchManual(true); }}
               notes={notes} setNotes={setNotes}
               partDurations={partDurations} onPartDurationsChange={changePartDurations} />
@@ -946,11 +960,16 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Đánh dấu câu sai</span>
                 </button>
-                <div className="rde-seg" role="group" aria-label="Chế độ nhập">
-                  <button type="button" aria-pressed={scoreSource === 'ESTIMATED'} onClick={() => { setScoreSource('ESTIMATED'); setEntry('counts'); }}>Số câu đúng mỗi Part</button>
-                  <button type="button" aria-pressed={scoreSource !== 'ESTIMATED'} onClick={() => switchManual(true)}>Điểm chính thức</button>
-                </div>
+                {/* "Nhập nhanh" has its own đúng/sai switch, so the way back to official scores is one quiet link. */}
+                {scoreSource === 'ESTIMATED'
+                  ? <button type="button" className="rde-quiet" onClick={() => switchManual(true)}>Điểm chính thức</button>
+                  : <div className="rde-seg" role="group" aria-label="Chế độ nhập">
+                    <button type="button" aria-pressed={false} onClick={() => { setScoreSource('ESTIMATED'); setEntry('counts'); }}>Số câu đúng mỗi Part</button>
+                    <button type="button" aria-pressed onClick={() => switchManual(true)}>Điểm chính thức</button>
+                  </div>}
               </div>
+
+              {scoreSource === 'ESTIMATED' && <QuickPartEntry layout="desk" parts={partScores} onPart={handlePartScoreChange} previousTotal={previousTotal} preview={scorePreview} />}
 
               {scoreSource !== 'ESTIMATED' && <div className="rde-box space-y-3">
                 <div className="rde-seg rde-seg--sm" role="group" aria-label="Cách nhập điểm trực tiếp">
@@ -975,9 +994,9 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
                 </label>
               </div>}
 
-              <div className="rde-score" aria-live="polite">
+              {scoreSource !== 'ESTIMATED' && <div className="rde-score" aria-live="polite">
                 <div>
-                  <span className="rde-score-k">{scoreSource === 'ESTIMATED' ? 'Ước tính tham khảo' : 'Điểm từ đề'}</span>
+                  <span className="rde-score-k">Điểm từ đề</span>
                   <p className="rde-score-t"><b>{scorePreview?.totalScore ?? '—'}</b><small>/990</small></p>
                 </div>
                 <div className="rde-score-lr">
@@ -988,9 +1007,9 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
                     </div>
                   ))}
                 </div>
-              </div>
+              </div>}
 
-              {(scoreSource === 'ESTIMATED' || includePartDetails) && <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {scoreSource !== 'ESTIMATED' && includePartDetails && <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {([['Nghe', [1, 2, 3, 4], calculated.rawListening, 'l'], ['Đọc', [5, 6, 7], calculated.rawReading, 'r']] as const).map(([title, parts, raw, tone]) => (
                   <div key={title} className={'rde-parts rde-parts--' + tone}>
                     <p className="rde-parts-h"><span>{title}</span><span>{raw}/100 câu</span></p>
@@ -1054,7 +1073,7 @@ export const SessionLoggerModal: React.FC<SessionLoggerModalProps> = ({
               className="rdl-save max-md:flex-1 max-md:justify-center flex items-center space-x-1.5 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>{duplicate ? 'Vẫn lưu' : isEditing ? 'Lưu thay đổi' : wrongEntry ? 'Lưu điểm' : 'Lưu kết quả'}</span>
+              <span>{duplicate ? 'Vẫn lưu' : isEditing ? 'Lưu thay đổi' : wrongEntry ? 'Lưu điểm' : sessionType === 'FULL_TEST' && scoreSource === 'ESTIMATED' ? 'Lưu điểm' : 'Lưu kết quả'}</span>
             </button>}
           </div>
           </div>}

@@ -22,7 +22,7 @@ test('manual section scores override the estimate and survive reload and editing
   await dialog.getByLabel(/^Tên (đề|Đề Thi \/ Nguồn)$/).fill('Manual sections');
   await usePartCounts(dialog);
   for (const [index, count] of [5, 20, 35, 27, 25, 12, 33].entries()) await dialog.getByLabel(`Số câu đúng Part ${index + 1}`, { exact: true }).fill(String(count));
-  await expect(dialog.getByText('Ước tính tham khảo', { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/· ước tính$/)).toBeVisible();
   await expect(dialog.getByText('715', { exact: true })).toBeVisible();
   await useOfficialScore(dialog);
   await dialog.getByLabel('Điểm Nghe /495').fill('445');
@@ -120,7 +120,7 @@ test('a newly saved perfect Full Test receives 495 per section and 990 total', a
   await dialog.getByLabel('Số câu đúng Part 7',{exact:true}).fill('53');
   await expect(dialog.getByText('980',{exact:true})).toBeVisible();
   await dialog.getByLabel('Số câu đúng Part 7',{exact:true}).fill('54');
-  await dialog.getByRole('button',{name:'Lưu kết quả'}).click();
+  await dialog.getByRole('button',{name:'Lưu điểm',exact:true}).click();
   await expect(dialog).not.toBeVisible();
   expect(await savedSession(page)).toMatchObject({rawListening:100,rawReading:100,scaledListening:495,scaledReading:495,totalScore:990,scoreSource:'ESTIMATED',scoreConversionVersion:'iibc-mock-2023-smooth-v3'});
 });

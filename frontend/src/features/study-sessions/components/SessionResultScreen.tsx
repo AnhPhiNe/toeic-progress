@@ -16,6 +16,8 @@ import { isFirstFullTest } from '../lib/firstStake';
 import { resultFacts } from './phone/phoneLogLib';
 import { FirstStakeCard } from './FirstStakeCard';
 import { AskAdviceRow } from './AskAdviceRow';
+import { PartCompareCard } from './PartCompareCard';
+import { comparePartScores } from '../lib/partCompare';
 
 const PART_NAME: Record<PartNumber, string> = { 1: 'Mô tả tranh', 2: 'Hỏi đáp', 3: 'Hội thoại', 4: 'Bài nói', 5: 'Điền câu', 6: 'Điền đoạn văn', 7: 'Đọc hiểu' };
 const PART_INK: Record<PartNumber, [string, string]> = {
@@ -71,6 +73,7 @@ function DesktopSessionResult({ session, sessions, mistakes, targetScore, onClos
   const dialogRef = useModalA11y(true, onClose);
   const { goal } = result;
   const firstTest = useMemo(() => isFirstFullTest(sessions), [sessions]);
+  const compare = useMemo(() => comparePartScores(session, sessions), [session, sessions]);
   const facts = useMemo(() => resultFacts(session, sessions, targetScore), [session, sessions, targetScore]);
   const shownScore = useCountUp(result.score, 600);
   useEffect(() => {
@@ -128,14 +131,20 @@ function DesktopSessionResult({ session, sessions, mistakes, targetScore, onClos
                 ))}
               </ul>
             </>}
-            {result.step !== 'review' && result.partLosses.length > 0 && <>
+            {result.step !== 'review' && compare && <PartCompareCard compare={compare} />}
+            {result.step !== 'review' && !compare && result.partLosses.length > 0 && <>
               <h3>Sai nhiều nhất ở</h3>
               <PartLossRows losses={result.partLosses} />
             </>}
             {result.step === 'mark' && (
               <div className="sr-note">
-                <b>Muốn biết mất điểm ở đâu?</b>
-                Bấm vào số các câu bạn làm sai. Mất khoảng 1 phút, Sóc sẽ chỉ ra Part nào đang kéo điểm xuống.
+                {compare ? <>
+                  <b>Muốn ôn lại những câu này?</b>
+                  Bấm vào số các câu bạn làm sai, chúng sẽ vào Sổ tay để ôn.
+                </> : <>
+                  <b>Muốn biết mất điểm ở đâu?</b>
+                  Bấm vào số các câu bạn làm sai. Mất khoảng 1 phút, Sóc sẽ chỉ ra Part nào đang kéo điểm xuống.
+                </>}
               </div>
             )}
             {result.step === 'detail' && <p className="sr-p">{result.detailCount} câu Đọc sai đã vào Sổ tay. Chụp câu sai để Sóc ghi nội dung giúp.</p>}

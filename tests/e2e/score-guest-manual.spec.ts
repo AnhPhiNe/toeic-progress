@@ -16,7 +16,7 @@ test('guest on desktop sees the sign-in prompt and still the manual entry link',
   await page.reload();
   await openScoreLogger(page);
   await expect(page.getByText('Đọc ảnh tự động cần đăng nhập')).toBeVisible();
-  const manual = page.getByRole('button', { name: 'Không có ảnh? Tự nhập tay →' });
+  const manual = page.getByRole('button', { name: 'Đánh dấu từng câu sai', exact: true });
   await expect(manual).toBeVisible();
   await manual.click();
   await expect(page.getByRole('button', { name: '‹ Đọc ảnh kết quả' })).toBeVisible();

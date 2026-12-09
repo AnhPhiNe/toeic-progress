@@ -1,0 +1,19 @@
+/* Per-Part block of the result screen (design/previews/score-manual-2026-12-09 ③) */
+.pc-card { font-family: var(--rd-font); color: var(--rd-ink); background: #fff; border-radius: 24px; box-shadow: 0 0 0 2px #f1e6c8, 0 5px 0 #f1e6c8; padding: 14px 14px 10px; text-align: left; }
+.pc-hl { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pc-soc { flex: none; }
+.pc-hl small { display: block; font-weight: 900; font-size: 12px; letter-spacing: .3px; color: #9aa19c; }
+.pc-hl b { display: block; font-weight: 900; font-size: 16px; line-height: 1.3; }
+.pc-rows { list-style: none; margin: 0; padding: 0; }
+.pc-rows li { display: flex; align-items: center; gap: 9px; padding: 5px 0; }
+.pc-rows li.is-hot { margin: 2px -8px; padding: 5px 8px; border-radius: 12px; background: #fff0f4; }
+.pc-pn { width: 26px; font-weight: 900; font-size: 13px; color: #6f7872; }
+.pc-tr { position: relative; flex: 1; height: 12px; border-radius: 99px; background: #f1f0eb; overflow: hidden; }
+.pc-tr i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; }
+.pc-tr i.is-l { background: #4b9be0; }
+.pc-tr i.is-r { background: #9272f4; }
+.pc-n { width: 46px; text-align: right; font-weight: 900; font-size: 13px; color: #5f6963; font-variant-numeric: tabular-nums; }
+.pc-d { width: 34px; text-align: right; font-weight: 900; font-size: 12.5px; color: #8a918c; }
+.pc-d.is-up { color: var(--rd-green-soft-ink); }
+.pc-d.is-down { color: var(--rd-pink-d); }
+.sr-scroll .pc-card { margin: 4px 3px 14px; }

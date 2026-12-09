@@ -21,12 +21,12 @@ export async function choosePractice(dialog: Locator) {
 export async function useOfficialScore(dialog: Locator) {
   const direct = dialog.getByRole('button', { name: 'Điểm chính thức', exact: true });
   if (await direct.isVisible()) { await direct.click(); return; }
-  const manualLink = dialog.getByRole('button', { name: /^Không có ảnh\? Tự nhập tay/ });
+  const manualLink = dialog.getByRole('button', { name: /^Đánh dấu từng câu sai/ });
   if (await manualLink.isVisible()) await manualLink.click();
   const more = dialog.getByRole('button', { name: /^Cách khác/ });
   if (await more.isVisible()) {
     const grid = dialog.getByRole('button', { name: 'Câu 1', exact: true });
-    if (!(await grid.isVisible())) await chooseMore(dialog, /^(Tự chọn câu sai|Không có ảnh\? Tự nhập tay)/);
+    if (!(await grid.isVisible())) await chooseMore(dialog, /^(Tự chọn câu sai|Đánh dấu từng câu sai)/);
     await chooseMore(dialog, 'Điểm chính thức');
     return;
   }
@@ -47,16 +47,18 @@ export async function openHistoryEdit(page: Page, testName: string) {
 
 /** Phones log a Full Test by its wrong questions; tests that type per-Part counts switch to the counts entry first. */
 export async function usePartCounts(dialog: Locator) {
-  const manualLink = dialog.getByRole('button', { name: /^Không có ảnh\? Tự nhập tay/ });
+  const quick = dialog.getByRole('button', { name: /^Nhập nhanh/ });
+  if (await quick.isVisible()) { await quick.click(); return; }
+  const manualLink = dialog.getByRole('button', { name: /^Đánh dấu từng câu sai/ });
   if (await manualLink.isVisible()) await manualLink.click();
   const more = dialog.getByRole('button', { name: /^Cách khác/ });
-  const phoneManual = dialog.getByRole('button', { name: /^✎ Tự chọn câu sai/ });
+  const phoneManual = dialog.getByRole('button', { name: /^chọn câu sai trên đề/ });
   if (await phoneManual.isVisible()) await phoneManual.click();
   const link = dialog.getByRole('button', { name: 'Số câu đúng mỗi Part', exact: true });
   if (await link.isVisible()) { await link.click(); return; }
   if (await more.isVisible()) {
     const grid = dialog.getByRole('button', { name: 'Câu 1', exact: true });
-    if (!(await grid.isVisible())) await chooseMore(dialog, /^(Tự chọn câu sai|Không có ảnh\? Tự nhập tay)/);
+    if (!(await grid.isVisible())) await chooseMore(dialog, /^(Tự chọn câu sai|Đánh dấu từng câu sai)/);
     await chooseMore(dialog, 'Số câu đúng mỗi Part');
   }
 }
@@ -97,7 +99,7 @@ export async function pickPhoneTestName(page: Page, name: string) {
 /** PhoneLogger: step 1 (name) then "Tự chọn câu sai" and "Sửa điểm" to reach the Nghe/Đọc wheels. */
 export async function phoneManualScore(page: Page, name: string) {
   await pickPhoneTestName(page, name);
-  await phoneLogger(page).getByRole('button', { name: /^✎ Tự chọn câu sai/ }).click();
+  await phoneLogger(page).getByRole('button', { name: /^chọn câu sai trên đề/ }).click();
   await phoneLogger(page).getByRole('button', { name: /^Sửa điểm/ }).click();
 }
 

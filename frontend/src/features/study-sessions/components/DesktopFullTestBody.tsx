@@ -8,6 +8,7 @@ import type { ScoreSource } from '../lib/fullTestScore';
 import type { PartTimingDurations, ResultImageTiming } from '@/shared/types';
 import { PartTimingModal, PartTimingStrip } from './PartTimingModal';
 import { useWrongNumberDraft, type WrongNumberDraft } from '../lib/wrongNumberDraft';
+import { useShootCost } from './QuickPartEntry';
 
 const listening = (part: PartNumber) => part <= 4;
 const fmtMinutes = (minutes: number) => { const m = Math.round(minutes); return m >= 60 ? `${Math.floor(m / 60)}g ${String(m % 60).padStart(2, '0')}p` : `${m} phút`; };
@@ -43,6 +44,8 @@ interface Props {
   onOpenDetails: () => void;
   /** Test name, date and time shown as chips inside the review card; a chip opens the fields to edit them. */
   meta?: { name: string; dateLabel: string; onEdit: () => void };
+  /** "Nhập nhanh" beside the paste area (design/previews/score-manual-2026-12-09 ①): type the seven per-Part counts. */
+  onQuick?: () => void;
 }
 
 /**
@@ -50,7 +53,8 @@ interface Props {
  * manual tools: all 200 questions on one screen, where clicking a number marks it wrong.
  * The score is worked out from the marks, so per-Part counts are never typed here.
  */
-export function DesktopFullTestBody({ wrong, onWrong, preview, onCounts, onOfficial, notes, setNotes, onScores, onScoresPending, scoreStore, scoreSource, manualListening, manualReading, manualTotal, onRevertScore, partDurations, onPartDurationsChange, numberDraft, onNumberDraft, onTiming, initialFiles, onInitialFilesHandled, manualOpen, onManualOpenChange, knownMinutes, onOpenDetails , meta}: Props) {
+export function DesktopFullTestBody({ wrong, onWrong, preview, onCounts, onOfficial, notes, setNotes, onScores, onScoresPending, scoreStore, scoreSource, manualListening, manualReading, manualTotal, onRevertScore, partDurations, onPartDurationsChange, numberDraft, onNumberDraft, onTiming, initialFiles, onInitialFilesHandled, manualOpen, onManualOpenChange, knownMinutes, onOpenDetails , meta, onQuick}: Props) {
+  const cost = useShootCost();
   const [timingModalOpen, setTimingModalOpen] = useState(false);
   const { typing, text, setText, setTyping, open: openNumbers, cancel: cancelNumbers } = useWrongNumberDraft(wrong, numberDraft, onNumberDraft);
   const [invalid, setInvalid] = useState<string[]>([]);
@@ -152,8 +156,18 @@ export function DesktopFullTestBody({ wrong, onWrong, preview, onCounts, onOffic
             ‹ Đọc ảnh kết quả
           </button>
         )}
-        <div>
+        <div className={aiFirst && onQuick ? 'lw-desk' : undefined}>
+        {aiFirst && onQuick && (
+          <button type="button" className="lw-way is-quick" onClick={onQuick}>
+            <i className="lw-ic" aria-hidden="true">✎</i>
+            <b>Nhập nhanh</b>
+            <p>Gõ số câu đúng từng Part như trang kết quả, điểm tự tính.</p>
+            <span className="lw-tag">Miễn phí · 20 giây</span>
+            <span className="lw-go" aria-hidden="true">Nhập số câu đúng</span>
+          </button>
+        )}
         <ResultImageButton
+          costTag={aiFirst && onQuick ? <span className="lw-cost">{cost.label}</span> : undefined}
           pasteEnabled
           compactDrop={showSummary}
           flatCard={aiFirst}
@@ -165,7 +179,10 @@ export function DesktopFullTestBody({ wrong, onWrong, preview, onCounts, onOffic
           extraMenu={
             aiFirst
               ? [
-                  { key: 'pick', label: 'Không có ảnh? Tự nhập tay →', onClick: () => onManualOpenChange(true) }
+                  ...(onQuick
+                    ? [{ key: 'pick', label: 'Đánh dấu từng câu sai', onClick: () => onManualOpenChange(true) },
+                       { key: 'official', label: 'Chỉ có điểm Nghe/Đọc', onClick: onOfficial }]
+                    : [{ key: 'pick', label: 'Không có ảnh? Tự nhập tay →', onClick: () => onManualOpenChange(true) }])
                 ]
               : manualOpen
                 ? [

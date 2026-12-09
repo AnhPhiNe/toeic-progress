@@ -34,3 +34,11 @@
 .plr-ask i { margin-left: auto; font-style: normal; opacity: .8; }
 
 .plr-share { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; border: 1.5px solid rgba(255,255,255,.45); background: rgba(255,255,255,.16); color: #fff; border-radius: 99px; padding: 8px 16px; font: 900 13.5px var(--rd-font); cursor: pointer; }
+
+/* Per-Part block (design/previews/score-manual-2026-12-09 ③): the screen scrolls on short phones instead of clipping */
+.plr.has-pc { overflow-y: auto; }
+.plr.has-pc .plr-top { margin-top: calc(36px + env(safe-area-inset-top)); }
+.plr.has-pc .plr-score { font-size: 66px; }
+.plr.has-pc .plr-card { margin-top: 16px; }
+.plr-pc { width: 100%; margin-top: 12px; }
+.plr.has-pc .plr-acts { margin-top: auto; padding-top: 16px; }

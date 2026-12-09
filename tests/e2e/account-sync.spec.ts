@@ -320,7 +320,7 @@ test('a score form left open in another tab after sign-out is refused with a not
   const fillScore = async (tab: Page, name: string) => {
     await openScoreLogger(tab);
     const form = tab.getByRole('dialog', { name: 'Ghi điểm', exact: true });
-    await chooseMore(form, /^Không có ảnh\? Tự nhập tay/);
+    await chooseMore(form, /^Đánh dấu từng câu sai/);
     await form.getByRole('button', { name: /Sửa đề & giờ/ }).click();
     await form.locator('#session-test-name').fill(name);
     await form.getByRole('button', { name: 'Gõ số câu', exact: true }).click();

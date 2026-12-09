@@ -24,7 +24,7 @@ async function desktopLog(page: Page, typedName: string) {
   await seedToday(page);
   await openScoreLogger(page);
   const form = page.getByRole('dialog', { name: 'Ghi điểm', exact: true });
-  await chooseMore(form, /^Không có ảnh\? Tự nhập tay/);
+  await chooseMore(form, /^Đánh dấu từng câu sai/);
   await form.getByRole('button', { name: /Sửa đề & giờ/ }).click();
   await form.locator('#session-test-name').fill(typedName);
   await form.getByRole('heading', { name: 'Ghi điểm' }).click();
